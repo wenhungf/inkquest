@@ -1,0 +1,41 @@
+{
+ "name": "Lamplight Reader",
+ "short_name": "Reader",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#181f34",
+ "theme_color": "#181f34",
+ "lang": "en",
+ "description": "An EPUB reader for vertical Chinese and Japanese books and for English ones. Books stay on your device.",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "file_handlers": [
+  {
+   "action": "./",
+   "accept": {
+    "application/epub+zip": [
+     ".epub"
+    ]
+   }
+  }
+ ]
+}

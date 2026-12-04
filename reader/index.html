@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lamplight Reader</title>
+<meta name="theme-color" content="#181f34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reader">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet, bookish, out of the way: the page is the text
+   IDEA a paperback lying open: spine down the middle, pages turning right-to-left for 直排
+   PICTURE on the open screen, a small open book with a vertical column and a horizontal column
+   COLOUR AND TYPE paper/sepia/night grounds, one indigo ink accent; Noto Sans TC for the chrome
+   LAYOUT full-bleed page, chrome hidden until a centre tap, settings as a bottom sheet */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141517);--ink:light-dark(#1f1d1a,#d6d2c9);--mute:light-dark(#8a857c,#7d7a74);--line:light-dark(#e6e1d6,#2a2b2e);--acc:light-dark(#2f4b8c,#9db4ea);--sheet:light-dark(#ffffff,#1d1e21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.t-paper{--bg:#fbfaf7;--ink:#1f1d1a;--mute:#8a857c;--line:#e6e1d6;--sheet:#fff;--acc:#2f4b8c;color-scheme:light}
+:root.t-sepia{--bg:#f2e8d3;--ink:#3a2e20;--mute:#8c7a60;--line:#e0d3b8;--sheet:#f8f0de;--acc:#6b4a1f;color-scheme:light}
+:root.t-night{--bg:#141517;--ink:#cfcac0;--mute:#77746e;--line:#2a2b2e;--sheet:#1d1e21;--acc:#9db4ea;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;border-radius:10px}
+button:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#open{position:fixed;inset:0;display:grid;place-items:center;padding:24px;overflow:auto}
+.welcome{max-width:520px;width:100%;text-align:center}
+.welcome h1{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:18px 0 8px;font-weight:600;text-wrap:balance}
+.welcome p{color:var(--mute);margin:0 auto 22px;max-width:30em}
+.bk{width:min(300px,80vw);aspect-ratio:3/2;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 14px 18px rgb(0 0 0/.14))}
+.pg{background:var(--sheet);padding:16px 14px;font:15px/1.7 "Noto Serif TC","Noto Serif CJK TC",serif;overflow:hidden;color:var(--ink)}
+.pg.l{border-radius:6px 0 0 6px;background:linear-gradient(90deg,var(--sheet) 82%,color-mix(in srgb,var(--sheet),#000 9%))}
+.pg.r{border-radius:0 6px 6px 0;background:linear-gradient(270deg,var(--sheet) 82%,color-mix(in srgb,var(--sheet),#000 9%));writing-mode:vertical-rl;text-align:start}
+.pg.l{font:13px/1.55 Georgia,serif;text-align:left}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:14px;padding:22px 16px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc),transparent 93%)}
+.drop b{display:inline-block;background:var(--acc);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:600;margin-bottom:8px}
+.drop span{display:block;color:var(--mute);font-size:14px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+#resume{margin-top:14px;color:var(--acc);font-weight:600}
+.inst{margin-top:18px;font-size:14px;color:var(--mute)}
+.inst button{color:var(--acc);font-weight:600;border:1.5px solid var(--acc);border-radius:999px;padding:0 18px}
+.inst a{color:var(--acc)}
+#err{color:#c0392b;font-size:14px;min-height:1.4em;margin-top:10px}
+</style>
+<section id="open">
+  <div class="welcome">
+    <div class="bk" aria-hidden="true">
+      <div class="pg l">The page turns the way the book was written: left to right for English.</div>
+      <div class="pg r">直排的書，從右往左翻頁。標點會轉向，數字<span style="text-combine-upright:all">12</span>也站得直。</div>
+    </div>
+    <h1>Lamplight Reader</h1>
+    <p>Vertical Chinese and Japanese books read right to left; English reads left to right. The file stays on this device.</p>
+    <label class="drop" id="drop"><b>Choose a file</b><span>or drop an .epub here</span><input type="file" id="file" accept=".epub,application/epub+zip"></label>
+    <button id="resume" hidden></button>
+    <div class="inst" id="inst" hidden></div>
+    <div id="err" role="alert"></div>
+  </div>
+</section>
+
+<style>
+#reader{position:fixed;inset:0;display:none}
+#reader.on{display:block}
+#stage{position:absolute;inset:calc(env(safe-area-inset-top) + 34px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 30px) calc(env(safe-area-inset-left) + 18px)}
+#frame{border:0;display:block;background:transparent;width:100%;height:100%}
+.run{position:absolute;left:0;right:0;font-size:12px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 60px;pointer-events:none}
+#rh{top:calc(env(safe-area-inset-top) + 10px)}
+#rf{bottom:calc(env(safe-area-inset-bottom) + 8px);font-variant-numeric:tabular-nums}
+.bar{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--sheet),transparent 4%);backdrop-filter:blur(8px);display:flex;align-items:center;gap:6px;padding:4px 8px;transition:transform .22s ease,opacity .22s;z-index:5;border-color:var(--line);border-style:solid;border-width:0}
+#top{top:0;padding-top:calc(env(safe-area-inset-top) + 4px);border-bottom-width:1px}
+#bot{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 6px);border-top-width:1px;flex-wrap:wrap}
+#reader:not(.ui) #top{transform:translateY(-105%);opacity:0;pointer-events:none}
+#reader:not(.ui) #bot{transform:translateY(105%);opacity:0;pointer-events:none}
+#bt{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.ic{font-size:20px;line-height:1}
+#bot .row{display:flex;align-items:center;gap:8px;width:100%}
+#seek{flex:1;accent-color:var(--acc);height:44px}
+#where{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+#busy{position:absolute;inset:0;display:none;place-items:center;color:var(--mute);font-size:14px;z-index:4;pointer-events:none}
+#busy.on{display:grid}
+</style>
+<section id="reader" aria-label="Reader">
+  <div id="rh" class="run"></div>
+  <div id="stage"><iframe id="frame" title="Book page"></iframe></div>
+  <div id="rf" class="run"></div>
+  <div id="busy">Loading…</div>
+  <div class="bar" id="top">
+    <button id="bClose" aria-label="Close book" class="ic">←</button>
+    <div id="bt"></div>
+    <button id="bToc" aria-label="Contents" class="ic">☰</button>
+    <button id="bSet" aria-label="Display settings" style="font-weight:600">Aa</button>
+  </div>
+  <div class="bar" id="bot">
+    <div class="row">
+      <button id="bPrevCh" aria-label="Previous chapter" class="ic">⇤</button>
+      <input type="range" id="seek" min="0" max="0" value="0" aria-label="Chapter">
+      <button id="bNextCh" aria-label="Next chapter" class="ic">⇥</button>
+    </div>
+    <div class="row" style="justify-content:center"><span id="where"></span></div>
+  </div>
+</section>
+
+<style>
+.sheet{position:fixed;z-index:10;left:0;right:0;bottom:0;max-height:78vh;background:var(--sheet);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgb(0 0 0/.18);transform:translateY(105%);transition:transform .25s ease;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);max-width:680px;margin:0 auto}
+.sheet.on{transform:none}
+.sheet:not(.on){box-shadow:none;visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.sheet h2{font-size:17px;margin:0;padding:14px 18px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+#scrim{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.3);display:none}
+#scrim.on{display:block}
+#tocList{overflow:auto;padding:6px 0 14px;margin:0;list-style:none}
+#tocList button{display:block;width:100%;text-align:left;padding:10px 18px;border-radius:0;font-size:15px}
+#tocList button.cur{color:var(--acc);font-weight:600;background:color-mix(in srgb,var(--acc),transparent 92%)}
+.opts{padding:8px 18px 18px;display:grid;gap:14px}
+.opt{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px}
+.opt>span{color:var(--mute);font-size:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border-radius:0;font-size:14px;padding:0 6px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--sheet);font-weight:600}
+#fsz{font-variant-numeric:tabular-nums;text-align:center;font-size:14px;align-self:center;flex:1}
+</style>
+<div id="scrim"></div>
+<div class="sheet" id="tocSheet" role="dialog" aria-label="Contents">
+  <h2>Contents <button data-close aria-label="Close">✕</button></h2>
+  <ul id="tocList"></ul>
+</div>
+<div class="sheet" id="setSheet" role="dialog" aria-label="Display settings">
+  <h2>Display <button data-close aria-label="Close">✕</button></h2>
+  <div class="opts">
+    <div class="opt"><span>Text size</span><div class="seg"><button id="fMinus" aria-label="Smaller">A−</button><span id="fsz"></span><button id="fPlus" aria-label="Larger">A+</button></div></div>
+    <div class="opt"><span>Theme</span><div class="seg" id="sTheme"><button data-v="paper">Paper</button><button data-v="sepia">Sepia</button><button data-v="night">Night</button></div></div>
+    <div class="opt"><span>Layout</span><div class="seg" id="sMode"><button data-v="auto">As book</button><button data-v="vertical">直排</button><button data-v="horizontal">橫排</button></div></div>
+    <div class="opt"><span>Font</span><div class="seg" id="sFont"><button data-v="book">Book's</button><button data-v="serif">明體</button><button data-v="sans">黑體</button></div></div>
+    <div class="opt"><span>App</span><div class="inst" id="inst2" style="margin:0"></div></div>
+  </div>
+</div>
+
+<script src="jszip.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const frame = $('#frame'), reader = $('#reader');
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('epr:'+k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem('epr:'+k, JSON.stringify(v)); }catch{} }
+};
+const prefs = Object.assign({size:18, theme:'paper', mode:'auto', font:'book'}, store.get('prefs', {}));
+
+/* IndexedDB: keep the last opened file on this device so the book reopens */
+const idb = {
+  open(){ return new Promise((res, rej) => { try{ const r = indexedDB.open('epr', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } }); },
+  async put(k, v){ try{ const db = await this.open(); await new Promise((res, rej) => { const t = db.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }catch{} },
+  async get(k){ try{ const db = await this.open(); return await new Promise((res, rej) => { const r = db.transaction('f').objectStore('f').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }catch{ return null; } }
+};
+
+let B = null;            // current book
+let cur = {i:0, page:0, pages:1, vertical:false};
+let navBusy = false;
+const GAP = 56;              // gutter between the two pages of a desktop spread
+
+/* ---------- paths ---------- */
+const dirOf = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '';
+function resolve(base, rel){
+  if (!rel || /^(data:|blob:|https?:|mailto:)/i.test(rel)) return null;
+  try{ return decodeURIComponent(new URL(rel, 'http://x/' + base).pathname.slice(1)); }catch{ return null; }
+}
+const mimeOf = p => ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml'})[p.split('.').pop().toLowerCase()] || 'application/octet-stream';
+
+/* ---------- open ---------- */
+async function openBook(buf, name){
+  $('#err').textContent = '';
+  const zip = await JSZip.loadAsync(buf);
+  const container = await zip.file('META-INF/container.xml')?.async('string');
+  if (!container) throw new Error('This file has no META-INF/container.xml, so it is not a valid EPUB.');
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const opfPath = xml(container).querySelector('rootfile').getAttribute('full-path');
+  const opf = xml(await zip.file(opfPath).async('string'));
+  const base = dirOf(opfPath);
+  const items = {};
+  for (const it of opf.querySelectorAll('manifest > item')) items[it.getAttribute('id')] = {path: resolve(opfPath, it.getAttribute('href')), type: it.getAttribute('media-type'), props: it.getAttribute('properties') || ''};
+  const spineEl = opf.querySelector('spine');
+  const spine = [...opf.querySelectorAll('spine > itemref')].map(r => items[r.getAttribute('idref')]).filter(Boolean).map(x => x.path);
+  const meta = t => opf.getElementsByTagNameNS('*', t)[0]?.textContent.trim() || '';
+  const writing = [...opf.querySelectorAll('meta')].find(m => m.getAttribute('name') === 'primary-writing-mode')?.getAttribute('content') || '';
+  B = {zip, base, spine, items, title: meta('title') || name, creator: meta('creator'), id: meta('identifier') || name,
+       dir: spineEl.getAttribute('page-progression-direction') || (writing.startsWith('vertical') ? 'rtl' : 'ltr'),
+       blobs: {}, fonts: null, toc: []};
+  B.toc = await readToc(opf, items, xml);
+  $('#bt').textContent = B.title;
+  $('#seek').max = spine.length - 1;
+  renderToc();
+  $('#open').style.display = 'none';
+  reader.classList.add('on');
+  const pos = store.get('pos:' + B.id, {i: 0, f: 0});
+  await show(Math.min(pos.i, spine.length - 1), {frac: pos.f});
+}
+
+async function readToc(opf, items, xml){
+  const out = [];
+  const navItem = Object.values(items).find(x => x.props.split(' ').includes('nav'));
+  if (navItem && B.zip.file(navItem.path)){
+    const d = new DOMParser().parseFromString(await B.zip.file(navItem.path).async('string'), 'application/xhtml+xml');
+    const nav = [...d.getElementsByTagName('nav')].find(n => (n.getAttribute('epub:type') || n.getAttributeNS('http://www.idpf.org/2007/ops', 'type') || '').includes('toc')) || d.getElementsByTagName('nav')[0];
+    if (nav) for (const a of nav.getElementsByTagName('a')){
+      let depth = 0, p = a.parentNode; while (p && p !== nav){ if (p.localName === 'ol' || p.localName === 'ul') depth++; p = p.parentNode; }
+      push(out, a.textContent, resolveHref(navItem.path, a.getAttribute('href')), depth - 1);
+    }
+  }
+  if (!out.length){
+    const ncx = Object.values(items).find(x => x.type === 'application/x-dtbncx+xml');
+    if (ncx && B.zip.file(ncx.path)){
+      const d = xml(await B.zip.file(ncx.path).async('string'));
+      for (const np of d.getElementsByTagName('navPoint')){
+        let depth = 0, p = np.parentNode; while (p && p.localName === 'navPoint'){ depth++; p = p.parentNode; }
+        push(out, np.getElementsByTagName('text')[0]?.textContent || '', resolveHref(ncx.path, np.getElementsByTagName('content')[0]?.getAttribute('src')), depth);
+      }
+    }
+  }
+  return out;
+  function push(arr, label, target, depth){ if (target && target.i >= 0) arr.push({label: label.trim().replace(/\s+/g, ' '), ...target, depth: Math.max(0, depth)}); }
+}
+function resolveHref(from, href){
+  if (!href) return null;
+  const [p, frag] = href.split('#');
+  const path = p ? resolve(from, p) : from;
+  return {i: B.spine.indexOf(path), frag: frag || ''};
+}
+
+/* ---------- resources ---------- */
+async function blobFor(path){
+  if (B.blobs[path]) return B.blobs[path];
+  const f = B.zip.file(path); if (!f) return null;
+  return B.blobs[path] = URL.createObjectURL(new Blob([await f.async('uint8array')], {type: mimeOf(path)}));
+}
+/* CSS: @font-face becomes FontFace objects (the page's CSP blocks blob: fonts), url() images become blob: URLs */
+async function processCss(css, cssPath){
+  const faces = [];
+  css = css.replace(/@font-face\s*{([^}]*)}/gi, (m, body) => { faces.push(body); return ''; });
+  for (const body of faces){
+    const fam = /font-family\s*:\s*["']?([^;"']+)["']?/i.exec(body)?.[1]?.trim();
+    const src = /url\(\s*["']?([^"')]+)["']?\s*\)/i.exec(body)?.[1];
+    const path = src && resolve(cssPath, src);
+    if (!fam || !path || B.fontSeen?.[fam + path]) continue;
+    (B.fontSeen ||= {})[fam + path] = 1;
+    const f = B.zip.file(path); if (!f) continue;
+    B.fonts.push({fam, buf: await f.async('arraybuffer'),
+      desc: {weight: /font-weight\s*:\s*([^;]+)/i.exec(body)?.[1].trim() || 'normal', style: /font-style\s*:\s*([^;]+)/i.exec(body)?.[1].trim() || 'normal'}});
+  }
+  const urls = [...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map(m => m[1]);
+  for (const u of new Set(urls)){
+    const p = resolve(cssPath, u); const b = p && await blobFor(p);
+    if (b) css = css.split(u).join(b);
+  }
+  return css;
+}
+
+/* ---------- render a spine item into the iframe ---------- */
+async function show(i, {frac = 0, atEnd = false, frag = ''} = {}){
+  $('#busy').classList.add('on');
+  const path = B.spine[i];
+  const text = await B.zip.file(path).async('string');
+  let src = new DOMParser().parseFromString(text, 'application/xhtml+xml');
+  if (src.getElementsByTagName('parsererror').length) src = new DOMParser().parseFromString(text, 'text/html');
+  B.fonts ||= [];
+  for (const s of src.querySelectorAll('script')) s.remove();
+  for (const l of [...src.querySelectorAll('link')]){
+    if (!/stylesheet/i.test(l.getAttribute('rel') || '')) { l.remove(); continue; }
+    const p = resolve(path, l.getAttribute('href'));
+    const st = src.createElementNS('http://www.w3.org/1999/xhtml', 'style');
+    st.textContent = p && B.zip.file(p) ? await processCss(await B.zip.file(p).async('string'), p) : '';
+    l.replaceWith(st);
+  }
+  for (const st of src.querySelectorAll('style')) if (!st.dataset.done){ st.textContent = await processCss(st.textContent, path); st.dataset.done = 1; }
+  for (const img of src.querySelectorAll('img[src]')){ const p = resolve(path, img.getAttribute('src')); const b = p && await blobFor(p); if (b) img.setAttribute('src', b); }
+  for (const im of src.getElementsByTagNameNS('http://www.w3.org/2000/svg', 'image')){
+    const h = im.getAttribute('href') || im.getAttributeNS('http://www.w3.org/1999/xlink', 'href');
+    const p = resolve(path, h); const b = p && await blobFor(p);
+    if (b){ im.setAttribute('href', b); im.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', b); }
+  }
+  const d = frame.contentDocument;
+  d.open(); d.write('<!DOCTYPE html><html><head></head><body></body></html>'); d.close();
+  d.replaceChild(d.importNode(src.documentElement, true), d.documentElement);
+  if (!d.head) d.documentElement.prepend(d.createElement('head'));
+  const mine = d.createElement('style'); mine.id = 'epr'; d.head.append(mine);
+  if (prefs.font !== 'book'){ const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap'; d.head.append(l); }
+  for (const f of B.fonts){ try{ const ff = new FontFace(f.fam, f.buf, f.desc); d.fonts.add(ff); ff.load().catch(() => {}); }catch{} }
+  bindFrame(d);
+  cur.i = i;
+  await layout();
+  try{ await Promise.race([d.fonts.ready, new Promise(r => setTimeout(r, 2500))]); }catch{}
+  await layout();
+  let page = atEnd ? cur.pages - 1 : Math.round(frac * cur.pages);
+  if (frag){ const el = d.getElementById(frag); if (el) page = pageOf(el); }
+  go(Math.max(0, Math.min(cur.pages - 1, page)));
+  $('#busy').classList.remove('on');
+}
+
+function styleFor(W, H, vertical, spread){
+  const fam = prefs.font === 'serif' ? '"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif' : prefs.font === 'sans' ? '"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif' : '';
+  const t = getComputedStyle(document.documentElement);
+  const forced = prefs.mode === 'vertical' ? 'vertical-rl' : prefs.mode === 'horizontal' ? 'horizontal-tb' : '';
+  return `
+  ${forced ? `html,body{writing-mode:${forced}!important;-webkit-writing-mode:${forced}!important}` : ''}
+  html{margin:0!important;padding:0!important;width:${W}px!important;height:${H}px!important;max-width:none!important;
+    column-width:${vertical ? H : spread ? (W - GAP) / 2 : W}px!important;column-gap:${spread ? GAP : 0}px!important;color-scheme:${prefs.theme === 'night' ? 'dark' : 'light'};column-fill:auto!important;
+    overflow:hidden!important;background:transparent!important;color:${t.getPropertyValue('--ink')}!important;font-size:${prefs.size}px!important}
+  body{background:transparent!important;color:inherit;margin:0!important;padding:0!important;
+    ${vertical ? 'padding-inline:.2em!important' : ''}}
+  img,svg,video{max-width:${W}px!important;max-height:${H}px!important;object-fit:contain}
+  a{color:${t.getPropertyValue('--acc')}}
+  ${fam ? `body,body *:not(rt):not(code):not(pre){font-family:${fam}!important}` : ''}
+  ${prefs.theme === 'night' ? 'body *{color:inherit!important;background-color:transparent!important;border-color:#444!important}a{color:#9db4ea!important}' : ''}
+  ::selection{background:color-mix(in srgb,${t.getPropertyValue('--acc')},transparent 70%)}`;
+}
+
+async function layout(){
+  const d = frame.contentDocument; if (!d?.documentElement) return;
+  const stage = $('#stage');
+  const W = Math.floor(stage.clientWidth), H = Math.floor(stage.clientHeight);
+  frame.style.width = W + 'px'; frame.style.height = H + 'px';
+  const mine = d.getElementById('epr');
+  mine.textContent = styleFor(W, H, false);
+  const wm = getComputedStyle(d.body || d.documentElement).writingMode;
+  const vertical = wm.startsWith('vertical') || wm.startsWith('tb') || wm === 'sideways-rl';
+  const spread = !vertical && W >= 900;
+  mine.textContent = styleFor(W, H, vertical, spread);
+  cur.vertical = vertical; cur.spread = spread; cur.W = W; cur.H = H;
+  const de = d.documentElement;
+  de.style.transform = 'none'; frame.contentWindow.scrollTo(0, 0);
+  if (vertical) cur.pages = Math.max(1, Math.round(de.scrollHeight / H));
+  else if (spread){ const cols = Math.round((de.scrollWidth + GAP) / ((W - GAP) / 2 + GAP)); cur.pages = Math.max(1, Math.ceil(cols / 2)); }
+  else cur.pages = Math.max(1, Math.round(de.scrollWidth / W));
+}
+
+function go(p){
+  cur.page = p;
+  const w = frame.contentWindow;
+  if (cur.vertical) w.scrollTo(0, p * cur.H);
+  else if (cur.spread) frame.contentDocument.documentElement.style.transform = `translateX(${-p * (cur.W + GAP)}px)`;
+  else w.scrollTo(p * cur.W, 0);
+  status();
+}
+function pageOf(el){
+  const r = el.getBoundingClientRect(), w = frame.contentWindow;
+  if (cur.vertical) return Math.floor((r.top + w.scrollY) / cur.H);
+  if (cur.spread) return Math.floor((r.left + cur.page * (cur.W + GAP)) / (cur.W + GAP));
+  return Math.floor((r.left + w.scrollX) / cur.W);
+}
+
+async function next(){
+  if (navBusy) return;
+  if (cur.page < cur.pages - 1) return go(cur.page + 1);
+  if (cur.i < B.spine.length - 1){ navBusy = true; try{ await show(cur.i + 1); } finally{ navBusy = false; } }
+}
+async function prev(){
+  if (navBusy) return;
+  if (cur.page > 0) return go(cur.page - 1);
+  if (cur.i > 0){ navBusy = true; try{ await show(cur.i - 1, {atEnd: true}); } finally{ navBusy = false; } }
+}
+async function jump(i, frag){ if (navBusy || i < 0) return; navBusy = true; try{ await show(i, {frag}); } finally{ navBusy = false; } }
+
+function chapterLabel(){
+  let best = null;
+  for (const t of B.toc) if (t.i <= cur.i) best = t; else break;
+  return best && best.i === cur.i ? best.label : (best?.label || '');
+}
+function status(){
+  const lab = chapterLabel();
+  $('#rh').textContent = lab || B.title;
+  $('#rf').textContent = `${cur.page + 1} / ${cur.pages}`;
+  $('#seek').value = cur.i;
+  $('#where').textContent = `Section ${cur.i + 1} of ${B.spine.length} · page ${cur.page + 1} of ${cur.pages}`;
+  store.set('pos:' + B.id, {i: cur.i, f: cur.pages > 1 ? cur.page / cur.pages : 0});
+  for (const b of document.querySelectorAll('#tocList button')) b.classList.toggle('cur', b.dataset.lab === lab && +b.dataset.i <= cur.i);
+}
+
+/* ---------- input ---------- */
+const rtl = () => B.dir === 'rtl' || cur.vertical;
+const toggleUI = () => reader.classList.toggle('ui');
+function tap(x){
+  const W = innerWidth;
+  if (reader.classList.contains('ui')) return reader.classList.remove('ui');
+  if (x < W * 0.33) return rtl() ? next() : prev();
+  if (x > W * 0.67) return rtl() ? prev() : next();
+  toggleUI();
+}
+function key(e){
+  if (!B || $('#open').style.display !== 'none' || document.querySelector('.sheet.on')) return;
+  const k = e.key;
+  if (k === 'ArrowLeft') { e.preventDefault(); rtl() ? next() : prev(); }
+  else if (k === 'ArrowRight') { e.preventDefault(); rtl() ? prev() : next(); }
+  else if (k === ' ' || k === 'PageDown' || k === 'ArrowDown') { e.preventDefault(); next(); }
+  else if (k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); prev(); }
+}
+let tx = 0, ty = 0, tt = 0;
+function bindFrame(d){
+  d.addEventListener('keydown', key);
+  d.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) + Math.abs(e.deltaY) < 8) return; (e.deltaY || e.deltaX) > 0 ? next() : prev(); }, {passive: false});
+  d.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); }, {passive: true});
+  d.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+  d.addEventListener('touchend', e => {
+    const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ e.preventDefault(); (dx > 0) === rtl() ? next() : prev(); }
+  });
+  d.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (a){
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      if (/^https?:/i.test(href)) { window.open(href, '_blank', 'noopener'); return; }
+      const t = resolveHref(B.spine[cur.i], href);
+      if (t){ if (t.i === cur.i && t.frag){ const el = d.getElementById(t.frag); if (el) go(pageOf(el)); } else jump(t.i, t.frag); }
+      return;
+    }
+    if (d.getSelection()?.toString()) return;
+    tap(e.clientX + $('#stage').getBoundingClientRect().left);
+  });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); key(e); });
+for (const id of ['rh', 'rf']) $('#' + id).addEventListener('click', toggleUI);
+
+/* ---------- chrome ---------- */
+function renderToc(){
+  const ul = $('#tocList');
+  ul.replaceChildren(...(B.toc.length ? B.toc : B.spine.map((p, i) => ({label: p.split('/').pop(), i, frag: '', depth: 0}))).map(t => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.textContent = t.label; b.dataset.i = t.i; b.dataset.lab = t.label;
+    b.style.paddingLeft = (18 + t.depth * 16) + 'px';
+    b.onclick = () => { closeSheets(); reader.classList.remove('ui'); jump(t.i, t.frag); };
+    li.append(b); return li;
+  }));
+}
+function openSheet(id){ $('#scrim').classList.add('on'); $(id).classList.add('on'); if (id === '#tocSheet') $('#tocList .cur')?.scrollIntoView({block: 'center'}); }
+function closeSheets(){ $('#scrim').classList.remove('on'); for (const s of document.querySelectorAll('.sheet')) s.classList.remove('on'); }
+$('#scrim').onclick = closeSheets;
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = closeSheets;
+$('#bToc').onclick = () => openSheet('#tocSheet');
+$('#bSet').onclick = () => openSheet('#setSheet');
+$('#bClose').onclick = () => { reader.classList.remove('on', 'ui'); $('#open').style.display = ''; B = null; showResume(); };
+$('#bPrevCh').onclick = () => jump(Math.max(0, cur.i - 1));
+$('#bNextCh').onclick = () => jump(Math.min(B.spine.length - 1, cur.i + 1));
+$('#seek').onchange = e => jump(+e.target.value);
+
+function applyPrefs(){
+  document.documentElement.className = 't-' + prefs.theme;
+  $('#fsz').textContent = prefs.size + ' px';
+  for (const [sel, k] of [['#sTheme', 'theme'], ['#sMode', 'mode'], ['#sFont', 'font']])
+    for (const b of document.querySelectorAll(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === prefs[k]);
+  store.set('prefs', prefs);
+}
+async function relayout(full){
+  if (!B) return;
+  const f = cur.pages > 1 ? cur.page / cur.pages : 0;
+  if (full) return show(cur.i, {frac: f});
+  await layout(); go(Math.min(cur.pages - 1, Math.round(f * cur.pages)));
+}
+$('#fMinus').onclick = () => { prefs.size = Math.max(12, prefs.size - 1); applyPrefs(); relayout(); };
+$('#fPlus').onclick = () => { prefs.size = Math.min(34, prefs.size + 1); applyPrefs(); relayout(); };
+for (const [sel, k, full] of [['#sTheme', 'theme', false], ['#sMode', 'mode', false], ['#sFont', 'font', true]])
+  for (const b of document.querySelectorAll(sel + ' button')) b.onclick = () => { prefs[k] = b.dataset.v; applyPrefs(); relayout(full); };
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => relayout(), 150); });
+applyPrefs();
+
+/* ---------- file input ---------- */
+async function load(file){
+  try{
+    $('#err').textContent = '';
+    const buf = await file.arrayBuffer();
+    await openBook(buf, file.name);
+    idb.put('last', {name: B?.title || file.name, buf});
+  }catch(e){ $('#err').textContent = 'Could not open this file. ' + (e.message || e); reader.classList.remove('on'); $('#open').style.display = ''; }
+}
+$('#file').onchange = e => { const f = e.target.files[0]; if (f) load(f); e.target.value = ''; };
+const drop = $('#drop');
+addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+addEventListener('dragleave', () => drop.classList.remove('on'));
+addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) load(f); });
+async function showResume(){
+  const last = await idb.get('last');
+  const r = $('#resume');
+  if (last?.buf){ r.hidden = false; r.textContent = 'Continue ' + last.name; r.onclick = () => openBook(last.buf, last.name).catch(e => $('#err').textContent = String(e.message || e)); }
+}
+showResume();
+/* ---------- install as an app ---------- */
+const IS_PWA = 'yes' === 'yes';
+const SITE = 'https://wenhungf.github.io/inkquest/reader/';
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+function renderInstall(){
+  for (const box of [$('#inst'), $('#inst2')]){
+    box.replaceChildren(); box.hidden = false;
+    if (!IS_PWA){
+      box.append('To install it as an app, open ');
+      const a = document.createElement('a'); a.href = SITE; a.textContent = 'Lamplight Reader on the InkQuest site'; box.append(a, '.');
+    } else if (standalone()){
+      if (box.id === 'inst') box.hidden = true; else box.textContent = 'Installed. Your books and place are kept on this device.';
+    } else if (installEvt){
+      const b = document.createElement('button'); b.textContent = 'Install the app';
+      b.onclick = async () => { installEvt.prompt(); try{ await installEvt.userChoice; }catch{} installEvt = null; renderInstall(); };
+      box.append(b);
+    } else {
+      box.textContent = isIOS() ? 'To install: open this page in Safari, tap Share, then Add to Home Screen.'
+        : 'To install: open the browser menu and choose Install app (or Add to Home screen).';
+    }
+  }
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; renderInstall(); });
+renderInstall();
+if (IS_PWA){
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try{ navigator.storage?.persist?.(); }catch{}
+  // "Open with Lamplight Reader" on desktop, when the installed app is the handler for .epub files
+  if ('launchQueue' in window) launchQueue.setConsumer(async p => { const h = p.files?.[0]; if (h) load(await h.getFile()); });
+}
+
+window.__epr = {load: async (buf, name) => { await openBook(buf, name); }, state: () => ({...cur}), next, prev};
+}
+</script>
+</body>
+</html>
