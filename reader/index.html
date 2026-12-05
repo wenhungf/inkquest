@@ -139,7 +139,8 @@ body.booting #lib{visibility:hidden}
   </g></symbol></defs></svg>
 
 <style>
-#reader{position:fixed;inset:0;display:none}
+#reader{position:fixed;inset:0;display:none;background:var(--bg);z-index:2}
+body.reading #lib{display:none}
 #reader.on{display:block}
 #stage{position:absolute;inset:calc(env(safe-area-inset-top) + 34px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 30px) calc(env(safe-area-inset-left) + 18px)}
 #frame{border:0;display:block;background:transparent;width:100%;height:100%}
@@ -287,6 +288,7 @@ async function openBook(buf, rec){
   $('#seek').max = spine.length - 1;
   renderToc();
   reader.classList.add('on');
+  document.body.classList.add('reading');
   document.body.classList.remove('booting');
   const pos = store.get('pos:' + B.id, {i: 0, f: 0});
   await show(Math.min(pos.i, spine.length - 1), {frac: pos.f});
@@ -713,7 +715,7 @@ async function openRec(r){
     showLib();
   }
 }
-function showLib(){ reader.classList.remove('on', 'ui'); closeSheets(); B = null; document.body.classList.remove('booting'); renderLib(); }
+function showLib(){ reader.classList.remove('on', 'ui'); document.body.classList.remove('reading'); closeSheets(); B = null; document.body.classList.remove('booting'); renderLib(); }
 
 /* ---------- adding files ---------- */
 for (const id of ['#file', '#file2']) $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addFiles(fs); };
