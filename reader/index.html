@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Lamplight Reader</title>
 <meta name="theme-color" content="#141a2c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -159,6 +159,7 @@ body.reading #lib{display:none}
 .bar{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--sheet),transparent 4%);backdrop-filter:blur(8px);display:flex;align-items:center;gap:6px;padding:4px 8px;transition:transform .22s ease,opacity .22s;z-index:5;border-color:var(--line);border-style:solid;border-width:0}
 #top{top:0;padding-top:calc(env(safe-area-inset-top) + 4px);border-bottom-width:1px}
 #bot{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 6px);border-top-width:1px;flex-wrap:wrap}
+#reader.ui #frame,#reader.ui #pdfview{pointer-events:none}
 #reader:not(.ui) #top{transform:translateY(-105%);opacity:0;pointer-events:none}
 #reader:not(.ui) #bot{transform:translateY(105%);opacity:0;pointer-events:none}
 #bt{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
@@ -562,6 +563,7 @@ function bindFrame(d){
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); key(e); });
 for (const id of ['rh', 'rf']) $('#' + id).addEventListener('click', toggleUI);
+$('#stage').addEventListener('click', e => { if (reader.classList.contains('ui') && e.target === $('#stage')) reader.classList.remove('ui'); });
 
 /* ---------- chrome ---------- */
 function renderToc(){
@@ -606,7 +608,8 @@ for (const [sel, k, full] of [['#sTheme', 'theme', false], ['#sMode', 'mode', fa
   for (const b of document.querySelectorAll(sel + ' button')) b.onclick = () => { prefs[k] = b.dataset.v; applyPrefs(); relayout(full); };
 for (const b of document.querySelectorAll('#sFit button')) b.onclick = () => { prefs.fit = b.dataset.v; applyPrefs(); if (B?.pdf){ cur.zoom = 1; cur.f = 0; pdfLayout(); } };
 for (const b of document.querySelectorAll('#sDir button')) b.onclick = () => { if (!B?.pdf) return; B.dir = b.dataset.v; store.set('dir:' + B.id, B.dir); applyPrefs(); };
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => relayout(), 150); });
+let rz; const onResize = () => { clearTimeout(rz); rz = setTimeout(() => { scrollTo(0, 0); relayout(); }, 200); };
+addEventListener('resize', onResize); addEventListener('orientationchange', onResize); visualViewport?.addEventListener('resize', onResize);
 applyPrefs();
 
 /* ---------- PDF (PDF.js 3.11, loaded the first time a PDF is used) ---------- */
