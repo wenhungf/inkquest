@@ -151,6 +151,15 @@ body.reading #lib{display:none}
 .pp{position:relative;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.18);margin:0 auto}
 #pdfview.width .pp{margin-bottom:14px}
 .pp canvas{display:block;width:100%;height:100%}
+.textLayer{position:absolute;text-align:initial;inset:0;overflow:hidden;opacity:.3;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+.textLayer span.markedContent{top:0;height:0}
+.textLayer ::selection{background:#2f6bff}
+.textLayer br::selection{background:transparent}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;-webkit-user-select:none;user-select:none}
+.textLayer .endOfContent.active{top:0}
+#copy{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 8px);right:12px;background:var(--acc);color:var(--bg);font-weight:600;font-size:14px;border-radius:999px;padding:0 16px;box-shadow:0 6px 18px -6px rgb(0 0 0/.4);display:none}
+#copy.on{display:block}
 :root.t-sepia .pp{background:#f6ecd6}:root.t-sepia .pp canvas{mix-blend-mode:multiply}
 :root.t-night .pp{background:#191a1c}:root.t-night .pp canvas{filter:invert(.88) hue-rotate(180deg)}
 .run{position:absolute;left:0;right:0;font-size:12px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 60px;pointer-events:none}
@@ -175,6 +184,7 @@ body.reading #lib{display:none}
   <div id="stage"><iframe id="frame" title="Book page"></iframe><div id="pdfview" hidden><div id="pdfin"></div></div></div>
   <div id="rf" class="run"></div>
   <div id="busy">Loading…</div>
+  <button id="copy">Copy</button>
   <div class="bar" id="top">
     <button id="bClose" aria-label="Close book" class="ic">←</button>
     <div id="bt"></div>
@@ -417,6 +427,7 @@ function styleFor(W, H, vertical, spread){
     overflow:hidden!important;background:transparent!important;color:${t.getPropertyValue('--ink')}!important;font-size:${prefs.size}px!important}
   body{background:transparent!important;color:inherit;margin:0!important;padding:0!important;
     ${vertical ? 'padding-inline:.2em!important' : ''}}
+  html,body{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
   img,svg,video{max-width:${W}px!important;max-height:${H}px!important;object-fit:contain}
   a{color:${t.getPropertyValue('--acc')}}
   ${fam ? `body,body *:not(rt):not(code):not(pre){font-family:${fam}!important}` : ''}
@@ -511,6 +522,7 @@ function key(e){
 let tx = 0, ty = 0, tt = 0, epPinch = null, noTapUntil = 0, wheelSize = 0;
 function bindFrame(d){
   d.addEventListener('keydown', key);
+  d.addEventListener('selectionchange', selChanged);
   d.addEventListener('wheel', e => { e.preventDefault();
     if (e.ctrlKey){ const now = Date.now(); if (now - wheelSize < 120) return; wheelSize = now; // trackpad pinch: text size
       const size = Math.max(12, Math.min(34, prefs.size + (e.deltaY < 0 ? 1 : -1))); if (size !== prefs.size){ prefs.size = size; applyPrefs(); relayout(); } return; }
@@ -526,6 +538,7 @@ function bindFrame(d){
     const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now();
   }, {passive: true});
   d.addEventListener('touchmove', e => {
+    if (!epPinch && d.getSelection()?.toString()) return; // dragging selection handles
     e.preventDefault();
     if (epPinch && e.touches.length === 2){
       const a = e.touches[0], b = e.touches[1];
@@ -543,7 +556,7 @@ function bindFrame(d){
       }
       return;
     }
-    if (Date.now() < noTapUntil) return;
+    if (Date.now() < noTapUntil || d.getSelection()?.toString()) return;
     const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ e.preventDefault(); (dx > 0) === rtl() ? next() : prev(); }
   });
@@ -721,7 +734,12 @@ async function paint(pp, i){
     const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
     const task = page.render({canvasContext: c.getContext('2d'), viewport: vp}); pp._task = task;
     await task.promise;
-    if (gen === pp._gen) pp.replaceChildren(c);
+    if (gen !== pp._gen) return;
+    // invisible text over the picture, so words can be selected and copied
+    const tl = document.createElement('div'); tl.className = 'textLayer';
+    const sc = cw / vp1.width; tl.style.setProperty('--scale-factor', sc);
+    try{ await window.pdfjsLib.renderTextLayer({textContentSource: page.streamTextContent(), container: tl, viewport: page.getViewport({scale: sc}), textDivs: []}).promise; }catch{}
+    if (gen === pp._gen) pp.replaceChildren(c, tl);
   }catch(e){ if (e?.name !== 'RenderingCancelledException') console.warn(e); }
 }
 function sizePP(pp, i){
@@ -809,20 +827,33 @@ pv.addEventListener('touchstart', e => {
 pv.addEventListener('touchmove', e => {
   if (pinch && e.touches.length === 2){ e.preventDefault(); pinch.s = dist(e.touches) / pinch.d;
     const s = Math.max(1 / pinch.z, Math.min(6 / pinch.z, pinch.s)); pin.style.transform = `scale(${s})`; }
-  else if (prefs.fit === 'page' && cur.zoom <= 1.01) e.preventDefault();
+  else if (prefs.fit === 'page' && cur.zoom <= 1.01 && !getSelection().toString()) e.preventDefault();
 }, {passive: false});
 pv.addEventListener('touchend', e => {
   if (pinch){ if (e.touches.length < 2){ const p = pinch; pinch = null; pin.style.transform = ''; pv._noTap = Date.now(); pdfZoom(p.z * p.s, p.cx, p.cy); } return; }
-  if (pv._noTap && Date.now() - pv._noTap < 400) return;
+  if ((pv._noTap && Date.now() - pv._noTap < 400) || getSelection().toString()) return;
   const t = e.changedTouches[0], dx = t.clientX - ptx, dy = t.clientY - pty;
   if (prefs.fit === 'page' && cur.zoom <= 1.01 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ pv._noTap = Date.now(); (dx > 0) === rtl() ? next() : prev(); }
 });
-pv.addEventListener('click', e => { if (pv._noTap && Date.now() - pv._noTap < 400) return; tap(e.clientX); });
+pv.addEventListener('click', e => { if ((pv._noTap && Date.now() - pv._noTap < 400) || getSelection().toString()) return; tap(e.clientX); });
 pv.addEventListener('wheel', e => {
   if (e.ctrlKey){ e.preventDefault(); pdfZoom(cur.zoom * Math.exp(-e.deltaY / 200), e.clientX, e.clientY); return; }
   if (prefs.fit === 'page' && cur.zoom <= 1.01){ e.preventDefault(); const now = Date.now(); if (now - wz < 350 || Math.abs(e.deltaX) + Math.abs(e.deltaY) < 8) return; wz = now; (e.deltaY || e.deltaX) > 0 ? next() : prev(); }
 }, {passive: false});
 for (const t of [document, frame]) t.addEventListener?.('gesturestart', e => e.preventDefault()); // Safari's own page zoom
+
+/* ---------- copy: the system menu works too; this button is there for the installed app and desktop ---------- */
+const selText = () => (B?.pdf ? getSelection() : frame.contentDocument?.getSelection())?.toString().trim() || '';
+function selChanged(){ $('#copy').classList.toggle('on', !!B && reader.classList.contains('on') && !!selText()); }
+document.addEventListener('selectionchange', selChanged);
+$('#copy').onclick = async () => {
+  const t = selText(); if (!t) return;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(t); ok = true; }catch{}
+  if (!ok){ const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); try{ ok = document.execCommand('copy'); }catch{} ta.remove(); }
+  $('#copy').textContent = ok ? 'Copied' : 'Could not copy';
+  setTimeout(() => { $('#copy').textContent = 'Copy'; (B?.pdf ? getSelection() : frame.contentDocument?.getSelection())?.removeAllRanges(); selChanged(); }, 900);
+};
 
 /* ---------- library: books live in IndexedDB on this device ---------- */
 const DB = {
