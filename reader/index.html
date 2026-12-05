@@ -488,7 +488,7 @@ function status(){
 }
 
 /* ---------- input ---------- */
-const rtl = () => B.dir === 'rtl' || cur.vertical;
+const rtl = () => B.pdf ? B.dir === 'rtl' : (B.dir === 'rtl' || cur.vertical);
 const toggleUI = () => reader.classList.toggle('ui');
 function tap(x){
   const W = innerWidth;
@@ -683,7 +683,7 @@ async function openPdf(buf, rec){
   renderToc(); setKind('pdf');
   reader.classList.add('on'); document.body.classList.add('reading'); document.body.classList.remove('booting');
   const pos = store.get('pos:' + B.id, {i: 0, f: 0});
-  cur.i = Math.min(pos.i, n - 1); cur.f = pos.f || 0; cur.zoom = 1;
+  cur.i = Math.min(pos.i, n - 1); cur.f = pos.f || 0; cur.zoom = 1; cur.vertical = false; cur.spread = false;
   await pdfLayout();
 }
 function closeDoc(){
