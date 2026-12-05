@@ -9,7 +9,7 @@
  "background_color": "#141a2c",
  "theme_color": "#141a2c",
  "lang": "en",
- "description": "An EPUB reader for vertical Chinese and Japanese books and for English ones. Books stay on your device.",
+ "description": "A reader for EPUB and PDF books: vertical Chinese and Japanese, and English. Books stay on your device.",
  "icons": [
   {
    "src": "icons/icon-192.png",
@@ -34,6 +34,9 @@
    "accept": {
     "application/epub+zip": [
      ".epub"
+    ],
+    "application/pdf": [
+     ".pdf"
     ]
    }
   }

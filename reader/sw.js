@@ -1,12 +1,12 @@
 // Lamplight Reader: works offline. Everything is cached on the first visit; a new version replaces the old cache.
 // Books are never cached here: the reader keeps the last one in IndexedDB on the device.
-const VERSION = 'f18c6182a5';
-const FILES = ["./", "index.html", "jszip.min.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+const VERSION = 'c0e38a7d57';
+const FILES = ["./", "index.html", "jszip.min.js", "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open('lr-' + VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('lr-') && k !== 'lr-fonts' && k !== 'lr-' + VERSION).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('lr-') && k !== 'lr-fonts' && k !== 'lr-pdfjs' && k !== 'lr-' + VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -22,5 +22,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req).catch(() => caches.match('./index.html', { ignoreSearch: true })));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
+  // PDF.js character maps and fonts: kept once fetched, so PDFs that need them open offline too
+  if (url.pathname.includes('/pdfjs/'))
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => { if (r.ok){ const copy = r.clone(); caches.open('lr-pdfjs').then(c => c.put(req, copy)); } return r; })));
+  else e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
 });

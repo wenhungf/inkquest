@@ -89,14 +89,14 @@ body.booting #lib{visibility:hidden}
     <div id="err" role="alert"></div>
     <div class="tools" id="tools" hidden>
       <div class="seg" id="sSort" aria-label="Sort"><button data-v="recent">Recent</button><button data-v="title">Title</button></div>
-      <label class="add"><span aria-hidden="true">＋</span> Add<input type="file" id="file" accept=".epub,application/epub+zip" multiple></label>
+      <label class="add"><span aria-hidden="true">＋</span> Add<input type="file" id="file" accept=".epub,.pdf,application/epub+zip,application/pdf" multiple></label>
     </div>
     <ul class="grid" id="grid"></ul>
     <div class="empty" id="empty" hidden>
       <svg viewBox="0 0 512 512" aria-hidden="true"><use href="#lampicon"/></svg>
       <h2>Your shelf is empty</h2>
-      <p>Add EPUB books from this device, or drop the files here. They stay on this device.</p>
-      <label class="add"><span aria-hidden="true">＋</span> Add books<input type="file" id="file2" accept=".epub,application/epub+zip" multiple></label>
+      <p>Add EPUB or PDF books from this device, or drop the files here. They stay on this device.</p>
+      <label class="add"><span aria-hidden="true">＋</span> Add books<input type="file" id="file2" accept=".epub,.pdf,application/epub+zip,application/pdf" multiple></label>
     </div>
     <div class="lfoot"><div class="inst" id="inst" hidden></div></div>
   </div>
@@ -144,6 +144,15 @@ body.reading #lib{display:none}
 #reader.on{display:block}
 #stage{position:absolute;inset:calc(env(safe-area-inset-top) + 34px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 30px) calc(env(safe-area-inset-left) + 18px)}
 #frame{border:0;display:block;background:transparent;width:100%;height:100%}
+#pdfview{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+#pdfview.page{display:flex}
+#pdfview.page #pdfin{margin:auto}
+#pdfin{transform-origin:0 0;will-change:transform}
+.pp{position:relative;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.18);margin:0 auto}
+#pdfview.width .pp{margin-bottom:14px}
+.pp canvas{display:block;width:100%;height:100%}
+:root.t-sepia .pp{background:#f6ecd6}:root.t-sepia .pp canvas{mix-blend-mode:multiply}
+:root.t-night .pp{background:#191a1c}:root.t-night .pp canvas{filter:invert(.88) hue-rotate(180deg)}
 .run{position:absolute;left:0;right:0;font-size:12px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 60px;pointer-events:none}
 #rh{top:calc(env(safe-area-inset-top) + 10px)}
 #rf{bottom:calc(env(safe-area-inset-bottom) + 8px);font-variant-numeric:tabular-nums}
@@ -162,7 +171,7 @@ body.reading #lib{display:none}
 </style>
 <section id="reader" aria-label="Reader">
   <div id="rh" class="run"></div>
-  <div id="stage"><iframe id="frame" title="Book page"></iframe></div>
+  <div id="stage"><iframe id="frame" title="Book page"></iframe><div id="pdfview" hidden><div id="pdfin"></div></div></div>
   <div id="rf" class="run"></div>
   <div id="busy">Loading…</div>
   <div class="bar" id="top">
@@ -208,10 +217,12 @@ body.reading #lib{display:none}
 <div class="sheet" id="setSheet" role="dialog" aria-label="Display settings">
   <h2>Display <button data-close aria-label="Close">✕</button></h2>
   <div class="opts">
-    <div class="opt"><span>Text size</span><div class="seg"><button id="fMinus" aria-label="Smaller">A−</button><span id="fsz"></span><button id="fPlus" aria-label="Larger">A+</button></div></div>
+    <div class="opt" data-k="epub"><span>Text size</span><div class="seg"><button id="fMinus" aria-label="Smaller">A−</button><span id="fsz"></span><button id="fPlus" aria-label="Larger">A+</button></div></div>
     <div class="opt"><span>Theme</span><div class="seg" id="sTheme"><button data-v="paper">Paper</button><button data-v="sepia">Sepia</button><button data-v="night">Night</button></div></div>
-    <div class="opt"><span>Layout</span><div class="seg" id="sMode"><button data-v="auto">As book</button><button data-v="vertical">直排</button><button data-v="horizontal">橫排</button></div></div>
-    <div class="opt"><span>Font</span><div class="seg" id="sFont"><button data-v="book">Book's</button><button data-v="serif">明體</button><button data-v="sans">黑體</button></div></div>
+    <div class="opt" data-k="pdf"><span>Fit</span><div class="seg" id="sFit"><button data-v="page">Whole page</button><button data-v="width">Page width</button></div></div>
+    <div class="opt" data-k="pdf"><span>Direction</span><div class="seg" id="sDir"><button data-v="ltr">Left to right</button><button data-v="rtl">Right to left</button></div></div>
+    <div class="opt" data-k="epub"><span>Layout</span><div class="seg" id="sMode"><button data-v="auto">As book</button><button data-v="vertical">直排</button><button data-v="horizontal">橫排</button></div></div>
+    <div class="opt" data-k="epub"><span>Font</span><div class="seg" id="sFont"><button data-v="book">Book's</button><button data-v="serif">明體</button><button data-v="sans">黑體</button></div></div>
     <div class="opt"><span>App</span><div class="inst" id="inst2" style="margin:0"></div></div>
   </div>
 </div>
@@ -244,7 +255,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('epr:'+k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
   set(k, v){ try{ localStorage.setItem('epr:'+k, JSON.stringify(v)); }catch{} }
 };
-const prefs = Object.assign({size:18, theme:'paper', mode:'auto', font:'book', sort:'recent'}, store.get('prefs', {}));
+const prefs = Object.assign({size:18, theme:'paper', mode:'auto', font:'book', sort:'recent', fit:'page'}, store.get('prefs', {}));
 
 let B = null;            // current book
 let cur = {i:0, page:0, pages:1, vertical:false};
@@ -281,12 +292,12 @@ async function parseEpub(buf){
 async function openBook(buf, rec){
   const p = await parseEpub(buf);
   const {zip, base, spine, items} = p;
-  for (const u of Object.values(B?.blobs || {})) URL.revokeObjectURL(u);
+  closeDoc();
   B = {zip, base, spine, items, title: shown(rec), creator: p.creator, id: rec.id, dir: p.dir, blobs: {}, fonts: null, toc: []};
   B.toc = await readToc(p.opf, items, p.xml);
   $('#bt').textContent = B.title;
   $('#seek').max = spine.length - 1;
-  renderToc();
+  renderToc(); setKind('epub');
   reader.classList.add('on');
   document.body.classList.add('reading');
   document.body.classList.remove('booting');
@@ -448,15 +459,17 @@ function pageOf(el){
 
 async function next(){
   if (navBusy) return;
+  if (B.pdf) return pdfStep(1);
   if (cur.page < cur.pages - 1) return go(cur.page + 1);
   if (cur.i < B.spine.length - 1){ navBusy = true; try{ await show(cur.i + 1); } finally{ navBusy = false; } }
 }
 async function prev(){
   if (navBusy) return;
+  if (B.pdf) return pdfStep(-1);
   if (cur.page > 0) return go(cur.page - 1);
   if (cur.i > 0){ navBusy = true; try{ await show(cur.i - 1, {atEnd: true}); } finally{ navBusy = false; } }
 }
-async function jump(i, frag){ if (navBusy || i < 0) return; navBusy = true; try{ await show(i, {frag}); } finally{ navBusy = false; } }
+async function jump(i, frag){ if (navBusy || i < 0) return; if (B.pdf) return pdfGo(i); navBusy = true; try{ await show(i, {frag}); } finally{ navBusy = false; } }
 
 function chapterLabel(){
   let best = null;
@@ -464,6 +477,7 @@ function chapterLabel(){
   return best && best.i === cur.i ? best.label : (best?.label || '');
 }
 function status(){
+  if (B.pdf) return pdfStatus();
   const lab = chapterLabel();
   $('#rh').textContent = lab || B.title;
   $('#rf').textContent = `${cur.page + 1} / ${cur.pages}`;
@@ -490,14 +504,45 @@ function key(e){
   else if (k === 'ArrowRight') { e.preventDefault(); rtl() ? prev() : next(); }
   else if (k === ' ' || k === 'PageDown' || k === 'ArrowDown') { e.preventDefault(); next(); }
   else if (k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); prev(); }
+  else if (B.pdf && (k === '+' || k === '=')) { e.preventDefault(); const r = pv.getBoundingClientRect(); pdfZoom(cur.zoom * 1.25, r.left + r.width / 2, r.top + r.height / 2); }
+  else if (B.pdf && k === '-') { e.preventDefault(); const r = pv.getBoundingClientRect(); pdfZoom(cur.zoom / 1.25, r.left + r.width / 2, r.top + r.height / 2); }
 }
-let tx = 0, ty = 0, tt = 0;
+let tx = 0, ty = 0, tt = 0, epPinch = null, noTapUntil = 0, wheelSize = 0;
 function bindFrame(d){
   d.addEventListener('keydown', key);
-  d.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) + Math.abs(e.deltaY) < 8) return; (e.deltaY || e.deltaX) > 0 ? next() : prev(); }, {passive: false});
-  d.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now(); }, {passive: true});
-  d.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+  d.addEventListener('wheel', e => { e.preventDefault();
+    if (e.ctrlKey){ const now = Date.now(); if (now - wheelSize < 120) return; wheelSize = now; // trackpad pinch: text size
+      const size = Math.max(12, Math.min(34, prefs.size + (e.deltaY < 0 ? 1 : -1))); if (size !== prefs.size){ prefs.size = size; applyPrefs(); relayout(); } return; }
+    if (Math.abs(e.deltaX) + Math.abs(e.deltaY) < 8) return; (e.deltaY || e.deltaX) > 0 ? next() : prev(); }, {passive: false});
+  d.addEventListener('gesturestart', e => e.preventDefault());
+  d.addEventListener('touchstart', e => {
+    if (e.touches.length === 2){ // pinch changes the text size; the page scales live, then the text reflows
+      const a = e.touches[0], b = e.touches[1];
+      epPinch = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), size: prefs.size, s: 1};
+      frame.style.transformOrigin = `${(a.clientX + b.clientX) / 2}px ${(a.clientY + b.clientY) / 2}px`;
+      return;
+    }
+    const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tt = Date.now();
+  }, {passive: true});
+  d.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (epPinch && e.touches.length === 2){
+      const a = e.touches[0], b = e.touches[1];
+      epPinch.s = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / epPinch.d;
+      const s = Math.max(12 / epPinch.size, Math.min(34 / epPinch.size, epPinch.s));
+      frame.style.transform = `scale(${s})`;
+    }
+  }, {passive: false});
   d.addEventListener('touchend', e => {
+    if (epPinch){
+      if (e.touches.length < 2){
+        const size = Math.max(12, Math.min(34, Math.round(epPinch.size * epPinch.s)));
+        epPinch = null; frame.style.transform = ''; noTapUntil = Date.now() + 400;
+        if (size !== prefs.size){ prefs.size = size; applyPrefs(); relayout(); }
+      }
+      return;
+    }
+    if (Date.now() < noTapUntil) return;
     const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ e.preventDefault(); (dx > 0) === rtl() ? next() : prev(); }
   });
@@ -511,7 +556,7 @@ function bindFrame(d){
       if (t){ if (t.i === cur.i && t.frag){ const el = d.getElementById(t.frag); if (el) go(pageOf(el)); } else jump(t.i, t.frag); }
       return;
     }
-    if (d.getSelection()?.toString()) return;
+    if (d.getSelection()?.toString() || Date.now() < noTapUntil) return;
     tap(e.clientX + $('#stage').getBoundingClientRect().left);
   });
 }
@@ -543,12 +588,14 @@ $('#seek').onchange = e => jump(+e.target.value);
 function applyPrefs(){
   document.documentElement.className = 't-' + prefs.theme;
   $('#fsz').textContent = prefs.size + ' px';
-  for (const [sel, k] of [['#sTheme', 'theme'], ['#sMode', 'mode'], ['#sFont', 'font']])
+  for (const [sel, k] of [['#sTheme', 'theme'], ['#sMode', 'mode'], ['#sFont', 'font'], ['#sFit', 'fit']])
     for (const b of document.querySelectorAll(sel + ' button')) b.setAttribute('aria-pressed', b.dataset.v === prefs[k]);
+  for (const b of document.querySelectorAll('#sDir button')) b.setAttribute('aria-pressed', b.dataset.v === (B?.dir || 'ltr'));
   store.set('prefs', prefs);
 }
 async function relayout(full){
   if (!B) return;
+  if (B.pdf) return pdfLayout(() => {});
   const f = cur.pages > 1 ? cur.page / cur.pages : 0;
   if (full) return show(cur.i, {frac: f});
   await layout(); go(Math.min(cur.pages - 1, Math.round(f * cur.pages)));
@@ -557,8 +604,222 @@ $('#fMinus').onclick = () => { prefs.size = Math.max(12, prefs.size - 1); applyP
 $('#fPlus').onclick = () => { prefs.size = Math.min(34, prefs.size + 1); applyPrefs(); relayout(); };
 for (const [sel, k, full] of [['#sTheme', 'theme', false], ['#sMode', 'mode', false], ['#sFont', 'font', true]])
   for (const b of document.querySelectorAll(sel + ' button')) b.onclick = () => { prefs[k] = b.dataset.v; applyPrefs(); relayout(full); };
+for (const b of document.querySelectorAll('#sFit button')) b.onclick = () => { prefs.fit = b.dataset.v; applyPrefs(); if (B?.pdf){ cur.zoom = 1; cur.f = 0; pdfLayout(); } };
+for (const b of document.querySelectorAll('#sDir button')) b.onclick = () => { if (!B?.pdf) return; B.dir = b.dataset.v; store.set('dir:' + B.id, B.dir); applyPrefs(); };
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => relayout(), 150); });
 applyPrefs();
+
+/* ---------- PDF (PDF.js 3.11, loaded the first time a PDF is used) ---------- */
+const PDFJS = 'pdfjs/pdf.min.js', PDFWORKER = 'pdfjs/pdf.worker.min.js', PDFASSETS = 'pdfjs/';
+let pdfjsP = null;
+function loadPdfJs(){
+  return pdfjsP ||= new Promise((res, rej) => {
+    const add = (src, done) => { const s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = () => { pdfjsP = null; rej(new Error('Could not load the PDF reader. Check the connection and try again.')); }; document.head.append(s); };
+    add(PDFJS, () => {
+      const lib = window.pdfjsLib;
+      // the app runs PDF.js in a worker; an artifact can't start a worker from another site, so there it runs on the page
+      if (IS_PWA){ lib.GlobalWorkerOptions.workerSrc = PDFWORKER; res(lib); }
+      else add(PDFWORKER, () => res(lib));
+    });
+  });
+}
+const isPdf = buf => new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(1024, buf.byteLength))).includes('%PDF-');
+async function openPdfDoc(buf){
+  const lib = await loadPdfJs();
+  const opt = {data: new Uint8Array(buf.slice(0)), isEvalSupported: false};
+  if (PDFASSETS) Object.assign(opt, {cMapUrl: PDFASSETS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFASSETS + 'standard_fonts/'});
+  return lib.getDocument(opt).promise;
+}
+async function pdfCover(doc){
+  try{
+    const page = await doc.getPage(1), vp1 = page.getViewport({scale: 1});
+    const vp = page.getViewport({scale: 480 / vp1.height});
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await page.render({canvasContext: ctx, viewport: vp}).promise;
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    return b ? {buf: await b.arrayBuffer(), type: b.type} : null;
+  }catch{ return null; }
+}
+async function addPdf(buf, name){
+  const doc = await openPdfDoc(buf);
+  try{
+    const info = (await doc.getMetadata().catch(() => null))?.info || {};
+    const t = String(info.Title || '').trim(), base = name.replace(/\.pdf$/i, '').replace(/_+/g, ' ').trim();
+    const id = 'pdf:' + (doc.fingerprints?.[0] || base + ':' + buf.byteLength);
+    const old = books.find(b => b.id === id);
+    const rec = {id, kind: 'pdf', title: t && !/^(untitled|microsoft word)|\.(docx?|pdf|tex)$/i.test(t) ? t : base, creator: String(info.Author || '').trim(),
+      custom: old?.custom || '', cover: null, coverBytes: await pdfCover(doc), spineLen: doc.numPages, addedAt: old?.addedAt || Date.now(), readAt: old?.readAt || 0};
+    await DB.put('files', buf, id); await DB.put('books', rec);
+    books = books.filter(b => b.id !== id).concat(rec);
+    return rec;
+  } finally { doc.destroy(); }
+}
+async function pdfOutline(doc){
+  const out = [];
+  try{
+    const walk = async (items, depth) => { for (const it of items || []){
+      let i = -1;
+      try{ const dest = typeof it.dest === 'string' ? await doc.getDestination(it.dest) : it.dest;
+        if (dest?.[0] != null) i = typeof dest[0] === 'number' ? dest[0] : await doc.getPageIndex(dest[0]); }catch{}
+      if (i >= 0) out.push({label: String(it.title || '').trim(), i, frag: '', depth});
+      await walk(it.items, depth + 1);
+    } };
+    await walk(await doc.getOutline(), 0);
+  }catch{}
+  return out;
+}
+
+const pv = $('#pdfview'), pin = $('#pdfin');
+async function openPdf(buf, rec){
+  const doc = await openPdfDoc(buf);
+  closeDoc();
+  const n = doc.numPages;
+  B = {kind: 'pdf', pdf: doc, id: rec.id, title: shown(rec), creator: rec.creator, dir: store.get('dir:' + rec.id, 'ltr'),
+       spine: Array.from({length: n}, (_, i) => 'Page ' + (i + 1)), sizes: [], toc: [], blobs: {}};
+  const p1 = (await doc.getPage(1)).getViewport({scale: 1}); B.base = {w: p1.width, h: p1.height};
+  B.toc = await pdfOutline(doc);
+  $('#bt').textContent = B.title; $('#seek').max = n - 1;
+  renderToc(); setKind('pdf');
+  reader.classList.add('on'); document.body.classList.add('reading'); document.body.classList.remove('booting');
+  const pos = store.get('pos:' + B.id, {i: 0, f: 0});
+  cur.i = Math.min(pos.i, n - 1); cur.f = pos.f || 0; cur.zoom = 1;
+  await pdfLayout();
+}
+function closeDoc(){
+  if (B?.pdf){ pvObs?.disconnect(); pin.replaceChildren(); B.pdf.destroy(); }
+  for (const u of Object.values(B?.blobs || {})) URL.revokeObjectURL(u);
+}
+function setKind(k){
+  frame.hidden = k === 'pdf'; pv.hidden = k !== 'pdf';
+  for (const el of document.querySelectorAll('[data-k]')) el.hidden = el.dataset.k !== k;
+  $('#bPrevCh').setAttribute('aria-label', k === 'pdf' ? 'Previous page' : 'Previous chapter');
+  $('#bNextCh').setAttribute('aria-label', k === 'pdf' ? 'Next page' : 'Next chapter');
+  $('#seek').setAttribute('aria-label', k === 'pdf' ? 'Page' : 'Chapter');
+  applyPrefs();
+}
+const sizeOf = i => B.sizes[i] || B.base;
+const stageWH = () => { const s = $('#stage'); return [Math.floor(s.clientWidth), Math.floor(s.clientHeight)]; };
+function cssWidth(i){
+  const [W, H] = stageWH(), s = sizeOf(i);
+  return (prefs.fit === 'width' ? W : Math.min(W, H * s.w / s.h)) * cur.zoom;
+}
+async function paint(pp, i){
+  const gen = (pp._gen = (pp._gen || 0) + 1);
+  try{
+    pp._task?.cancel();
+    const page = await B.pdf.getPage(i + 1);
+    const vp1 = page.getViewport({scale: 1});
+    if (!B.sizes[i] || B.sizes[i].w !== vp1.width || B.sizes[i].h !== vp1.height){ B.sizes[i] = {w: vp1.width, h: vp1.height}; sizePP(pp, i); }
+    const cw = parseFloat(pp.style.width);
+    let k = cw / vp1.width * (devicePixelRatio || 1);
+    k = Math.min(k, 4096 / vp1.width, 4096 / vp1.height, Math.sqrt(16e6 / (vp1.width * vp1.height)));
+    const vp = page.getViewport({scale: k});
+    const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    const task = page.render({canvasContext: c.getContext('2d'), viewport: vp}); pp._task = task;
+    await task.promise;
+    if (gen === pp._gen) pp.replaceChildren(c);
+  }catch(e){ if (e?.name !== 'RenderingCancelledException') console.warn(e); }
+}
+function sizePP(pp, i){
+  const w = cssWidth(i), s = sizeOf(i);
+  pp.style.width = w + 'px'; pp.style.height = (w * s.h / s.w) + 'px';
+}
+let pvObs = null;
+async function pdfLayout(anchor){
+  if (!B?.pdf) return;
+  pvObs?.disconnect();
+  pv.className = prefs.fit === 'width' ? 'width' : 'page';
+  pin.style.transform = '';
+  if (prefs.fit === 'width'){
+    const n = B.spine.length;
+    pin.replaceChildren(...Array.from({length: n}, (_, i) => { const d = document.createElement('div'); d.className = 'pp'; d.dataset.i = i; sizePP(d, i); return d; }));
+    pvObs = new IntersectionObserver(es => { for (const e of es){
+      const pp = e.target;
+      if (e.isIntersecting){ if (!pp.firstChild) paint(pp, +pp.dataset.i); }
+      else { pp._task?.cancel(); pp._gen = (pp._gen || 0) + 1; pp.replaceChildren(); }
+    } }, {root: pv, rootMargin: '150% 0px'});
+    for (const pp of pin.children) pvObs.observe(pp);
+    const pp = pin.children[cur.i];
+    pv.scrollTop = pp.offsetTop + (cur.f || 0) * pp.offsetHeight;
+  } else {
+    const pp = document.createElement('div'); pp.className = 'pp'; sizePP(pp, cur.i);
+    pin.replaceChildren(pp);
+    if (anchor){ anchor(); anchor = null; } else { pv.scrollTop = 0; pv.scrollLeft = B.dir === 'rtl' ? pv.scrollWidth : 0; }
+    await paint(pp, cur.i);
+    if (cur.i + 1 < B.spine.length) B.pdf.getPage(cur.i + 2).catch(() => {});
+  }
+  if (anchor) anchor();
+  pdfStatus();
+}
+function pdfStatus(){
+  const n = B.spine.length;
+  const lab = chapterLabel();
+  $('#rh').textContent = lab || B.title;
+  $('#rf').textContent = `${cur.i + 1} / ${n}`;
+  $('#seek').value = cur.i;
+  $('#where').textContent = `Page ${cur.i + 1} of ${n}` + (cur.zoom > 1.01 ? ` · ${Math.round(cur.zoom * 100)}%` : '');
+  store.set('pos:' + B.id, {i: cur.i, f: prefs.fit === 'width' ? cur.f || 0 : 0});
+  for (const b of document.querySelectorAll('#tocList button')) b.classList.toggle('cur', b.dataset.lab === lab && +b.dataset.i <= cur.i);
+}
+let pvRaf = 0;
+pv.addEventListener('scroll', () => {
+  if (prefs.fit !== 'width' || pvRaf || !B?.pdf) return;
+  pvRaf = requestAnimationFrame(() => { pvRaf = 0;
+    const y = pv.scrollTop + pv.clientHeight / 3;
+    for (const pp of pin.children) if (pp.offsetTop + pp.offsetHeight > y){ cur.i = +pp.dataset.i; cur.f = Math.max(0, (pv.scrollTop - pp.offsetTop) / pp.offsetHeight); break; }
+    pdfStatus();
+  });
+});
+function pdfGo(i){
+  i = Math.max(0, Math.min(B.spine.length - 1, i));
+  if (prefs.fit === 'width'){ cur.i = i; cur.f = 0; pv.scrollTop = pin.children[i].offsetTop; pdfStatus(); return; }
+  if (i === cur.i) return;
+  cur.i = i; pdfLayout();
+}
+function pdfStep(dir){
+  if (prefs.fit === 'width'){ pv.scrollBy({top: dir * (pv.clientHeight - 48), behavior: 'smooth'}); return; }
+  // zoomed in on a page: move across it first, then to the next page
+  const maxY = pv.scrollHeight - pv.clientHeight;
+  if (cur.zoom > 1.01 && (dir > 0 ? pv.scrollTop < maxY - 2 : pv.scrollTop > 2)){ pv.scrollBy({top: dir * (pv.clientHeight - 48), behavior: 'smooth'}); return; }
+  pdfGo(cur.i + dir);
+}
+/* zoom: pinch on a phone, pinch or ctrl + wheel on a trackpad; the point under the fingers stays put */
+function pdfZoom(z, cx, cy){
+  z = Math.max(1, Math.min(6, z));
+  const r = pv.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+  const ox = pv.scrollLeft + x, oy = pv.scrollTop + y, k = z / cur.zoom;
+  if (Math.abs(k - 1) < .01) return;
+  cur.zoom = z;
+  if (prefs.fit === 'width'){
+    for (const pp of pin.children){ sizePP(pp, +pp.dataset.i); if (pp.firstChild) paint(pp, +pp.dataset.i); }
+    pv.scrollLeft = ox * k - x; pv.scrollTop = oy * k - y; pdfStatus();
+  } else pdfLayout(() => { pv.scrollLeft = ox * k - x; pv.scrollTop = oy * k - y; });
+}
+let pinch = null, ptx = 0, pty = 0, wz = 0;
+const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+pv.addEventListener('touchstart', e => {
+  if (e.touches.length === 2){ pinch = {d: dist(e.touches), z: cur.zoom, cx: (e.touches[0].clientX + e.touches[1].clientX) / 2, cy: (e.touches[0].clientY + e.touches[1].clientY) / 2, s: 1};
+    const r = pin.getBoundingClientRect(); pin.style.transformOrigin = `${pinch.cx - r.left}px ${pinch.cy - r.top}px`; }
+  else if (e.touches.length === 1 && !pinch){ ptx = e.touches[0].clientX; pty = e.touches[0].clientY; }
+}, {passive: true});
+pv.addEventListener('touchmove', e => {
+  if (pinch && e.touches.length === 2){ e.preventDefault(); pinch.s = dist(e.touches) / pinch.d;
+    const s = Math.max(1 / pinch.z, Math.min(6 / pinch.z, pinch.s)); pin.style.transform = `scale(${s})`; }
+  else if (prefs.fit === 'page' && cur.zoom <= 1.01) e.preventDefault();
+}, {passive: false});
+pv.addEventListener('touchend', e => {
+  if (pinch){ if (e.touches.length < 2){ const p = pinch; pinch = null; pin.style.transform = ''; pv._noTap = Date.now(); pdfZoom(p.z * p.s, p.cx, p.cy); } return; }
+  if (pv._noTap && Date.now() - pv._noTap < 400) return;
+  const t = e.changedTouches[0], dx = t.clientX - ptx, dy = t.clientY - pty;
+  if (prefs.fit === 'page' && cur.zoom <= 1.01 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ pv._noTap = Date.now(); (dx > 0) === rtl() ? next() : prev(); }
+});
+pv.addEventListener('click', e => { if (pv._noTap && Date.now() - pv._noTap < 400) return; tap(e.clientX); });
+pv.addEventListener('wheel', e => {
+  if (e.ctrlKey){ e.preventDefault(); pdfZoom(cur.zoom * Math.exp(-e.deltaY / 200), e.clientX, e.clientY); return; }
+  if (prefs.fit === 'page' && cur.zoom <= 1.01){ e.preventDefault(); const now = Date.now(); if (now - wz < 350 || Math.abs(e.deltaX) + Math.abs(e.deltaY) < 8) return; wz = now; (e.deltaY || e.deltaX) > 0 ? next() : prev(); }
+}, {passive: false});
+for (const t of [document, frame]) t.addEventListener?.('gesturestart', e => e.preventDefault()); // Safari's own page zoom
 
 /* ---------- library: books live in IndexedDB on this device ---------- */
 const DB = {
@@ -612,10 +873,14 @@ async function findCover(p){
 }
 
 async function recover(r){ // take the cover again from the stored book file
-  try{ const f = await DB.get('files', r.id); if (f){ r.coverBytes = await findCover(await parseEpub(f)); return !!r.coverBytes; } }catch{}
+  try{ const f = await DB.get('files', r.id); if (f){
+    if (r.kind === 'pdf'){ const doc = await openPdfDoc(f); try{ r.coverBytes = await pdfCover(doc); } finally{ doc.destroy(); } }
+    else r.coverBytes = await findCover(await parseEpub(f));
+    return !!r.coverBytes; } }catch{}
   return false;
 }
 async function addBook(buf, name){
+  if (isPdf(buf)) return addPdf(buf, name);
   const p = await parseEpub(buf);
   const id = p.ident || (name + ':' + buf.byteLength);
   const old = books.find(b => b.id === id);
@@ -632,7 +897,7 @@ async function addFiles(files){
   for (const f of files){
     try{ added.push(await addBook(await f.arrayBuffer(), f.name)); }catch(e){ bad.push(f.name); }
   }
-  if (bad.length) $('#err').textContent = `Could not read ${bad.join(', ')}. Is it an EPUB file?`;
+  if (bad.length) $('#err').textContent = `Could not read ${bad.join(', ')}. Is it an EPUB or PDF file?`;
   renderLib();
   if (added.length === 1 && !bad.length) openRec(added[0]);
 }
@@ -678,7 +943,7 @@ function renderLib(){
     more.onclick = () => bookMenu(r);
     meta.append(txt, more); li.append(coverEl(r), meta, row); return li;
   }));
-  $('#count').textContent = books.length ? books.length + (books.length === 1 ? ' book' : ' books') + ' on this device' : 'EPUB books, vertical and horizontal';
+  $('#count').textContent = books.length ? books.length + (books.length === 1 ? ' book' : ' books') + ' on this device' : 'EPUB and PDF books, vertical and horizontal';
   $('#empty').hidden = books.length > 0; $('#tools').hidden = !books.length; $('#sSort').hidden = books.length < 2;
   for (const b of document.querySelectorAll('#sSort button')) b.setAttribute('aria-pressed', b.dataset.v === prefs.sort);
 }
@@ -720,20 +985,20 @@ async function openRec(r){
     const buf = await DB.get('files', r.id);
     if (!buf) throw new Error('The file is missing. Add it again.');
     r.readAt = Date.now(); DB.put('books', r).catch(() => {}); store.set('last', r.id);
-    await openBook(buf, r);
+    await (r.kind === 'pdf' ? openPdf(buf, r) : openBook(buf, r));
   }catch(e){
     $('#err').textContent = 'Could not open ' + shown(r) + '. ' + (e.message || e);
     showLib();
   }
 }
-function showLib(){ reader.classList.remove('on', 'ui'); document.body.classList.remove('reading'); closeSheets(); B = null; document.body.classList.remove('booting'); renderLib(); }
+function showLib(){ reader.classList.remove('on', 'ui'); document.body.classList.remove('reading'); closeSheets(); closeDoc(); B = null; document.body.classList.remove('booting'); renderLib(); }
 
 /* ---------- adding files ---------- */
 for (const id of ['#file', '#file2']) $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addFiles(fs); };
 const dz = $('#dropzone');
 addEventListener('dragover', e => { e.preventDefault(); if (!reader.classList.contains('on')) dz.classList.add('on'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); });
-addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); const fs = [...e.dataTransfer.files].filter(f => /\.epub$/i.test(f.name) || f.type === 'application/epub+zip'); if (fs.length) addFiles(fs); });
+addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); const fs = [...e.dataTransfer.files].filter(f => /\.(epub|pdf)$/i.test(f.name) || /epub|pdf/.test(f.type)); if (fs.length) addFiles(fs); });
 
 /* ---------- start: reopen the last book at its page ---------- */
 async function boot(){
