@@ -606,16 +606,21 @@ async function findCover(p){
     const bmp = await createImageBitmap(blob), k = Math.min(1, 480 / bmp.height);
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise(r => c.toBlob(b => r(b || blob), 'image/jpeg', .85));
-  }catch{ return blob; }
+    const small = await new Promise(r => c.toBlob(b => r(b || blob), 'image/jpeg', .85));
+    return {buf: await small.arrayBuffer(), type: small.type};
+  }catch{ return {buf: await blob.arrayBuffer(), type: blob.type}; }
 }
 
+async function recover(r){ // take the cover again from the stored book file
+  try{ const f = await DB.get('files', r.id); if (f){ r.coverBytes = await findCover(await parseEpub(f)); return !!r.coverBytes; } }catch{}
+  return false;
+}
 async function addBook(buf, name){
   const p = await parseEpub(buf);
   const id = p.ident || (name + ':' + buf.byteLength);
   const old = books.find(b => b.id === id);
   const rec = {id, title: p.title || name.replace(/\.epub$/i, ''), creator: p.creator, custom: old?.custom || '',
-    cover: await findCover(p), spineLen: p.spine.length, addedAt: old?.addedAt || Date.now(), readAt: old?.readAt || 0};
+    cover: null, coverBytes: await findCover(p), spineLen: p.spine.length, addedAt: old?.addedAt || Date.now(), readAt: old?.readAt || 0};
   await DB.put('files', buf, id);
   await DB.put('books', rec);
   books = books.filter(b => b.id !== id).concat(rec);
@@ -634,8 +639,14 @@ async function addFiles(files){
 
 function coverEl(r){
   const b = document.createElement('button'); b.className = 'cv'; b.setAttribute('aria-label', 'Open ' + shown(r));
-  if (r.cover){ const img = new Image(); img.alt = ''; img.src = URL.createObjectURL(r.cover); b.append(img); }
-  else {
+  if (r.coverBytes){
+    const img = new Image(); img.alt = ''; img.src = URL.createObjectURL(new Blob([r.coverBytes.buf], {type: r.coverBytes.type}));
+    img.onerror = async () => { // a damaged copy: take the cover from the book file again, once
+      const again = !r.retried && (r.retried = true) && await recover(r);
+      if (again) DB.put('books', r).catch(() => {}); else r.coverBytes = null;
+      b.replaceWith(coverEl(r)); };
+    b.append(img);
+  } else {
     const t = shown(r), v = hasCJK(t);
     let h = 0; for (const ch of r.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const pl = document.createElement('div'); pl.className = 'plain' + (v ? ' v' : ''); b.style.background = CLOTH[h % CLOTH.length];
@@ -729,6 +740,9 @@ async function boot(){
   books = await DB.all('books');
   const old = await DB.get('f', 'last'); // from the first version, which kept one book
   if (old?.buf){ try{ const r = await addBook(old.buf, old.name || 'book.epub'); r.readAt = Date.now(); await DB.put('books', r); store.set('last', r.id); }catch{} DB.del('f', 'last'); }
+  for (const r of books) if (r.cover && !r.coverBytes){
+    await recover(r); r.cover = null; DB.put('books', r).catch(() => {});
+  }
   renderLib();
   const last = books.find(b => b.id === store.get('last'));
   if (last) await openRec(last);
