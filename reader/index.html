@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lamplight Reader</title>
-<meta name="theme-color" content="#181f34">
+<meta name="theme-color" content="#141a2c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Reader">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Noto+Sans+TC:wght@400;600&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE quiet, bookish, out of the way: the page is the text
    IDEA a paperback lying open: spine down the middle, pages turning right-to-left for 直排
-   PICTURE on the open screen, a small open book with a vertical column and a horizontal column
+   PICTURE the shelf itself: covers in a grid, plain cloth covers with the title when a book has none
    COLOUR AND TYPE paper/sepia/night grounds, one indigo ink accent; Noto Sans TC for the chrome
    LAYOUT full-bleed page, chrome hidden until a centre tap, settings as a bottom sheet */
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141517);--ink:light-dark(#1f1d1a,#d6d2c9);--mute:light-dark(#8a857c,#7d7a74);--line:light-dark(#e6e1d6,#2a2b2e);--acc:light-dark(#2f4b8c,#9db4ea);--sheet:light-dark(#ffffff,#1d1e21)}
@@ -23,6 +23,7 @@
 :root.t-sepia{--bg:#f2e8d3;--ink:#3a2e20;--mute:#8c7a60;--line:#e0d3b8;--sheet:#f8f0de;--acc:#6b4a1f;color-scheme:light}
 :root.t-night{--bg:#141517;--ink:#cfcac0;--mute:#77746e;--line:#2a2b2e;--sheet:#1d1e21;--acc:#9db4ea;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;border-radius:10px}
@@ -30,43 +31,119 @@ button:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-off
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="booting">
 
 <style>
-#open{position:fixed;inset:0;display:grid;place-items:center;padding:24px;overflow:auto}
-.welcome{max-width:520px;width:100%;text-align:center}
-.welcome h1{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:18px 0 8px;font-weight:600;text-wrap:balance}
-.welcome p{color:var(--mute);margin:0 auto 22px;max-width:30em}
-.bk{width:min(300px,80vw);aspect-ratio:3/2;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 14px 18px rgb(0 0 0/.14))}
-.pg{background:var(--sheet);padding:16px 14px;font:15px/1.7 "Noto Serif TC","Noto Serif CJK TC",serif;overflow:hidden;color:var(--ink)}
-.pg.l{border-radius:6px 0 0 6px;background:linear-gradient(90deg,var(--sheet) 82%,color-mix(in srgb,var(--sheet),#000 9%))}
-.pg.r{border-radius:0 6px 6px 0;background:linear-gradient(270deg,var(--sheet) 82%,color-mix(in srgb,var(--sheet),#000 9%));writing-mode:vertical-rl;text-align:start}
-.pg.l{font:13px/1.55 Georgia,serif;text-align:left}
-.drop{display:block;border:1.5px dashed var(--line);border-radius:14px;padding:22px 16px;cursor:pointer;transition:border-color .2s,background .2s}
-.drop:hover,.drop.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc),transparent 93%)}
-.drop b{display:inline-block;background:var(--acc);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:600;margin-bottom:8px}
-.drop span{display:block;color:var(--mute);font-size:14px}
-.drop input{position:absolute;opacity:0;width:1px;height:1px}
-#resume{margin-top:14px;color:var(--acc);font-weight:600}
-.inst{margin-top:18px;font-size:14px;color:var(--mute)}
+#lib{position:fixed;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) max(5vw,18px) calc(env(safe-area-inset-bottom) + 40px)}
+body.booting #lib{visibility:hidden}
+.lin{max-width:1080px;margin:0 auto}
+.lhead{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom:1px solid var(--line)}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
+.mark{width:48px;height:48px;border-radius:12px;flex:none;box-shadow:0 6px 16px -6px rgb(0 0 0/.45)}
+.lhead h1{font:600 clamp(26px,5vw,34px)/1.05 Fraunces,"Noto Serif TC",Georgia,serif;margin:0;flex:1;letter-spacing:-.01em}
+.lhead h1 small{display:block;font:400 13px/1.4 "Noto Sans TC",system-ui,sans-serif;color:var(--mute);margin-top:5px;letter-spacing:0}
+.add{background:var(--acc);color:var(--bg);font-weight:600;border-radius:999px;padding:0 18px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;flex:none}
+.add input{position:absolute;opacity:0;width:1px;height:1px}
+.tools{display:flex;align-items:center;gap:10px;padding:14px 0 4px;color:var(--mute);font-size:14px}
+.tools .add{margin-left:auto}
+.tools .seg{min-height:40px}
+.tools .seg button{min-height:40px;padding:0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:26px clamp(14px,3vw,28px);padding:16px 0 10px;list-style:none;margin:0}
+.cv{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border-radius:3px 7px 7px 3px;overflow:hidden;background:var(--line);box-shadow:0 1px 2px rgb(0 0 0/.18),0 12px 24px -10px rgb(0 0 0/.4);transition:transform .2s ease,box-shadow .2s}
+.cv:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgb(0 0 0/.18),0 18px 30px -12px rgb(0 0 0/.45)}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.25),rgb(255 255 255/.14) 3.5%,transparent 8%);pointer-events:none}
+.plain{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18% 13%;color:#faf3e4;font-family:"Noto Serif TC",Georgia,serif;text-align:center}
+.plain::before{content:"";position:absolute;inset:7% 8%;border:1px solid rgb(255 246 225/.38);border-radius:2px}
+.plain .t{font-weight:700;font-size:clamp(13px,3.2vw,17px);line-height:1.3;overflow:hidden;max-height:7.8em;text-wrap:balance}
+.plain .a{font-size:11px;opacity:.8;font-family:"Noto Sans TC",sans-serif}
+.plain.v{flex-direction:row-reverse;padding:15% 12%}
+.plain.v .t{writing-mode:vertical-rl;max-height:none;max-width:3.9em;letter-spacing:.08em;line-height:1.5}
+.plain.v .a{writing-mode:vertical-rl}
+.meta{display:flex;align-items:flex-start;margin-top:8px}
+.meta div{flex:1}
+.tt{font-size:14px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.au{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{margin:-8px -12px 0 0;color:var(--mute);font-size:20px;line-height:1;letter-spacing:1px}
+.prow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar2{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--acc)}
+.empty{text-align:center;padding:9vh 0 4vh;max-width:420px;margin:0 auto}
+.empty svg{width:132px;height:132px;border-radius:30px;box-shadow:0 18px 40px -16px rgb(0 0 0/.5)}
+.empty h2{font:600 24px/1.15 Fraunces,"Noto Serif TC",Georgia,serif;margin:22px 0 8px}
+.empty p{color:var(--mute);margin:0 0 20px}
+.lfoot{border-top:1px solid var(--line);margin-top:26px;padding-top:4px;text-align:center}
+#err{color:#c0392b;font-size:14px;min-height:0;margin:10px 0 0;text-align:center}
+.inst{margin-top:14px;font-size:14px;color:var(--mute)}
 .inst button{color:var(--acc);font-weight:600;border:1.5px solid var(--acc);border-radius:999px;padding:0 18px}
 .inst a{color:var(--acc)}
-#err{color:#c0392b;font-size:14px;min-height:1.4em;margin-top:10px}
+#dropzone{position:fixed;inset:12px;z-index:20;border:2px dashed var(--acc);border-radius:18px;background:color-mix(in srgb,var(--bg),transparent 8%);display:none;place-items:center;font-size:18px;font-weight:600;color:var(--acc);pointer-events:none}
+#dropzone.on{display:grid}
 </style>
-<section id="open">
-  <div class="welcome">
-    <div class="bk" aria-hidden="true">
-      <div class="pg l">The page turns the way the book was written: left to right for English.</div>
-      <div class="pg r">直排的書，從右往左翻頁。標點會轉向，數字<span style="text-combine-upright:all">12</span>也站得直。</div>
-    </div>
-    <h1>Lamplight Reader</h1>
-    <p>Vertical Chinese and Japanese books read right to left; English reads left to right. The file stays on this device.</p>
-    <label class="drop" id="drop"><b>Choose a file</b><span>or drop an .epub here</span><input type="file" id="file" accept=".epub,application/epub+zip"></label>
-    <button id="resume" hidden></button>
-    <div class="inst" id="inst" hidden></div>
+<section id="lib" aria-label="Library">
+  <div class="lin">
+    <header class="lhead">
+      <svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><use href="#lampicon"/></svg>
+      <h1>Lamplight Reader<small id="count"></small></h1>
+    </header>
     <div id="err" role="alert"></div>
+    <div class="tools" id="tools" hidden>
+      <div class="seg" id="sSort" aria-label="Sort"><button data-v="recent">Recent</button><button data-v="title">Title</button></div>
+      <label class="add"><span aria-hidden="true">＋</span> Add<input type="file" id="file" accept=".epub,application/epub+zip" multiple></label>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <div class="empty" id="empty" hidden>
+      <svg viewBox="0 0 512 512" aria-hidden="true"><use href="#lampicon"/></svg>
+      <h2>Your shelf is empty</h2>
+      <p>Add EPUB books from this device, or drop the files here. They stay on this device.</p>
+      <label class="add"><span aria-hidden="true">＋</span> Add books<input type="file" id="file2" accept=".epub,application/epub+zip" multiple></label>
+    </div>
+    <div class="lfoot"><div class="inst" id="inst" hidden></div></div>
   </div>
 </section>
+<div id="dropzone">Drop to add to your shelf</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="lampicon" viewBox="0 0 512 512"><defs>
+    <radialGradient id="lrGlow" cx="316" cy="340" r="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8a5a33"/>
+      <stop offset=".35" stop-color="#4a3132"/>
+      <stop offset=".75" stop-color="#1f2033"/>
+      <stop offset="1" stop-color="#141a2c"/>
+    </radialGradient>
+    <linearGradient id="lrBeam" x1="365" y1="235" x2="350" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe3a6" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#f2a955" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="lrPage" x1="0" y1="380" x2="0" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff6df"/>
+      <stop offset="1" stop-color="#e8b36c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#lrGlow)"/>
+  <g transform="translate(256 256) scale(1) translate(-290 -296)">
+    
+    <path d="M419 201 L486 404 Q340 430 196 412 L312 263 Z" fill="url(#lrBeam)"/>
+    
+    <path d="M204 404 C258 386 312 390 340 408 C368 390 422 386 476 404 L476 456 C422 440 368 442 340 460 C312 442 258 440 204 456 Z" fill="#0d1222"/>
+    <path d="M210 396 C260 380 312 384 340 400 L340 446 C312 430 260 428 210 442 Z" fill="url(#lrPage)"/>
+    <path d="M470 396 C420 380 368 384 340 400 L340 446 C368 430 420 428 470 442 Z" fill="url(#lrPage)"/>
+    <path d="M340 400 V446" stroke="#c48d4c" stroke-width="3"/>
+    <g stroke="#c9a273" stroke-width="4" stroke-linecap="round" opacity=".7" fill="none">
+      <path d="M232 404 C262 395 296 395 320 404"/><path d="M232 418 C262 409 296 409 320 418"/><path d="M232 432 C262 423 290 423 306 428"/>
+      <path d="M360 404 C384 395 418 395 448 404"/><path d="M360 418 C384 409 418 409 448 418"/>
+    </g>
+    
+    <g fill="#0d1222" stroke="#0d1222" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="86" y="410" width="128" height="22" rx="11" stroke="none"/>
+      <path d="M150 412 L214 236 L318 150" fill="none" stroke-width="15"/>
+      <path d="M163 400 L223 250" fill="none" stroke-width="4" opacity=".9"/>
+      <circle cx="150" cy="410" r="14" stroke="none"/>
+      <circle cx="214" cy="236" r="14" stroke="none"/>
+      <path d="M342 148 L419 201 Q372 248 312 263 L304 170 Z" stroke-width="6"/>
+      <circle cx="318" cy="150" r="15" stroke="none"/>
+    </g>
+    
+    <ellipse cx="366" cy="234" rx="58" ry="12" transform="rotate(-30 366 234)" fill="#fff3cf"/>
+  </g></symbol></defs></svg>
 
 <style>
 #reader{position:fixed;inset:0;display:none}
@@ -145,6 +222,25 @@ button:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-off
   </div>
 </div>
 
+<div class="sheet" id="bookSheet" role="dialog" aria-label="Book">
+  <h2><span id="bsT"></span> <button data-close aria-label="Close">✕</button></h2>
+  <div class="opts" id="bsBody"></div>
+</div>
+<style>
+#bsT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+.act{display:block;width:100%;text-align:left;padding:0 6px;font-size:16px;border-radius:10px}
+.act:hover{background:color-mix(in srgb,var(--acc),transparent 92%)}
+.act.warn{color:#c0392b}
+.row2{display:flex;gap:10px;justify-content:flex-end}
+.row2 .act{width:auto;padding:0 18px;text-align:center;border:1px solid var(--line)}
+.act.pri{background:var(--acc);color:var(--sheet);border-color:var(--acc);font-weight:600}
+.act.warn.pri{background:#c0392b;border-color:#c0392b;color:#fff}
+.act.link{display:inline;width:auto;min-height:0;padding:0;color:var(--acc);font-size:inherit;text-decoration:underline}
+.ren{display:grid;gap:12px}
+.ren input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.ren input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.note{color:var(--mute);font-size:14px;margin:0}
+</style>
 <script src="jszip.min.js"></script>
 <script>
 {
@@ -154,14 +250,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('epr:'+k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
   set(k, v){ try{ localStorage.setItem('epr:'+k, JSON.stringify(v)); }catch{} }
 };
-const prefs = Object.assign({size:18, theme:'paper', mode:'auto', font:'book'}, store.get('prefs', {}));
-
-/* IndexedDB: keep the last opened file on this device so the book reopens */
-const idb = {
-  open(){ return new Promise((res, rej) => { try{ const r = indexedDB.open('epr', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } }); },
-  async put(k, v){ try{ const db = await this.open(); await new Promise((res, rej) => { const t = db.transaction('f', 'readwrite'); t.objectStore('f').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }catch{} },
-  async get(k){ try{ const db = await this.open(); return await new Promise((res, rej) => { const r = db.transaction('f').objectStore('f').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }catch{ return null; } }
-};
+const prefs = Object.assign({size:18, theme:'paper', mode:'auto', font:'book', sort:'recent'}, store.get('prefs', {}));
 
 let B = null;            // current book
 let cur = {i:0, page:0, pages:1, vertical:false};
@@ -177,8 +266,7 @@ function resolve(base, rel){
 const mimeOf = p => ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml'})[p.split('.').pop().toLowerCase()] || 'application/octet-stream';
 
 /* ---------- open ---------- */
-async function openBook(buf, name){
-  $('#err').textContent = '';
+async function parseEpub(buf){
   const zip = await JSZip.loadAsync(buf);
   const container = await zip.file('META-INF/container.xml')?.async('string');
   if (!container) throw new Error('This file has no META-INF/container.xml, so it is not a valid EPUB.');
@@ -192,15 +280,21 @@ async function openBook(buf, name){
   const spine = [...opf.querySelectorAll('spine > itemref')].map(r => items[r.getAttribute('idref')]).filter(Boolean).map(x => x.path);
   const meta = t => opf.getElementsByTagNameNS('*', t)[0]?.textContent.trim() || '';
   const writing = [...opf.querySelectorAll('meta')].find(m => m.getAttribute('name') === 'primary-writing-mode')?.getAttribute('content') || '';
-  B = {zip, base, spine, items, title: meta('title') || name, creator: meta('creator'), id: meta('identifier') || name,
-       dir: spineEl.getAttribute('page-progression-direction') || (writing.startsWith('vertical') ? 'rtl' : 'ltr'),
-       blobs: {}, fonts: null, toc: []};
-  B.toc = await readToc(opf, items, xml);
+  if (!spine.length) throw new Error('This book has no pages.');
+  return {zip, opf, opfPath, base, spine, items, xml, title: meta('title'), creator: meta('creator'), ident: meta('identifier'),
+    dir: spineEl.getAttribute('page-progression-direction') || (writing.startsWith('vertical') ? 'rtl' : 'ltr')};
+}
+async function openBook(buf, rec){
+  const p = await parseEpub(buf);
+  const {zip, base, spine, items} = p;
+  for (const u of Object.values(B?.blobs || {})) URL.revokeObjectURL(u);
+  B = {zip, base, spine, items, title: shown(rec), creator: p.creator, id: rec.id, dir: p.dir, blobs: {}, fonts: null, toc: []};
+  B.toc = await readToc(p.opf, items, p.xml);
   $('#bt').textContent = B.title;
   $('#seek').max = spine.length - 1;
   renderToc();
-  $('#open').style.display = 'none';
   reader.classList.add('on');
+  document.body.classList.remove('booting');
   const pos = store.get('pos:' + B.id, {i: 0, f: 0});
   await show(Math.min(pos.i, spine.length - 1), {frac: pos.f});
 }
@@ -395,7 +489,7 @@ function tap(x){
   toggleUI();
 }
 function key(e){
-  if (!B || $('#open').style.display !== 'none' || document.querySelector('.sheet.on')) return;
+  if (!B || !reader.classList.contains('on') || document.querySelector('.sheet.on')) return;
   const k = e.key;
   if (k === 'ArrowLeft') { e.preventDefault(); rtl() ? next() : prev(); }
   else if (k === 'ArrowRight') { e.preventDefault(); rtl() ? prev() : next(); }
@@ -446,7 +540,7 @@ $('#scrim').onclick = closeSheets;
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = closeSheets;
 $('#bToc').onclick = () => openSheet('#tocSheet');
 $('#bSet').onclick = () => openSheet('#setSheet');
-$('#bClose').onclick = () => { reader.classList.remove('on', 'ui'); $('#open').style.display = ''; B = null; showResume(); };
+$('#bClose').onclick = () => showLib();
 $('#bPrevCh').onclick = () => jump(Math.max(0, cur.i - 1));
 $('#bNextCh').onclick = () => jump(Math.min(B.spine.length - 1, cur.i + 1));
 $('#seek').onchange = e => jump(+e.target.value);
@@ -471,26 +565,181 @@ for (const [sel, k, full] of [['#sTheme', 'theme', false], ['#sMode', 'mode', fa
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => relayout(), 150); });
 applyPrefs();
 
-/* ---------- file input ---------- */
-async function load(file){
+/* ---------- library: books live in IndexedDB on this device ---------- */
+const DB = {
+  p: null,
+  open(){ return this.p ||= new Promise((res, rej) => {
+    const r = indexedDB.open('epr', 2);
+    r.onupgradeneeded = () => { const d = r.result;
+      if (!d.objectStoreNames.contains('f')) d.createObjectStore('f');
+      if (!d.objectStoreNames.contains('books')) d.createObjectStore('books', {keyPath: 'id'});
+      if (!d.objectStoreNames.contains('files')) d.createObjectStore('files'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async run(name, mode, fn){ const d = await this.open(); return new Promise((res, rej) => {
+    const t = d.transaction(name, mode); const r = fn(t.objectStore(name));
+    t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); },
+  get(s, k){ return this.run(s, 'readonly', o => o.get(k)).catch(() => null); },
+  all(s){ return this.run(s, 'readonly', o => o.getAll()).catch(() => []); },
+  put(s, v, k){ return this.run(s, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k)); },
+  del(s, k){ return this.run(s, 'readwrite', o => o.delete(k)).catch(() => {}); }
+};
+let books = [];
+const shown = r => r.custom || r.title;
+const hasCJK = s => /[぀-ヿ㐀-鿿豈-﫿]/.test(s);
+const collator = new Intl.Collator(['zh-Hant-TW-u-co-stroke', 'ja', 'en'], {numeric: true, sensitivity: 'base'});
+const progressOf = r => { const p = store.get('pos:' + r.id, null); return p && r.spineLen ? Math.min(1, (p.i + p.f) / r.spineLen) : 0; };
+const CLOTH = ['#7b3a2c', '#2e4a6d', '#3c5b46', '#6d4e27', '#59385d', '#2b5c62', '#8a5426', '#43495e'];
+
+async function findCover(p){
+  const its = Object.values(p.items);
+  let it = its.find(x => x.props.split(' ').includes('cover-image'));
+  if (!it){ const m = [...p.opf.querySelectorAll('meta')].find(m => m.getAttribute('name') === 'cover'); if (m) it = p.items[m.getAttribute('content')]; }
+  let path = it && /^image\//.test(it.type) ? it.path : null;
+  if (!path){ // a cover page: take its first picture
+    const ref = [...p.opf.querySelectorAll('guide > reference')].find(r => r.getAttribute('type') === 'cover');
+    const pg = ref ? resolve(p.opfPath, ref.getAttribute('href').split('#')[0]) : its.find(x => /cover/i.test(x.path) && /html/.test(x.type))?.path;
+    if (pg && p.zip.file(pg)){
+      const d = new DOMParser().parseFromString(await p.zip.file(pg).async('string'), 'text/html');
+      const src = d.querySelector('img')?.getAttribute('src') || d.querySelector('image')?.getAttribute('href') || d.querySelector('image')?.getAttribute('xlink:href');
+      if (src) path = resolve(pg, src);
+    }
+  }
+  if (!path) path = its.find(x => /^image\//.test(x.type) && /cover/i.test(x.path))?.path;
+  if (!path || !p.zip.file(path)) return null;
+  const blob = new Blob([await p.zip.file(path).async('uint8array')], {type: mimeOf(path)});
+  try{ // keep a small copy for the shelf
+    const bmp = await createImageBitmap(blob), k = Math.min(1, 480 / bmp.height);
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(b => r(b || blob), 'image/jpeg', .85));
+  }catch{ return blob; }
+}
+
+async function addBook(buf, name){
+  const p = await parseEpub(buf);
+  const id = p.ident || (name + ':' + buf.byteLength);
+  const old = books.find(b => b.id === id);
+  const rec = {id, title: p.title || name.replace(/\.epub$/i, ''), creator: p.creator, custom: old?.custom || '',
+    cover: await findCover(p), spineLen: p.spine.length, addedAt: old?.addedAt || Date.now(), readAt: old?.readAt || 0};
+  await DB.put('files', buf, id);
+  await DB.put('books', rec);
+  books = books.filter(b => b.id !== id).concat(rec);
+  return rec;
+}
+async function addFiles(files){
+  $('#err').textContent = '';
+  const added = [], bad = [];
+  for (const f of files){
+    try{ added.push(await addBook(await f.arrayBuffer(), f.name)); }catch(e){ bad.push(f.name); }
+  }
+  if (bad.length) $('#err').textContent = `Could not read ${bad.join(', ')}. Is it an EPUB file?`;
+  renderLib();
+  if (added.length === 1 && !bad.length) openRec(added[0]);
+}
+
+function coverEl(r){
+  const b = document.createElement('button'); b.className = 'cv'; b.setAttribute('aria-label', 'Open ' + shown(r));
+  if (r.cover){ const img = new Image(); img.alt = ''; img.src = URL.createObjectURL(r.cover); b.append(img); }
+  else {
+    const t = shown(r), v = hasCJK(t);
+    let h = 0; for (const ch of r.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const pl = document.createElement('div'); pl.className = 'plain' + (v ? ' v' : ''); b.style.background = CLOTH[h % CLOTH.length];
+    const tt = document.createElement('div'); tt.className = 't'; tt.textContent = t;
+    pl.append(tt);
+    if (r.creator){ const a = document.createElement('div'); a.className = 'a'; a.textContent = r.creator; pl.append(a); }
+    b.append(pl);
+  }
+  b.onclick = () => openRec(r);
+  return b;
+}
+function renderLib(){
+  for (const img of document.querySelectorAll('#grid img')) URL.revokeObjectURL(img.src);
+  const list = [...books].sort(prefs.sort === 'title' ? (a, b) => collator.compare(shown(a), shown(b))
+    : (a, b) => (b.readAt || b.addedAt) - (a.readAt || a.addedAt));
+  $('#grid').replaceChildren(...list.map(r => {
+    const li = document.createElement('li');
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const txt = document.createElement('div');
+    const tt = document.createElement('div'); tt.className = 'tt'; tt.textContent = shown(r);
+    const pc = Math.round(progressOf(r) * 100);
+    const au = document.createElement('div'); au.className = 'au'; au.textContent = r.creator || '';
+    txt.append(tt, au);
+    const row = document.createElement('div'); row.className = 'prow';
+    const bar = document.createElement('div'); bar.className = 'bar2'; const i = document.createElement('i'); i.style.width = pc + '%'; bar.append(i);
+    const n = document.createElement('span'); n.textContent = r.readAt ? pc + '%' : 'New';
+    row.append(bar, n);
+    const more = document.createElement('button'); more.className = 'more'; more.textContent = '⋯'; more.setAttribute('aria-label', 'Rename or delete ' + shown(r));
+    more.onclick = () => bookMenu(r);
+    meta.append(txt, more); li.append(coverEl(r), meta, row); return li;
+  }));
+  $('#count').textContent = books.length ? books.length + (books.length === 1 ? ' book' : ' books') + ' on this device' : 'EPUB books, vertical and horizontal';
+  $('#empty').hidden = books.length > 0; $('#tools').hidden = !books.length; $('#sSort').hidden = books.length < 2;
+  for (const b of document.querySelectorAll('#sSort button')) b.setAttribute('aria-pressed', b.dataset.v === prefs.sort);
+}
+for (const b of document.querySelectorAll('#sSort button')) b.onclick = () => { prefs.sort = b.dataset.v; applyPrefs(); renderLib(); };
+
+/* rename / delete sheet */
+function bookMenu(r, mode = 'menu'){
+  $('#bsT').textContent = shown(r);
+  const body = $('#bsBody'); body.replaceChildren();
+  const btn = (label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; b.className = 'act' + (cls ? ' ' + cls : ''); b.onclick = fn; return b; };
+  if (mode === 'menu'){
+    body.append(btn('Open', () => { closeSheets(); openRec(r); }), btn('Rename', () => bookMenu(r, 'rename')), btn('Delete', () => bookMenu(r, 'delete'), 'warn'));
+  } else if (mode === 'rename'){
+    const f = document.createElement('form'); f.className = 'ren';
+    const inp = document.createElement('input'); inp.value = shown(r); inp.setAttribute('aria-label', 'Title'); inp.maxLength = 200;
+    const row = document.createElement('div'); row.className = 'row2';
+    row.append(btn('Cancel', e => { e.preventDefault(); bookMenu(r); }), btn('Save', null, 'pri'));
+    f.append(inp, row);
+    if (r.custom){ const note = document.createElement('p'); note.className = 'note'; note.append("The book's own title: " + r.title + ' ');
+      note.append(btn('Use it', async e => { e.preventDefault(); r.custom = ''; await DB.put('books', r); renderLib(); closeSheets(); }, 'link')); f.append(note); }
+    f.onsubmit = async e => { e.preventDefault(); const v = inp.value.trim(); r.custom = v && v !== r.title ? v : ''; await DB.put('books', r); renderLib(); closeSheets(); };
+    body.append(f); setTimeout(() => { inp.focus(); inp.select(); }, 60);
+  } else {
+    const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Delete this book from this device? Your place in it goes too.';
+    const row = document.createElement('div'); row.className = 'row2';
+    row.append(btn('Cancel', () => bookMenu(r)), btn('Delete', async () => {
+      await DB.del('books', r.id); await DB.del('files', r.id);
+      try{ localStorage.removeItem('epr:pos:' + r.id); }catch{}
+      if (store.get('last') === r.id) store.set('last', null);
+      books = books.filter(b => b.id !== r.id); renderLib(); closeSheets(); }, 'warn pri'));
+    body.append(p, row);
+  }
+  openSheet('#bookSheet');
+}
+
+async function openRec(r){
+  $('#err').textContent = '';
   try{
-    $('#err').textContent = '';
-    const buf = await file.arrayBuffer();
-    await openBook(buf, file.name);
-    idb.put('last', {name: B?.title || file.name, buf});
-  }catch(e){ $('#err').textContent = 'Could not open this file. ' + (e.message || e); reader.classList.remove('on'); $('#open').style.display = ''; }
+    const buf = await DB.get('files', r.id);
+    if (!buf) throw new Error('The file is missing. Add it again.');
+    r.readAt = Date.now(); DB.put('books', r).catch(() => {}); store.set('last', r.id);
+    await openBook(buf, r);
+  }catch(e){
+    $('#err').textContent = 'Could not open ' + shown(r) + '. ' + (e.message || e);
+    showLib();
+  }
 }
-$('#file').onchange = e => { const f = e.target.files[0]; if (f) load(f); e.target.value = ''; };
-const drop = $('#drop');
-addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
-addEventListener('dragleave', () => drop.classList.remove('on'));
-addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) load(f); });
-async function showResume(){
-  const last = await idb.get('last');
-  const r = $('#resume');
-  if (last?.buf){ r.hidden = false; r.textContent = 'Continue ' + last.name; r.onclick = () => openBook(last.buf, last.name).catch(e => $('#err').textContent = String(e.message || e)); }
+function showLib(){ reader.classList.remove('on', 'ui'); closeSheets(); B = null; document.body.classList.remove('booting'); renderLib(); }
+
+/* ---------- adding files ---------- */
+for (const id of ['#file', '#file2']) $(id).onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addFiles(fs); };
+const dz = $('#dropzone');
+addEventListener('dragover', e => { e.preventDefault(); if (!reader.classList.contains('on')) dz.classList.add('on'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('on'); });
+addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); const fs = [...e.dataTransfer.files].filter(f => /\.epub$/i.test(f.name) || f.type === 'application/epub+zip'); if (fs.length) addFiles(fs); });
+
+/* ---------- start: reopen the last book at its page ---------- */
+async function boot(){
+  books = await DB.all('books');
+  const old = await DB.get('f', 'last'); // from the first version, which kept one book
+  if (old?.buf){ try{ const r = await addBook(old.buf, old.name || 'book.epub'); r.readAt = Date.now(); await DB.put('books', r); store.set('last', r.id); }catch{} DB.del('f', 'last'); }
+  renderLib();
+  const last = books.find(b => b.id === store.get('last'));
+  if (last) await openRec(last);
+  document.body.classList.remove('booting');
 }
-showResume();
+
 /* ---------- install as an app ---------- */
 const IS_PWA = 'yes' === 'yes';
 const SITE = 'https://wenhungf.github.io/inkquest/reader/';
@@ -522,10 +771,11 @@ if (IS_PWA){
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   try{ navigator.storage?.persist?.(); }catch{}
   // "Open with Lamplight Reader" on desktop, when the installed app is the handler for .epub files
-  if ('launchQueue' in window) launchQueue.setConsumer(async p => { const h = p.files?.[0]; if (h) load(await h.getFile()); });
+  if ('launchQueue' in window) launchQueue.setConsumer(async p => { const fs = await Promise.all((p.files || []).map(h => h.getFile())); if (fs.length) addFiles(fs); });
 }
 
-window.__epr = {load: async (buf, name) => { await openBook(buf, name); }, state: () => ({...cur}), next, prev};
+boot();
+window.__epr = {load: async (buf, name) => { await openRec(await addBook(buf, name)); }, state: () => ({...cur}), next, prev, showLib};
 }
 </script>
 </body>

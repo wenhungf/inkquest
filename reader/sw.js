@@ -1,6 +1,6 @@
 // Lamplight Reader: works offline. Everything is cached on the first visit; a new version replaces the old cache.
 // Books are never cached here: the reader keeps the last one in IndexedDB on the device.
-const VERSION = 'c64ccc44fc';
+const VERSION = '8de1ea29f2';
 const FILES = ["./", "index.html", "jszip.min.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open('lr-' + VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
