@@ -9,6 +9,10 @@
     if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     ctx = new AC();
+    ['createOscillator', 'createBufferSource', 'createGain', 'createBiquadFilter', 'createWaveShaper'].forEach(m => {
+      const orig = ctx[m].bind(ctx);
+      ctx[m] = () => { const n = orig(); if (cur) cur.push(n); return n; };
+    });
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4;
     master = ctx.createGain(); master.gain.value = st.vol;
@@ -23,6 +27,24 @@
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     if (st.track && st.music) startLoop();
+  }
+
+  // Every sound is a "voice": the nodes it creates are disconnected once all its sources end.
+  // iOS Safari keeps connected nodes alive, so without this memory grows until the tab is killed.
+  let cur = null;
+  function V(fn) {
+    return function (...a) {
+      const prev = cur, nodes = []; cur = nodes;
+      try { return fn.apply(this, a); }
+      finally {
+        cur = prev;
+        const srcs = nodes.filter(n => typeof n.start === 'function');
+        let left = srcs.length;
+        const free = () => nodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
+        if (!left) free();
+        srcs.forEach(n => { n.onended = () => { if (--left === 0) free(); }; });
+      }
+    };
   }
 
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -48,13 +70,13 @@
   }
 
   // ---------- instruments ----------
-  function kick(t, bus, v = 1) {
+  const kick = V(function (t, bus, v = 1) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
     g.gain.setValueAtTime(0.9 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
     o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.32);
-  }
-  function snare(t, bus, v = 1) {
+  });
+  const snare = V(function (t, bus, v = 1) {
     const n = noise(t, 0.2), f = ctx.createBiquadFilter(), g = ctx.createGain();
     f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.8;
     g.gain.setValueAtTime(0.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
@@ -63,28 +85,28 @@
     o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.08);
     og.gain.setValueAtTime(0.3 * v, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
     o.connect(og); og.connect(bus); o.start(t); o.stop(t + 0.12);
-  }
-  function hat(t, bus, v = 1) {
+  });
+  const hat = V(function (t, bus, v = 1) {
     const n = noise(t, 0.06), f = ctx.createBiquadFilter(), g = ctx.createGain();
     f.type = 'highpass'; f.frequency.value = 7500;
     g.gain.setValueAtTime(0.16 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
     n.connect(f); f.connect(g); g.connect(bus);
-  }
-  function tom(t, bus, freq) {
+  });
+  const tom = V(function (t, bus, freq) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.6, t + 0.2);
     g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
     o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.27);
-  }
-  function bass(t, m, dur, bus) {
+  });
+  const bass = V(function (t, m, dur, bus) {
     const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     o.type = 'sawtooth'; o.frequency.value = mtof(m);
     f.type = 'lowpass'; f.Q.value = 6;
     f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(260, t + 0.18);
     env(g, t, 0.005, 0.32, 0.1, 0.6, 0.05, t + dur);
     o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.1);
-  }
-  function lead(t, m, dur, bus, wave = 'square', vol = 0.11) {
+  });
+  const lead = V(function (t, m, dur, bus, wave = 'square', vol = 0.11) {
     const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     o.type = wave; o2.type = 'sawtooth';
     o.frequency.value = mtof(m); o2.frequency.value = mtof(m) * 1.004;
@@ -95,20 +117,20 @@
     env(g, t, 0.01, vol, 0.12, 0.7, 0.08, t + dur);
     o.connect(f); o2.connect(f); f.connect(g); g.connect(bus); g.connect(delay);
     [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + dur + 0.12); });
-  }
-  function brass(t, chord, dur, bus, vol = 0.045) {
+  });
+  const brass = V(function (t, chord, dur, bus, vol = 0.045) {
     chord.forEach(m => {
       const f = ctx.createBiquadFilter(), g = ctx.createGain();
       f.type = 'lowpass'; f.Q.value = 2;
       f.frequency.setValueAtTime(300, t); f.frequency.linearRampToValueAtTime(1800, t + 0.08); f.frequency.exponentialRampToValueAtTime(700, t + 0.5);
       env(g, t, 0.03, vol, 0.3, 0.6, 0.15, t + dur);
-      [-6, 0, 7].forEach(dt => {
+      [-7, 7].forEach(dt => {
         const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = dt;
         o.connect(f); o.start(t); o.stop(t + dur + 0.2);
       });
       f.connect(g); g.connect(bus);
     });
-  }
+  });
 
   // ---------- songs ----------
   const SONGS = {
@@ -248,6 +270,8 @@
     },
     defeat() { const t = ctx.currentTime; [['E4', 0, .4], ['D#4', .45, .4], ['D4', .9, .4], ['C#4', 1.35, 1.1]].forEach(([n, d, l]) => lead(t + d, nm(n), l, sfxBus, 'sawtooth', 0.08)); }
   };
+
+  Object.keys(FX).forEach(k => { if (k !== 'deal') FX[k] = V(FX[k]); });
 
   window.SFX = {
     unlock: init,

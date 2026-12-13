@@ -22,7 +22,7 @@ const ORDER = ['t', 'j', 's', 'c', 'n'];
 const ORG = { DE: ['德國', 'Germany'], US: ['美國', 'USA'], SU: ['蘇聯', 'USSR'], RU: ['俄羅斯', 'Russia'], UK: ['英國', 'UK'], JP: ['日本', 'Japan'], FR: ['法國', 'France'], IT: ['義大利', 'Italy'], SE: ['瑞典', 'Sweden'], TW: ['台灣', 'Taiwan'], IL: ['以色列', 'Israel'], KR: ['韓國', 'S. Korea'], HR: ['克羅埃西亞', 'Croatia'], EU: ['歐洲多國', 'Europe'], AL: ['同盟國', 'Allies'], AX: ['軸心國', 'Axis'], OT: ['其他', 'Other'] };
 
 const T = {
-  zh: { vsAI: '對戰電腦', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
+  zh: { vsAI: '對戰電腦', resume: '繼續上一場對戰', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
     rules: '玩法：雙方各翻開最上面那張牌，輪到的人選一項數值來比大小（標「低者勝」的比誰小）。贏的人把兩張牌都收走，並且下一回合繼續選。平手時兩張牌放進底池，下一回合的贏家一起拿走。時間到或有人牌收光，牌多的人獲勝。',
     round: '第 {n} 回合', roundOf: '第 {n}/{m} 回合', pot: '底池 {n}', yourPick: '輪到你了，選一項數值來挑戰！', aiThink: '電腦思考中…', aiPicked: '電腦選了「{s}」', pickFor: '{p}，選一項數值！', next: '下一回合', seeResult: '看結果',
     winRound: '{p} 贏了這回合！', tieRound: '平手！兩張牌進底池', handTo: '請把裝置交給', ready: '我準備好了', hideNote: '另一位玩家不可以偷看喔！', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} 獲勝！', drawTxt: '雙方平分秋色', again: '再玩一次', menu: '回主選單', quitQ: '要離開這場對戰嗎？', yes: '離開', no: '繼續玩',
@@ -30,7 +30,7 @@ const T = {
     music: '音樂', sfx: '音效', vol: '音量', lang: '語言', on: '開', off: '關', offline: '下載全部照片（離線也能看）', offProg: '已下載 {a}/{b} 張', offDone: '全部照片都存好了，沒網路也能玩。', offFail: '有 {n} 張照片沒下載到，連上網路再試一次。',
     note: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。', photos: '照片來自 Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。', resetRec: '清除戰績', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
     empty: '還沒有收藏的卡片。在圖鑑點開卡片，按「收藏」就會出現在這裡。', origin: '國家', side: '陣營', year: '年份', ace: '王牌', inService: '服役', since: '年起', cards: '張', vs: 'VS' },
-  en: { vsAI: 'Play the computer', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
+  en: { vsAI: 'Play the computer', resume: 'Continue last battle', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
     rules: 'How to play: both players turn over their top card. Whoever has the turn picks a stat, and the higher number wins (for stats marked "low wins," the lower number wins). The winner takes both cards and picks again next round. On a draw, both cards go into the pot for the next winner. When time runs out or someone runs out of cards, the player with more cards wins.',
     round: 'Round {n}', roundOf: 'Round {n}/{m}', pot: 'Pot {n}', yourPick: 'Your turn! Pick a stat to battle.', aiThink: 'Computer is thinking…', aiPicked: 'Computer picked "{s}"', pickFor: '{p}, pick a stat!', next: 'Next round', seeResult: 'See result',
     winRound: '{p} wins the round!', tieRound: 'Draw! Both cards go to the pot', handTo: 'Pass the device to', ready: "I'm ready", hideNote: 'No peeking, other player!', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} wins!', drawTxt: 'Evenly matched', again: 'Play again', menu: 'Main menu', quitQ: 'Leave this battle?', yes: 'Leave', no: 'Keep playing',
@@ -164,7 +164,11 @@ function renderHome() {
   const pick = ORDER.slice().sort(() => Math.random() - .5).slice(0, 3).map(d => { const l = BYD[d]; return l[Math.floor(Math.random() * l.length)]; });
   fan.innerHTML = pick.map((c, i) => `<div class="cw" style="width:${w}px;margin-left:${-w / 2}px;transform:translateX(${(i - 1) * w * 0.62}px) rotate(${(i - 1) * 11}deg) translateY(${i === 1 ? -8 : 6}px);z-index:${i === 1 ? 2 : 1}">${cardHTML(c)}</div>`).join('');
   $('#rec').textContent = t('rec', S.rec);
+  const g = loadGame();
+  $('#resume').hidden = !g;
+  if (g) $('#resumeSub').textContent = `${deckName(g.d)} · ${g.max ? t('roundOf', { n: Math.min(g.round, g.max), m: g.max }) : t('round', { n: g.round })} · ${g.hands[0].length} : ${g.hands[1].length}`;
 }
+$('#resume').onclick = () => { SFX.play('click'); resumeGame(); };
 
 // ---------- setup ----------
 let MODE = 'ai';
@@ -193,6 +197,30 @@ function startGame() {
   G = { d: S.deck, mode: MODE, hands: [[], []], pot: [], chooser: 0, round: 1, max: S.len, phase: 'pick', viewer: -1,
     names: MODE === 'ai' ? [t('me'), t('cpu')] : [S.n1, S.n2] };
   deck.forEach((c, i) => G.hands[i % 2].push(c));
+  saveGame();
+  show('game'); SFX.play('deal');
+  $$('.pl').forEach(p => p.style.setProperty('--dc', DECKS[G.d].col));
+  nextTurn();
+}
+const GKEY = 'steelAces.game';
+function saveGame() {
+  if (!G) return;
+  try { localStorage.setItem(GKEY, JSON.stringify({ d: G.d, mode: G.mode, hands: G.hands.map(h => h.map(c => c.id)), pot: G.pot.map(c => c.id), chooser: G.chooser, round: G.round, max: G.max, names: G.names, diff: S.diff })); } catch (e) {}
+}
+function clearGame() { try { localStorage.removeItem(GKEY); } catch (e) {} }
+function loadGame() {
+  try {
+    const g = JSON.parse(localStorage.getItem(GKEY) || 'null');
+    if (!g || !g.hands || !DECKS[g.d]) return null;
+    const ids = [...g.hands[0], ...g.hands[1], ...g.pot];
+    if (ids.length !== 30 || ids.some(id => !BYID[id] || id[0] !== g.d)) return null;
+    return g;
+  } catch (e) { return null; }
+}
+function resumeGame() {
+  const g = loadGame(); if (!g) return;
+  MODE = g.mode; S.diff = g.diff ?? S.diff;
+  G = { d: g.d, mode: g.mode, hands: g.hands.map(h => h.map(id => BYID[id])), pot: g.pot.map(id => BYID[id]), chooser: g.chooser, round: g.round, max: g.max, phase: 'pick', viewer: -1, names: g.names };
   show('game'); SFX.play('deal');
   $$('.pl').forEach(p => p.style.setProperty('--dc', DECKS[G.d].col));
   nextTurn();
@@ -276,6 +304,7 @@ function choose(k) {
   if (w === -1) { G.pot.push(ca, cb); }
   else { const mine = w === 0 ? [ca, cb] : [cb, ca]; G.hands[w].push(...mine, ...G.pot); G.pot = []; G.chooser = w; }
   G.round++;
+  saveGame();
   const human = G.mode === 'ai' ? 0 : -1;
   setTimeout(() => {
     const ban = $('#ban');
@@ -302,7 +331,7 @@ function showCmp(a, b, k, w) {
   $('#nextBtn').onclick = () => { SFX.play('click'); nextTurn(); };
 }
 function endGame() {
-  G.phase = 'over';
+  G.phase = 'over'; clearGame();
   const a = G.hands[0].length, b = G.hands[1].length;
   const w = a === b ? -1 : (a > b ? 0 : 1);
   let big, txt;
@@ -325,7 +354,7 @@ $('#endAgain').onclick = () => { $('#endm').classList.remove('on'); startGame();
 $('#endMenu').onclick = () => { $('#endm').classList.remove('on'); G = null; show('home'); };
 $('#quit').onclick = () => $('#quitm').classList.add('on');
 $('#quitNo').onclick = () => $('#quitm').classList.remove('on');
-$('#quitYes').onclick = () => { clearTimeout(aiTimer); $('#quitm').classList.remove('on'); $('#cover').classList.remove('on'); G = null; show('home'); };
+$('#quitYes').onclick = () => { clearTimeout(aiTimer); clearGame(); $('#quitm').classList.remove('on'); $('#cover').classList.remove('on'); G = null; show('home'); };
 $('#gMusic').onclick = () => setMusic(!S.music);
 
 function layout() {
