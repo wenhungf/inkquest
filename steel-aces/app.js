@@ -22,16 +22,16 @@ const ORDER = ['t', 'j', 's', 'c', 'n'];
 const ORG = { DE: ['德國', 'Germany'], US: ['美國', 'USA'], SU: ['蘇聯', 'USSR'], RU: ['俄羅斯', 'Russia'], UK: ['英國', 'UK'], JP: ['日本', 'Japan'], FR: ['法國', 'France'], IT: ['義大利', 'Italy'], SE: ['瑞典', 'Sweden'], TW: ['台灣', 'Taiwan'], IL: ['以色列', 'Israel'], KR: ['韓國', 'S. Korea'], HR: ['克羅埃西亞', 'Croatia'], EU: ['歐洲多國', 'Europe'], AL: ['同盟國', 'Allies'], AX: ['軸心國', 'Axis'], OT: ['其他', 'Other'] };
 
 const T = {
-  zh: { vsAI: '對戰電腦', resume: '繼續上一場對戰', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
-    rules: '玩法：雙方各翻開最上面那張牌，輪到的人選一項數值來比大小（標「低者勝」的比誰小）。贏的人把兩張牌都收走，並且下一回合繼續選。平手時兩張牌放進底池，下一回合的贏家一起拿走。時間到或有人牌收光，牌多的人獲勝。',
+  zh: { vsAI: '對戰電腦', resume: '繼續上一場對戰', net: '連線對戰', netSub: '兩台手機或平板各玩各的', netRole: '房間', create: '建立房間', join: '加入房間', myName: '你的名字', code: '房間號碼', codeHint: '輸入對方畫面上的 4 位數號碼', waitJoin: '請對方打開「連線對戰」，選「加入房間」，輸入這個號碼。', connecting: '連線中…', noRoom: '找不到這個房間，請確認號碼，或請對方重新建立房間。', netFail: '連不上配對伺服器，請檢查網路再試一次。', lost: '連線中斷了', retrying: '正在重新連線…', waitBack: '等 {p} 重新連上…', oppLeft: '{p} 離開了這場對戰。', oppPicking: '{p} 正在選數值…', oppPicked: '{p} 選了「{s}」', waitHost: '等房主開下一局…', cancel: '取消', leave: '離開', retry: '再試一次', turnRule: '誰來選數值', ruleW: '贏的人繼續選', ruleA: '兩人輪流選', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
+    rules: '玩法：雙方各翻開最上面那張牌，輪到的人選一項數值來比大小（標「低者勝」的比誰小）。贏的人把兩張牌都收走，下一回合由誰選數值，可以在「誰來選數值」設定。平手時兩張牌放進底池，下一回合的贏家一起拿走。時間到或有人牌收光，牌多的人獲勝。',
     round: '第 {n} 回合', roundOf: '第 {n}/{m} 回合', pot: '底池 {n}', yourPick: '輪到你了，選一項數值來挑戰！', aiThink: '電腦思考中…', aiPicked: '電腦選了「{s}」', pickFor: '{p}，選一項數值！', next: '下一回合', seeResult: '看結果',
     winRound: '{p} 贏了這回合！', tieRound: '平手！兩張牌進底池', handTo: '請把裝置交給', ready: '我準備好了', hideNote: '另一位玩家不可以偷看喔！', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} 獲勝！', drawTxt: '雙方平分秋色', again: '再玩一次', menu: '回主選單', quitQ: '要離開這場對戰嗎？', yes: '離開', no: '繼續玩',
     lowWins: '低者勝', fav: '☆ 收藏', faved: '★ 已收藏', favTab: '★ 收藏', download: '下載圖片', making: '製作中…', longPress: '長按圖片就能存到相簿', info: '小知識', sort1: '依編號', sort2: '依星等', sortBy: '依{s}', credit: '照片', filePage: '原圖與作者', close: '關閉',
     music: '音樂', sfx: '音效', vol: '音量', lang: '語言', on: '開', off: '關', offline: '下載全部照片（離線也能看）', offProg: '已下載 {a}/{b} 張', offDone: '全部照片都存好了，沒網路也能玩。', offFail: '有 {n} 張照片沒下載到，連上網路再試一次。',
     note: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。', photos: '照片來自 Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。', resetRec: '清除戰績', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
     empty: '還沒有收藏的卡片。在圖鑑點開卡片，按「收藏」就會出現在這裡。', origin: '國家', side: '陣營', year: '年份', ace: '王牌', inService: '服役', since: '年起', cards: '張', vs: 'VS' },
-  en: { vsAI: 'Play the computer', resume: 'Continue last battle', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
-    rules: 'How to play: both players turn over their top card. Whoever has the turn picks a stat, and the higher number wins (for stats marked "low wins," the lower number wins). The winner takes both cards and picks again next round. On a draw, both cards go into the pot for the next winner. When time runs out or someone runs out of cards, the player with more cards wins.',
+  en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'Each player on their own phone or tablet', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
+    rules: 'How to play: both players turn over their top card. Whoever has the turn picks a stat, and the higher number wins (for stats marked "low wins," the lower number wins). The winner takes both cards. Who picks next round depends on the "Who picks the stat" setting. On a draw, both cards go into the pot for the next winner. When time runs out or someone runs out of cards, the player with more cards wins.',
     round: 'Round {n}', roundOf: 'Round {n}/{m}', pot: 'Pot {n}', yourPick: 'Your turn! Pick a stat to battle.', aiThink: 'Computer is thinking…', aiPicked: 'Computer picked "{s}"', pickFor: '{p}, pick a stat!', next: 'Next round', seeResult: 'See result',
     winRound: '{p} wins the round!', tieRound: 'Draw! Both cards go to the pot', handTo: 'Pass the device to', ready: "I'm ready", hideNote: 'No peeking, other player!', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} wins!', drawTxt: 'Evenly matched', again: 'Play again', menu: 'Main menu', quitQ: 'Leave this battle?', yes: 'Leave', no: 'Keep playing',
     lowWins: 'low wins', fav: '☆ Favorite', faved: '★ Favorited', favTab: '★ Favorites', download: 'Save image', making: 'Making…', longPress: 'Press and hold the image to save it', info: 'Did you know?', sort1: 'By number', sort2: 'By stars', sortBy: 'By {s}', credit: 'Photo', filePage: 'original and author', close: 'Close',
@@ -42,7 +42,7 @@ const T = {
 
 // ---------- settings ----------
 const KEY = 'steelAces.v1';
-let S = { lang: 'zh', music: true, sfx: true, vol: 0.8, favs: [], n1: '', n2: '', diff: 1, len: 20, deck: 't', rec: { w: 0, l: 0, t: 0 } };
+let S = { lang: 'zh', music: true, sfx: true, vol: 0.8, favs: [], n1: '', n2: '', myName: '', alt: false, diff: 1, len: 20, deck: 't', rec: { w: 0, l: 0, t: 0 } };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const t = (k, o) => { let s = (T[S.lang][k] ?? k); if (o) for (const x in o) s = s.replace('{' + x + '}', o[x]); return s; };
@@ -171,61 +171,95 @@ function renderHome() {
 $('#resume').onclick = () => { SFX.play('click'); resumeGame(); };
 
 // ---------- setup ----------
-let MODE = 'ai';
+let MODE = 'ai', ROLE = 'host';
 function openSetup(mode) {
   MODE = mode;
-  $('#setupTtl').textContent = t(mode === 'ai' ? 'vsAI' : 'hot');
-  $('#diffBox').hidden = mode !== 'ai';
-  $('#nameBox').hidden = mode !== 'hot';
+  $('#setupTtl').textContent = t(mode === 'ai' ? 'vsAI' : mode === 'hot' ? 'hot' : 'net');
   $('#n1').value = S.n1 || t('p1'); $('#n2').value = S.n2 || t('p2');
+  $('#myName').value = S.myName || '';
+  $('#myName').placeholder = t('p1');
+  $('#code').value = '';
   $('#deckPick').innerHTML = ORDER.map(d => `<button class="dk${S.deck === d ? ' on' : ''}" data-d="${d}" style="--dc:${DECKS[d].col}">${svgSil(d, '')}<b>${DECKS[d][S.lang]}</b><i>${S.lang === 'zh' ? DECKS[d].en : DECKS[d].zh} · 30 ${t('cards')}</i></button>`).join('');
   $('#diffSeg').innerHTML = [0, 1, 2].map(i => `<button data-v="${i}">${t('d' + i)}</button>`).join('');
   $('#lenSeg').innerHTML = [10, 20, 0].map(i => `<button data-v="${i}">${t('l' + i)}</button>`).join('');
-  segSet('#diffSeg', S.diff); segSet('#lenSeg', S.len);
+  $('#ruleSeg').innerHTML = `<button data-v="0">${t('ruleW')}</button><button data-v="1">${t('ruleA')}</button>`;
+  segSet('#diffSeg', S.diff); segSet('#lenSeg', S.len); segSet('#ruleSeg', S.alt ? 1 : 0); segSet('#roleSeg', ROLE);
+  setupVis();
   show('setup');
+}
+function setupVis() {
+  const net = MODE === 'net', join = net && ROLE === 'join';
+  $('#roleBox').hidden = !net;
+  $('#myNameBox').hidden = !net;
+  $('#codeBox').hidden = !join;
+  $('#deckBox').hidden = join;
+  $('#ruleBox').hidden = join;
+  $('#lenBox').hidden = join;
+  $('#diffBox').hidden = MODE !== 'ai';
+  $('#nameBox').hidden = MODE !== 'hot';
+  $('#goBattle').textContent = !net ? t('start') : join ? t('join') : t('create');
 }
 $('#deckPick').addEventListener('click', e => { const b = e.target.closest('.dk'); if (!b) return; S.deck = b.dataset.d; save(); $$('.dk').forEach(x => x.classList.toggle('on', x === b)); SFX.play(b.dataset.d); });
 $('#diffSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.diff = +b.dataset.v; save(); segSet('#diffSeg', S.diff); SFX.play('click'); });
 $('#lenSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.len = +b.dataset.v; save(); segSet('#lenSeg', S.len); SFX.play('click'); });
+$('#ruleSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.alt = b.dataset.v === '1'; save(); segSet('#ruleSeg', S.alt ? 1 : 0); SFX.play('click'); });
+$('#roleSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ROLE = b.dataset.v; segSet('#roleSeg', ROLE); setupVis(); SFX.play('click'); });
+$('#code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
 
 // ---------- game ----------
 let G = null, aiTimer = null;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function startGame() {
-  if (MODE === 'hot') { S.n1 = $('#n1').value.trim() || t('p1'); S.n2 = $('#n2').value.trim() || t('p2'); save(); }
-  const deck = shuffle(BYD[S.deck].slice());
-  G = { d: S.deck, mode: MODE, hands: [[], []], pot: [], chooser: 0, round: 1, max: S.len, phase: 'pick', viewer: -1,
-    names: MODE === 'ai' ? [t('me'), t('cpu')] : [S.n1, S.n2] };
-  deck.forEach((c, i) => G.hands[i % 2].push(c));
-  saveGame();
+function newDeal(d, mode, names, max, alt) {
+  const deck = shuffle(BYD[d].slice());
+  const g = { d, mode, hands: [[], []], pot: [], chooser: 0, round: 1, max, alt: !!alt, phase: 'pick', viewer: -1, names };
+  deck.forEach((c, i) => g.hands[i % 2].push(c));
+  return g;
+}
+function enterGame() {
   show('game'); SFX.play('deal');
   $$('.pl').forEach(p => p.style.setProperty('--dc', DECKS[G.d].col));
   nextTurn();
+}
+function startGame() {
+  if (MODE === 'net') return ROLE === 'join' ? netJoin() : netHost();
+  if (MODE === 'hot') { S.n1 = $('#n1').value.trim() || t('p1'); S.n2 = $('#n2').value.trim() || t('p2'); save(); }
+  G = newDeal(S.deck, MODE, MODE === 'ai' ? [t('me'), t('cpu')] : [S.n1, S.n2], S.len, S.alt);
+  saveGame();
+  enterGame();
+}
+const pack = g => ({ d: g.d, mode: g.mode, hands: g.hands.map(h => h.map(c => c.id)), pot: g.pot.map(c => c.id), chooser: g.chooser, round: g.round, max: g.max, alt: g.alt, names: g.names });
+const unpack = p => ({ d: p.d, mode: p.mode, hands: p.hands.map(h => h.map(id => BYID[id])), pot: p.pot.map(id => BYID[id]), chooser: p.chooser, round: p.round, max: p.max, alt: !!p.alt, phase: 'pick', viewer: -1, names: p.names });
+function validPack(p) {
+  if (!p || !p.hands || !DECKS[p.d]) return false;
+  const ids = [...p.hands[0], ...p.hands[1], ...p.pot];
+  return ids.length === 30 && new Set(ids).size === 30 && ids.every(id => BYID[id] && id[0] === p.d);
 }
 const GKEY = 'steelAces.game';
 function saveGame() {
   if (!G) return;
-  try { localStorage.setItem(GKEY, JSON.stringify({ d: G.d, mode: G.mode, hands: G.hands.map(h => h.map(c => c.id)), pot: G.pot.map(c => c.id), chooser: G.chooser, round: G.round, max: G.max, names: G.names, diff: S.diff })); } catch (e) {}
+  const p = pack(G); p.diff = S.diff;
+  if (G.mode === 'net') { p.me = G.me; p.code = NET.code; }
+  try { localStorage.setItem(GKEY, JSON.stringify(p)); } catch (e) {}
 }
 function clearGame() { try { localStorage.removeItem(GKEY); } catch (e) {} }
 function loadGame() {
-  try {
-    const g = JSON.parse(localStorage.getItem(GKEY) || 'null');
-    if (!g || !g.hands || !DECKS[g.d]) return null;
-    const ids = [...g.hands[0], ...g.hands[1], ...g.pot];
-    if (ids.length !== 30 || ids.some(id => !BYID[id] || id[0] !== g.d)) return null;
-    return g;
-  } catch (e) { return null; }
+  try { const g = JSON.parse(localStorage.getItem(GKEY) || 'null'); return validPack(g) ? g : null; } catch (e) { return null; }
 }
 function resumeGame() {
   const g = loadGame(); if (!g) return;
   MODE = g.mode; S.diff = g.diff ?? S.diff;
-  G = { d: g.d, mode: g.mode, hands: g.hands.map(h => h.map(id => BYID[id])), pot: g.pot.map(id => BYID[id]), chooser: g.chooser, round: g.round, max: g.max, phase: 'pick', viewer: -1, names: g.names };
-  show('game'); SFX.play('deal');
-  $$('.pl').forEach(p => p.style.setProperty('--dc', DECKS[G.d].col));
-  nextTurn();
+  G = unpack(g);
+  if (g.mode === 'net') {
+    G.me = g.me;
+    enterGame();
+    if (g.me === 0) { netHost(g.code); netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('leave')); }
+    else { netJoin(g.code); netModal(t('lost'), '', t('retrying'), t('leave')); }
+    return;
+  }
+  enterGame();
 }
 function over() { return !G.hands[0].length || !G.hands[1].length || (G.max && G.round > G.max); }
+const humanIdx = () => G.mode === 'ai' ? 0 : G.mode === 'net' ? G.me : -1;
 function nextTurn() {
   clearTimeout(aiTimer);
   $('#cmp').classList.remove('on');
@@ -244,10 +278,14 @@ function nextTurn() {
     setPrompt(t('aiThink'));
     aiTimer = setTimeout(aiChoose, 1100 + Math.random() * 600);
   }
+  if (G.mode === 'net' && G.chooser !== G.me) {
+    G.phase = 'wait';
+    if (NET.pending) { const m = NET.pending; NET.pending = null; remotePick(m); }
+  }
 }
-function viewIdx() { return G.mode === 'ai' ? 0 : G.chooser; }
+function viewIdx() { return G.mode === 'ai' ? 0 : G.mode === 'net' ? G.me : G.chooser; }
 function renderBoard(hidden) {
-  const me = viewIdx(), op = 1 - me;
+  const me = viewIdx();
   [0, 1].forEach(i => {
     const p = $('#pl' + i);
     p.querySelector('.nmx').textContent = G.names[i];
@@ -255,21 +293,36 @@ function renderBoard(hidden) {
     p.classList.toggle('turn', G.chooser === i);
   });
   $('#mid').innerHTML = `<b>${esc(G.max ? t('roundOf', { n: Math.min(G.round, G.max), m: G.max }) : t('round', { n: G.round }))}</b>${G.pot.length ? esc(t('pot', { n: G.pot.length })) : ''}`;
-  const humanPick = G.mode === 'hot' || G.chooser === 0;
+  const humanPick = G.mode === 'hot' || G.chooser === humanIdx();
   const cA = G.hands[me][0];
   $('#slotA').innerHTML = hidden ? `<div class="cw">${backHTML(G.d)}</div>` : `<div class="cw">${cardHTML(cA, { pick: humanPick && G.phase === 'pick' })}</div>`;
   $('#slotB').innerHTML = `<div class="cw"><div class="flip"><div class="face">${backHTML(G.d)}</div><div class="face front"></div></div></div>`;
-  setPrompt(hidden ? '' : G.mode === 'ai' ? (G.chooser === 0 ? t('yourPick') : t('aiThink')) : t('pickFor', { p: G.names[G.chooser] }));
+  let pr = '';
+  if (!hidden) {
+    if (G.mode === 'hot') pr = t('pickFor', { p: G.names[G.chooser] });
+    else if (G.chooser === humanIdx()) pr = t('yourPick');
+    else pr = G.mode === 'ai' ? t('aiThink') : t('oppPicking', { p: G.names[G.chooser] });
+  }
+  setPrompt(pr);
   layout();
 }
 function setPrompt(s) { $('#prompt').textContent = s; }
 $('#slotA').addEventListener('click', e => {
   const r = e.target.closest('.row'); if (!r || !G || G.phase !== 'pick') return;
-  if (G.mode === 'ai' && G.chooser !== 0) return;
-  choose(+r.dataset.k);
+  if (G.mode !== 'hot' && G.chooser !== humanIdx()) return;
+  const k = +r.dataset.k;
+  if (G.mode === 'net') netSend({ t: 'pick', k, r: G.round });
+  choose(k);
 });
 $('#coverOk').onclick = () => { $('#cover').classList.remove('on'); G.viewer = G.chooser; SFX.play('flip'); nextTurn(); };
 
+function showPicked(k, txt) {
+  setPrompt(txt);
+  const row = $('#slotA .row[data-k="' + k + '"]'); if (row) row.classList.add('hl');
+  SFX.play('click');
+  G.phase = 'shown';
+  aiTimer = setTimeout(() => choose(k), 1100);
+}
 function aiChoose() {
   if (!G || G.phase !== 'ai') return;
   const c = G.hands[1][0];
@@ -278,11 +331,7 @@ function aiChoose() {
   if (S.diff === 0) k = Math.floor(Math.random() * 5);
   else if (S.diff === 1) k = Math.random() < .55 ? ranked[0] : ranked[Math.floor(Math.random() * 3)];
   else k = ranked[0];
-  setPrompt(t('aiPicked', { s: statName(G.d, k) }));
-  const row = $('#slotA .row[data-k="' + k + '"]'); if (row) row.classList.add('hl');
-  SFX.play('click');
-  G.phase = 'aiShown';
-  aiTimer = setTimeout(() => choose(k, true), 1100);
+  showPicked(k, t('aiPicked', { s: statName(G.d, k) }));
 }
 
 function choose(k) {
@@ -291,7 +340,7 @@ function choose(k) {
   const me = viewIdx(), op = 1 - me;
   const a = G.hands[0][0], b = G.hands[1][0];
   const low = !!DECKS[G.d].stats[k][4];
-  let w = a.s[k] === b.s[k] ? -1 : ((a.s[k] > b.s[k]) !== low ? 0 : 1);
+  const w = a.s[k] === b.s[k] ? -1 : ((a.s[k] > b.s[k]) !== low ? 0 : 1);
   const resFor = i => w === -1 ? 'tie' : (w === i ? 'win' : 'lose');
   SFX.play('flip');
   $('#slotA .cw').innerHTML = cardHTML(G.hands[me][0], { hl: k, res: resFor(me) });
@@ -300,26 +349,29 @@ function choose(k) {
   requestAnimationFrame(() => requestAnimationFrame(() => $('#slotB .flip').classList.add('on')));
   setTimeout(() => SFX.play(DECKS[G.d].sfx), 250);
   // resolve
+  const picker = G.chooser;
   const ca = G.hands[0].shift(), cb = G.hands[1].shift();
   if (w === -1) { G.pot.push(ca, cb); }
   else { const mine = w === 0 ? [ca, cb] : [cb, ca]; G.hands[w].push(...mine, ...G.pot); G.pot = []; G.chooser = w; }
+  if (G.alt) G.chooser = 1 - picker;
   G.round++;
   saveGame();
-  const human = G.mode === 'ai' ? 0 : -1;
+  const human = humanIdx();
   setTimeout(() => {
     const ban = $('#ban');
-    ban.textContent = w === -1 ? 'DRAW' : (G.mode === 'ai' ? (w === 0 ? 'WIN!' : 'LOSE') : 'WIN!');
-    ban.style.color = w === -1 ? '#dfe6e8' : (G.mode === 'ai' && w === 1 ? '#ff8a7a' : '');
+    const lost = human >= 0 && w === 1 - human;
+    ban.textContent = w === -1 ? 'DRAW' : lost ? 'LOSE' : 'WIN!';
+    ban.style.color = w === -1 ? '#dfe6e8' : lost ? '#ff8a7a' : '';
     ban.classList.remove('go'); void ban.offsetWidth; ban.classList.add('go');
     if (DECKS[G.d].sfx === 't' || DECKS[G.d].sfx === 'n') { $('#arena').classList.remove('shake'); void $('#arena').offsetWidth; $('#arena').classList.add('shake'); }
-    SFX.play(w === -1 ? 'tie' : (human === 0 && w === 1 ? 'lose' : 'win'));
+    SFX.play(w === -1 ? 'tie' : lost ? 'lose' : 'win');
     [0, 1].forEach(i => { $('#pl' + i + ' .cnt').textContent = G.hands[i].length; $('#pl' + i).classList.toggle('turn', G.chooser === i); });
     $('#mid').innerHTML = `<b>${esc(G.max ? t('roundOf', { n: Math.min(G.round - 1, G.max), m: G.max }) : t('round', { n: G.round - 1 }))}</b>${G.pot.length ? esc(t('pot', { n: G.pot.length })) : ''}`;
     showCmp(a, b, k, w);
   }, 800);
 }
 function showCmp(a, b, k, w) {
-  const [va, ua] = fmt(a, k), [vb, ub] = fmt(b, k);
+  const [va] = fmt(a, k), [vb] = fmt(b, k);
   const low = DECKS[G.d].stats[k][4];
   const res = w === -1 ? t('tieRound') : t('winRound', { p: G.names[w] });
   $('#cmp').innerHTML = `<div class="ttl">${esc(statName(G.d, k))}${low ? ' · ' + t('lowWins') : ''}</div>
@@ -334,28 +386,215 @@ function endGame() {
   G.phase = 'over'; clearGame();
   const a = G.hands[0].length, b = G.hands[1].length;
   const w = a === b ? -1 : (a > b ? 0 : 1);
-  let big, txt;
-  if (G.mode === 'ai') {
-    big = w === -1 ? t('gameTie') : (w === 0 ? t('gameWin') : t('gameLose'));
-    S.rec[w === -1 ? 't' : (w === 0 ? 'w' : 'l')]++; save();
-    SFX.play(w === 1 ? 'defeat' : 'victory');
-  } else {
-    big = w === -1 ? t('gameTie') : t('gameWin');
-    SFX.play('victory');
-  }
-  txt = w === -1 ? t('drawTxt') : t('champ', { p: G.names[w] });
+  const human = humanIdx();
+  const lost = human >= 0 && w === 1 - human;
+  const big = w === -1 ? t('gameTie') : lost ? t('gameLose') : t('gameWin');
+  if (G.mode === 'ai') { S.rec[w === -1 ? 't' : (w === 0 ? 'w' : 'l')]++; save(); }
+  SFX.play(lost ? 'defeat' : 'victory');
   $('#endBig').textContent = big;
-  $('#endBig').style.color = G.mode === 'ai' && w === 1 ? '#ff8a7a' : '';
-  $('#endTxt').textContent = txt;
+  $('#endBig').style.color = lost ? '#ff8a7a' : '';
+  $('#endTxt').textContent = w === -1 ? t('drawTxt') : t('champ', { p: G.names[w] });
   $('#endSc').textContent = `${a} : ${b}`;
   $('#endm').classList.add('on');
 }
-$('#endAgain').onclick = () => { $('#endm').classList.remove('on'); startGame(); };
-$('#endMenu').onclick = () => { $('#endm').classList.remove('on'); G = null; show('home'); };
+function leaveGame() {
+  clearTimeout(aiTimer); clearGame();
+  if (G && G.mode === 'net') { netSend({ t: 'bye' }); setTimeout(netClose, 150); }
+  ['#endm', '#quitm', '#cover', '#netm'].forEach(s => $(s).classList.remove('on'));
+  G = null; show('home');
+}
+$('#endAgain').onclick = () => {
+  $('#endm').classList.remove('on');
+  if (G && G.mode === 'net') {
+    if (G.me === 0) netNewGame();
+    else { netSend({ t: 'again' }); netModal(t('net'), '', t('waitHost'), t('leave')); }
+    return;
+  }
+  startGame();
+};
+$('#endMenu').onclick = leaveGame;
 $('#quit').onclick = () => $('#quitm').classList.add('on');
 $('#quitNo').onclick = () => $('#quitm').classList.remove('on');
-$('#quitYes').onclick = () => { clearTimeout(aiTimer); clearGame(); $('#quitm').classList.remove('on'); $('#cover').classList.remove('on'); G = null; show('home'); };
+$('#quitYes').onclick = leaveGame;
 $('#gMusic').onclick = () => setMusic(!S.music);
+
+// ---------- two devices (WebRTC through PeerJS) ----------
+// The host (player 1) keeps the authoritative game. Both sides apply each pick with the same rules,
+// so only the deal and the picks travel; a full state is sent on (re)connect or when rounds disagree.
+const NET = { role: 'host', peer: null, conn: null, code: '', pending: null, last: 0, hb: null, tries: 0, closing: false };
+const PREFIX = 'steelaces-tw-';
+function peerOpts() {
+  const q = new URLSearchParams(location.search).get('peer'); // local test server, e.g. ?peer=localhost:9000
+  const o = { debug: 1 };
+  if (q) { const [host, port] = q.split(':'); Object.assign(o, { host, port: +port || 9000, path: '/', secure: false }); }
+  return o;
+}
+let peerLoad = null;
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return peerLoad || (peerLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = res; s.onerror = () => { peerLoad = null; rej(); }; document.head.appendChild(s); }));
+}
+function netModal(title, code, msg, cancelLabel, retry) {
+  $('#netTtl').textContent = title; $('#netCode').textContent = code || ''; $('#netMsg').textContent = msg || '';
+  $('#netCancel').textContent = cancelLabel || t('cancel');
+  $('#netRetry').hidden = !retry; $('#netRetry').onclick = retry || null;
+  $('#netm').classList.add('on');
+}
+const netHide = () => $('#netm').classList.remove('on');
+$('#netCancel').onclick = () => { if (G && G.mode === 'net') leaveGame(); else { netClose(); netHide(); } };
+function netSend(m) { try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) {} }
+function netClose() {
+  NET.closing = true; clearInterval(NET.hb); NET.hb = null;
+  try { NET.conn && NET.conn.close(); } catch (e) {}
+  try { NET.peer && NET.peer.destroy(); } catch (e) {}
+  NET.conn = NET.peer = null; NET.pending = null;
+  setTimeout(() => { NET.closing = false; }, 300);
+}
+function myName() { const v = ($('#myName').value || '').trim() || S.myName || t('p1'); S.myName = v; save(); return v; }
+function startHeartbeat() {
+  clearInterval(NET.hb); NET.last = Date.now();
+  NET.hb = setInterval(() => {
+    netSend({ t: 'ping' });
+    if (G && G.mode === 'net' && Date.now() - NET.last > 12000 && !$('#netm').classList.contains('on')) netLost();
+  }, 4000);
+}
+async function netHost(code) {
+  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost(code)); }
+  netClose(); await new Promise(r => setTimeout(r, 350));
+  const resuming = !!code;
+  NET.role = 'host';
+  NET.code = code || String(1000 + Math.floor(Math.random() * 9000));
+  if (!resuming) { myName(); netModal(t('create'), '', t('connecting')); }
+  const peer = NET.peer = new Peer(PREFIX + NET.code, peerOpts());
+  peer.on('open', () => {
+    NET.tries = 0;
+    if (!resuming && !G) netModal(t('create'), NET.code, t('waitJoin'));
+  });
+  peer.on('connection', c => {
+    if (NET.conn && NET.conn !== c) { try { NET.conn.close(); } catch (e) {} }
+    NET.conn = c; wireConn(c);
+  });
+  peer.on('disconnected', () => { if (!NET.closing && NET.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', e => {
+    if (NET.peer !== peer) return;
+    if (e.type === 'unavailable-id') {
+      // The code is still held by the server (often our own old session). Wait and retry; new rooms pick a new code.
+      if (resuming && NET.tries++ < 8) return setTimeout(() => netHost(code), 3000);
+      if (!resuming && NET.tries++ < 5) return netHost();
+    }
+    if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible', 'unavailable-id'].includes(e.type))
+      netModal(t('net'), '', t('netFail'), G ? t('leave') : t('cancel'), () => netHost(resuming ? code : undefined));
+  });
+}
+async function netJoin(code) {
+  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netJoin(code)); }
+  const resuming = !!code;
+  code = code || $('#code').value.trim();
+  if (!/^\d{4}$/.test(code)) { $('#code').focus(); return; }
+  if (!resuming) myName();
+  netClose(); await new Promise(r => setTimeout(r, 350));
+  NET.role = 'join';
+  NET.code = code;
+  if (!resuming) netModal(t('join'), code, t('connecting'));
+  const peer = NET.peer = new Peer(peerOpts());
+  let timer = null;
+  const fail = msg => { clearTimeout(timer); if (NET.peer !== peer) return; netModal(t('join'), code, msg, G ? t('leave') : t('cancel'), () => netJoin(code)); };
+  peer.on('open', () => {
+    const c = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
+    NET.conn = c; wireConn(c);
+    timer = setTimeout(() => { if (!c.open) fail(t('noRoom')); }, 12000);
+    c.on('open', () => clearTimeout(timer));
+  });
+  peer.on('disconnected', () => { if (!NET.closing && NET.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', e => {
+    if (NET.peer !== peer) return;
+    if (e.type === 'peer-unavailable') {
+      if (resuming && NET.tries++ < 20) return setTimeout(() => netJoin(code), 3000); // host may still be reopening its room
+      return fail(t('noRoom'));
+    }
+    if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible'].includes(e.type)) fail(t('netFail'));
+  });
+}
+function wireConn(c) {
+  c.on('open', () => {
+    NET.tries = 0; startHeartbeat();
+    if (NET.role === 'join') netSend({ t: 'hello', name: G && G.mode === 'net' ? G.names[1] : (S.myName || t('p2')) });
+  });
+  c.on('data', onNet);
+  c.on('close', () => { if (NET.conn === c && !NET.closing && G && G.mode === 'net' && G.phase !== 'over') netLost(); });
+  c.on('error', () => {});
+}
+function netLost() {
+  if (!G || G.mode !== 'net') return;
+  if (G.me === 0) netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('leave'));
+  else {
+    netModal(t('lost'), '', t('retrying'), t('leave'));
+    if (NET.conn && NET.conn.open) return;
+    setTimeout(() => { if (G && G.mode === 'net' && !(NET.conn && NET.conn.open)) netJoin(NET.code); }, 1500);
+  }
+}
+function sendState() { netSend({ t: 'state', g: pack(G) }); }
+function netNewGame() {
+  G = newDeal(G.d, 'net', G.names, G.max, G.alt); G.me = 0;
+  saveGame(); sendState(); netHide(); $('#endm').classList.remove('on'); enterGame();
+}
+function onNet(m) {
+  NET.last = Date.now();
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'ping') return;
+  if (m.t === 'hello' && NET.role === 'host') {
+    const name = String(m.name || t('p2')).slice(0, 8);
+    if (!G || G.mode !== 'net') {
+      G = newDeal(S.deck, 'net', [S.myName || t('p1'), name], S.len, S.alt); G.me = 0;
+      saveGame(); sendState(); netHide(); enterGame();
+    } else {
+      G.names[1] = name; sendState(); netHide();
+      renderAfterSync();
+    }
+    return;
+  }
+  if (m.t === 'state' && NET.role === 'join') {
+    if (!validPack(m.g)) return;
+    const fresh = !G || G.mode !== 'net' || m.g.round < G.round || G.phase === 'over';
+    clearTimeout(aiTimer);
+    G = unpack(m.g); G.me = 1; NET.pending = null;
+    saveGame(); netHide(); $('#endm').classList.remove('on');
+    if (fresh || !$('#game').classList.contains('on')) enterGame(); else renderAfterSync();
+    return;
+  }
+  if (m.t === 'pick') {
+    if (!G || G.mode !== 'net') return;
+    if (G.phase === 'reveal') { NET.pending = m; return; } // still looking at the last result
+    remotePick(m);
+    return;
+  }
+  if (m.t === 'sync' && G && G.me === 0) { sendState(); return; }
+  if (m.t === 'again' && G && G.me === 0) { netNewGame(); return; }
+  if (m.t === 'bye' && G && G.mode === 'net') {
+    const who = G.names[1 - G.me];
+    clearGame(); netClose(); G = null;
+    ['#endm', '#quitm', '#cover'].forEach(s => $(s).classList.remove('on'));
+    netModal(t('net'), '', t('oppLeft', { p: who }), t('menu'));
+    $('#netCancel').onclick = () => { netHide(); show('home'); $('#netCancel').onclick = () => { if (G && G.mode === 'net') leaveGame(); else { netClose(); netHide(); } }; };
+  }
+}
+function renderAfterSync() { $('#endm').classList.remove('on'); if (over()) return endGame(); nextTurn(); }
+function remotePick(m) {
+  const k = +m.k;
+  if (!(k >= 0 && k < 5) || m.r !== G.round || G.chooser === G.me) {
+    if (G.me === 0) sendState(); else netSend({ t: 'sync' });
+    return;
+  }
+  if (G.phase !== 'wait' && G.phase !== 'pick') { NET.pending = m; return; }
+  showPicked(k, t('oppPicked', { p: G.names[G.chooser], s: statName(G.d, k) }));
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !G || G.mode !== 'net') return;
+  NET.last = Date.now();
+  if (G.me === 0 && (!NET.peer || NET.peer.destroyed)) { netHost(NET.code); return netLost(); }
+  if (NET.peer && NET.peer.disconnected && !NET.peer.destroyed) { try { NET.peer.reconnect(); } catch (e) {} }
+  if (!(NET.conn && NET.conn.open)) netLost();
+});
 
 function layout() {
   if (!G) return;
@@ -524,11 +763,13 @@ $('#offBtn').onclick = async () => {
 $$('[data-go]').forEach(b => b.onclick = () => { SFX.play('click'); const g = b.dataset.go; if (g === 'gal') openGallery(); else openSetup(g); });
 $$('[data-back]').forEach(b => b.onclick = () => { SFX.play('click'); show('home'); });
 $('#goBattle').onclick = () => { SFX.play('click'); startGame(); };
+$('#code').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
 $('#tLang').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; save(); applyLang(); renderHome(); SFX.play('click'); };
 $('#tMusic').onclick = () => setMusic(!S.music);
 $('#tSfx').onclick = () => { setSfx(!S.sfx); SFX.play('click'); };
 $('#tSet').onclick = () => { SFX.play('click'); syncToggles(); $('#setm').classList.add('on'); };
 document.addEventListener('visibilitychange', () => document.hidden ? SFX.pause() : SFX.resume());
+addEventListener('pagehide', () => { if (G && G.mode === 'net') { try { NET.peer && NET.peer.destroy(); } catch (e) {} } });
 
 applyLang();
 show('home');

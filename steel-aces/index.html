@@ -115,6 +115,7 @@ background:linear-gradient(#14181bcc,#14181b),repeating-linear-gradient(135deg,#
   <div class="menu">
     <button class="btn resume" id="resume" hidden><span data-t="resume"></span><small id="resumeSub"></small></button>
     <button class="btn pri" data-go="ai"><span data-t="vsAI"></span></button>
+    <button class="btn" data-go="net"><span data-t="net"></span><small data-t="netSub"></small></button>
     <button class="btn" data-go="hot"><span data-t="hot"></span><small data-t="hotSub"></small></button>
     <button class="btn" data-go="gal"><span data-t="gallery"></span></button>
   </div>
@@ -144,14 +145,20 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
 .names input{font:700 16px var(--zh);padding:12px;border-radius:12px;border:2px solid #ffffff22;background:#0004;color:var(--ink);width:100%}
 .rules{font:500 14px/1.6 var(--zh);color:var(--mute);background:#0003;border-radius:12px;padding:10px 14px;margin:0}
 .wrap{width:min(100%,760px);margin:0 auto;display:grid;gap:16px}
+.codein{font:700 34px var(--num);letter-spacing:.5em;text-align:center;padding:12px;border-radius:14px;border:2px solid #ffffff33;background:#0004;color:var(--ink);width:min(100%,260px)}
+#myNameBox .names{grid-template-columns:minmax(0,320px)}
 </style>
 <section id="setup" class="scr">
   <div class="wrap">
     <div class="top"><button class="btn ico" data-back aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="setupTtl"></h2></div>
-    <div class="opt"><label data-t="chooseDeck"></label><div class="decks" id="deckPick"></div></div>
+    <div class="opt" id="roleBox"><label data-t="netRole"></label><div class="seg" id="roleSeg"><button data-v="host" data-t="create"></button><button data-v="join" data-t="join"></button></div></div>
+    <div class="opt" id="myNameBox"><label data-t="myName"></label><div class="names"><input id="myName" maxlength="8"></div></div>
+    <div class="opt" id="codeBox"><label data-t="code"></label><input id="code" class="codein" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><span class="note" data-t="codeHint"></span></div>
+    <div class="opt" id="deckBox"><label data-t="chooseDeck"></label><div class="decks" id="deckPick"></div></div>
     <div class="opt" id="diffBox"><label data-t="diff"></label><div class="seg" id="diffSeg"></div></div>
     <div class="opt" id="nameBox"><label data-t="names"></label><div class="names"><input id="n1" maxlength="8"><input id="n2" maxlength="8"></div></div>
-    <div class="opt"><label data-t="length"></label><div class="seg" id="lenSeg"></div></div>
+    <div class="opt" id="ruleBox"><label data-t="turnRule"></label><div class="seg" id="ruleSeg"></div></div>
+    <div class="opt" id="lenBox"><label data-t="length"></label><div class="seg" id="lenSeg"></div></div>
     <p class="rules" data-t="rules"></p>
     <button class="btn pri" id="goBattle" style="min-height:60px;font-size:22px" data-t="start"></button>
   </div>
@@ -274,6 +281,13 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
   <div class="big" id="coverName"></div>
   <p class="muted" data-t="hideNote"></p>
   <button class="btn pri" id="coverOk" data-t="ready"></button>
+</div></div>
+
+<div class="mod" id="netm"><div class="box" style="text-align:center">
+  <h3 id="netTtl"></h3>
+  <div id="netCode" style="font:700 64px/1 var(--num);letter-spacing:.18em;color:var(--gold)"></div>
+  <p id="netMsg" class="muted"></p>
+  <div class="row2"><button class="btn ghost" id="netCancel"></button><button class="btn pri" id="netRetry" data-t="retry" hidden></button></div>
 </div></div>
 
 <div class="mod" id="quitm"><div class="box">
