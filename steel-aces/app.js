@@ -44,6 +44,7 @@ const T = {
 const KEY = 'steelAces.v1';
 let S = { lang: 'zh', music: true, sfx: true, vol: 0.8, favs: [], n1: '', n2: '', myName: '', alt: false, diff: 1, len: 20, deck: 't', rec: { w: 0, l: 0, t: 0 } };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+if (['玩家一', 'Player 1'].includes(S.myName)) S.myName = ''; // build 3 saved the default as if it were typed
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const t = (k, o) => { let s = (T[S.lang][k] ?? k); if (o) for (const x in o) s = s.replace('{' + x + '}', o[x]); return s; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -176,7 +177,6 @@ function openSetup(mode) {
   MODE = mode;
   $('#setupTtl').textContent = t(mode === 'ai' ? 'vsAI' : 'net');
   $('#myName').value = S.myName || '';
-  $('#myName').placeholder = t('p1');
   $('#code').value = '';
   $('#deckPick').innerHTML = ORDER.map(d => `<button class="dk${S.deck === d ? ' on' : ''}" data-d="${d}" style="--dc:${DECKS[d].col}">${svgSil(d, '')}<b>${DECKS[d][S.lang]}</b><i>${S.lang === 'zh' ? DECKS[d].en : DECKS[d].zh} · 30 ${t('cards')}</i></button>`).join('');
   $('#diffSeg').innerHTML = [0, 1, 2].map(i => `<button data-v="${i}">${t('d' + i)}</button>`).join('');
@@ -196,6 +196,7 @@ function setupVis() {
   $('#lenBox').hidden = join;
   $('#diffBox').hidden = MODE !== 'ai';
   $('#goBattle').textContent = !net ? t('start') : join ? t('join') : t('create');
+  $('#myName').placeholder = join ? t('p2') : t('p1');
 }
 $('#deckPick').addEventListener('click', e => { const b = e.target.closest('.dk'); if (!b) return; S.deck = b.dataset.d; save(); $$('.dk').forEach(x => x.classList.toggle('on', x === b)); SFX.play(b.dataset.d); });
 $('#diffSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.diff = +b.dataset.v; save(); segSet('#diffSeg', S.diff); SFX.play('click'); });
@@ -249,8 +250,8 @@ function resumeGame() {
   if (g.mode === 'net') {
     G.me = g.me;
     enterGame();
-    if (g.me === 0) { netHost(g.code); netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('leave')); }
-    else { netJoin(g.code); netModal(t('lost'), '', t('retrying'), t('leave')); }
+    if (g.me === 0) { netHost(g.code); netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('menu'), () => netHost(g.code), t('reconnect')); }
+    else { netJoin(g.code); netModal(t('lost'), '', t('retrying'), t('menu'), () => netJoin(g.code), t('reconnect')); }
     return;
   }
   enterGame();
@@ -388,7 +389,6 @@ function endGame() {
 function leaveGame() {
   clearTimeout(aiTimer); clearGame();
   if (G && G.mode === 'net') { netSend({ t: 'bye' }); setTimeout(netClose, 150); }
-  clearTimeout(NET.retryT); NET.lost = false;
   ['#endm', '#quitm', '#netm'].forEach(s => $(s).classList.remove('on'));
   G = null; show('home');
 }
@@ -409,11 +409,18 @@ $('#gMusic').onclick = () => setMusic(!S.music);
 
 // ---------- two devices (WebRTC through PeerJS) ----------
 // The host (player 1) keeps the authoritative game. Both sides apply each pick with the same rules,
-// so only the deal and the picks travel; a full state is sent on (re)connect or when rounds disagree.
-const NET = { role: 'host', peer: null, conn: null, code: '', pending: null, last: 0, hb: null, tries: 0, closing: false, lost: false, retryT: null, deaf: false };
+// so only the deal and the picks travel; the host sends the full state on every (re)connect or when rounds disagree.
+//
+// Addresses: the host listens on one of three addresses, steelaces-tw-CODE-h1/h2/h3. The guest uses a random
+// address and dials all three. A phone that was killed (quit Safari, powered off) cannot release its address, and
+// the PeerJS server holds it for about a minute, so a returning host simply takes the next free one.
+const NET = { role: 'host', peer: null, conn: null, dials: [], code: '', pending: null, last: 0, hb: null,
+  loopT: null, lobbyT: null, gen: 0, lost: false, deaf: false };
 const PREFIX = 'steelaces-tw-';
+const hostId = (code, s) => `${PREFIX}${code}-h${s}`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 function peerOpts() {
-  const q = new URLSearchParams(location.search).get('peer'); // local test server, e.g. ?peer=localhost:9000
+  const q = new URLSearchParams(location.search).get('peer'); // local test server, e.g. ?peer=127.0.0.1:9000
   const o = { debug: 1 };
   if (q) { const [host, port] = q.split(':'); Object.assign(o, { host, port: +port || 9000, path: '/', secure: false }); }
   return o;
@@ -431,108 +438,160 @@ function netModal(title, code, msg, cancelLabel, retry, retryLabel) {
   $('#netm').classList.add('on');
 }
 const netHide = () => $('#netm').classList.remove('on');
-$('#netCancel').onclick = () => { if (G && G.mode === 'net') leaveGame(); else { netClose(); netHide(); } };
+// In a game, the dialog's left button only goes back to the menu: the battle stays saved for 繼續上一場對戰.
+$('#netCancel').onclick = () => { const inGame = G && G.mode === 'net'; netTeardown(); netHide(); if (inGame) { G = null; show('home'); } };
 function netSend(m) { if (NET.deaf) return; try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) {} }
-function netClose() {
-  NET.closing = true; clearInterval(NET.hb); NET.hb = null;
-  try { NET.conn && NET.conn.close(); } catch (e) {}
+function dropConn(c) { try { c && c.close(); } catch (e) {} }
+function netTeardown() {
+  NET.gen++; clearInterval(NET.hb); clearTimeout(NET.loopT); clearTimeout(NET.lobbyT);
+  NET.hb = NET.loopT = NET.lobbyT = null;
+  const old = [NET.conn, ...NET.dials]; NET.conn = null; NET.dials = [];
+  old.forEach(dropConn);
   try { NET.peer && NET.peer.destroy(); } catch (e) {}
-  NET.conn = NET.peer = null; NET.pending = null;
-  setTimeout(() => { NET.closing = false; }, 300);
+  NET.peer = null; NET.pending = null; NET.lost = false;
 }
-function myName() { const v = ($('#myName').value || '').trim() || S.myName || t('p1'); S.myName = v; save(); return v; }
+const netClose = netTeardown;
+function typedName() { const v = ($('#myName').value || '').trim().slice(0, 8); S.myName = v; save(); return v; }
+const hostName = () => S.myName || t('p1');
+const guestName = () => S.myName || t('p2');
 function startHeartbeat() {
   clearInterval(NET.hb); NET.last = Date.now();
   NET.hb = setInterval(() => {
     netSend({ t: 'ping' });
-    // A frozen iPhone page leaves the data channel reporting "open" while nothing arrives, so go by silence, not by the flag.
-    if (G && G.mode === 'net' && !NET.lost && Date.now() - NET.last > 7000) netLost();
+    // A frozen iPhone page leaves the data channel saying "open" while nothing arrives, so go by silence, not by the flag.
+    if (G && G.mode === 'net' && !NET.lost && NET.conn && Date.now() - NET.last > 7000) netLost();
   }, 2000);
 }
-async function netHost(code) {
-  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost(code)); }
-  netClose(); await new Promise(r => setTimeout(r, 350));
-  const resuming = !!code;
-  NET.role = 'host';
-  NET.code = code || String(1000 + Math.floor(Math.random() * 9000));
-  if (!resuming) { myName(); netModal(t('create'), '', t('connecting')); }
-  const peer = NET.peer = new Peer(PREFIX + NET.code, peerOpts());
-  peer.on('open', () => {
-    NET.tries = 0;
-    if (!resuming && !G) netModal(t('create'), NET.code, t('waitJoin'));
+// Try one address. Resolves 'ok' (we hold it), 'taken' (someone, or our own dead session, still holds it) or 'net'.
+function claim(id, gen) {
+  return new Promise(res => {
+    let done = false;
+    const p = new Peer(id, peerOpts());
+    const end = r => { if (done) return; done = true; if (r !== 'ok' || gen !== NET.gen) { try { p.destroy(); } catch (e) {} } res(gen !== NET.gen ? 'stale' : r); };
+    p.on('open', () => { if (gen !== NET.gen) return end('stale'); NET.peer = p; wireHostPeer(p); end('ok'); });
+    p.on('error', e => end(e.type === 'unavailable-id' ? 'taken' : 'net'));
+    setTimeout(() => end('net'), 10000);
   });
-  peer.on('connection', c => {
-    if (NET.conn && NET.conn !== c) { try { NET.conn.close(); } catch (e) {} }
-    NET.conn = c; wireConn(c);
-  });
-  peer.on('disconnected', () => { if (!NET.closing && NET.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
-  peer.on('error', e => {
-    if (NET.peer !== peer) return;
-    if (e.type === 'unavailable-id') {
-      // The code is still held by the server (often our own old session). Wait and retry; new rooms pick a new code.
-      if (resuming && NET.tries++ < 8) return setTimeout(() => netHost(code), 3000);
-      if (!resuming && NET.tries++ < 5) return netHost();
+}
+// Host: hold one of the room's three addresses, trying again every few seconds until one is free.
+async function hostRegister(gen) {
+  if (NET.registering === gen) return false;
+  NET.registering = gen;
+  try { return await hostRegisterLoop(gen); } finally { if (NET.registering === gen) NET.registering = null; }
+}
+async function hostRegisterLoop(gen) {
+  for (let round = 0; gen === NET.gen; round++) {
+    for (let s = 1; s <= 3 && gen === NET.gen; s++) {
+      const r = await claim(hostId(NET.code, s), gen);
+      if (r === 'ok') return true;
+      if (r === 'stale') return false;
     }
-    if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible', 'unavailable-id'].includes(e.type))
-      netModal(t('net'), '', t('netFail'), G ? t('leave') : t('cancel'), () => netHost(resuming ? code : undefined));
+    await sleep(4000);
+  }
+  return false;
+}
+function wireHostPeer(p) {
+  p.on('connection', c => {
+    c.on('open', () => {
+      if (NET.peer !== p) return dropConn(c);
+      if (NET.conn && NET.conn !== c) dropConn(NET.conn); // the guest came back on a new connection
+      NET.conn = c; startHeartbeat();
+      netSend({ t: 'hi', name: hostName() });
+      if (G && G.mode === 'net') sendState();
+    });
+    wireData(c);
+  });
+  p.on('disconnected', () => { if (NET.peer === p && !p.destroyed) setTimeout(() => { if (NET.peer === p && !p.destroyed) try { p.reconnect(); } catch (e) {} }, 1500); });
+  p.on('error', e => {
+    if (NET.peer !== p) return;
+    // Lost our address while reconnecting to the server: take a free one again.
+    if (e.type === 'unavailable-id' || e.type === 'server-error') { try { p.destroy(); } catch (x) {} NET.peer = null; if (G && G.mode === 'net') hostRegister(NET.gen); }
   });
 }
-async function netJoin(code) {
-  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netJoin(code)); }
-  const resuming = !!code;
-  code = code || $('#code').value.trim();
-  if (!/^\d{4}$/.test(code)) { $('#code').focus(); return; }
-  if (!resuming) myName();
-  netClose(); await new Promise(r => setTimeout(r, 350));
-  NET.role = 'join';
-  NET.code = code;
-  if (!resuming) netModal(t('join'), code, t('connecting'));
-  const peer = NET.peer = new Peer(peerOpts());
-  let timer = null;
-  const fail = msg => { clearTimeout(timer); if (NET.peer !== peer || (G && G.mode === 'net')) return; netModal(t('join'), code, msg, t('cancel'), () => netJoin(code)); };
-  peer.on('open', () => {
-    const c = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
-    NET.conn = c; wireConn(c);
-    timer = setTimeout(() => { if (!c.open) fail(t('noRoom')); }, 12000);
-    c.on('open', () => clearTimeout(timer));
+function wireData(c) {
+  c.on('data', m => {
+    if (NET.deaf) return;
+    if (NET.role === 'join' && c !== NET.conn && m && (m.t === 'hi' || m.t === 'state')) adoptHost(c);
+    if (c === NET.conn) onNet(m);
   });
-  peer.on('disconnected', () => { if (!NET.closing && NET.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
-  peer.on('error', e => {
-    if (NET.peer !== peer) return;
-    if (e.type === 'peer-unavailable') return fail(t('noRoom')); // in a game, the reconnect loop tries again
-    if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible'].includes(e.type)) fail(t('netFail'));
+  c.on('close', () => {
+    if (c === NET.conn) { NET.conn = null; if (G && G.mode === 'net' && G.phase !== 'over') netLost(); }
   });
-}
-function wireConn(c) {
-  c.on('open', () => {
-    NET.tries = 0; NET.last = Date.now(); startHeartbeat();
-    if (NET.role === 'join') netSend({ t: 'hello', name: G && G.mode === 'net' ? G.names[1] : (S.myName || t('p2')) });
-  });
-  c.on('data', onNet);
-  c.on('close', () => { if (NET.conn === c && !NET.closing && G && G.mode === 'net' && G.phase !== 'over') netLost(); });
   c.on('error', () => {});
+}
+async function netHost(resumeCode) {
+  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost(resumeCode)); }
+  netTeardown(); const gen = NET.gen;
+  NET.role = 'host';
+  if (resumeCode) { NET.code = resumeCode; return hostRegister(gen); }
+  typedName();
+  netModal(t('create'), '', t('connecting'));
+  for (let i = 0; i < 6 && gen === NET.gen; i++) {
+    NET.code = String(1000 + Math.floor(Math.random() * 9000));
+    const r = await claim(hostId(NET.code, 1), gen);
+    if (r === 'ok') return netModal(t('create'), NET.code, t('waitJoin'));
+    if (r === 'stale') return;
+    if (r === 'net') break;
+  }
+  if (gen === NET.gen) netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost());
+}
+// Guest: one random address; dial all three host addresses and keep whichever the host answers on.
+async function netJoin(resumeCode) {
+  const code = resumeCode || $('#code').value.trim();
+  if (!/^\d{4}$/.test(code)) { $('#code').focus(); return; }
+  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netJoin(resumeCode)); }
+  if (!resumeCode) typedName();
+  netTeardown(); const gen = NET.gen;
+  NET.role = 'join'; NET.code = code;
+  if (!resumeCode) {
+    netModal(t('join'), code, t('connecting'));
+    NET.lobbyT = setTimeout(() => { if (gen === NET.gen && !NET.conn) netModal(t('join'), code, t('noRoom'), t('cancel'), () => netJoin(code)); }, 12000);
+  }
+  dialLoop(gen);
+}
+function dialAll() {
+  NET.dials.forEach(c => { if (c !== NET.conn) dropConn(c); });
+  NET.dials = [];
+  for (let s = 1; s <= 3; s++) {
+    const c = NET.peer.connect(hostId(NET.code, s), { reliable: true, serialization: 'json' });
+    NET.dials.push(c); wireData(c);
+  }
+}
+function dialLoop(gen) {
+  if (gen !== NET.gen) return;
+  if (!NET.conn) {
+    if (!NET.peer || NET.peer.destroyed) {
+      const p = NET.peer = new Peer(peerOpts());
+      p.on('open', () => { if (NET.peer === p && !NET.conn) dialAll(); });
+      p.on('disconnected', () => { if (NET.peer === p && !p.destroyed) setTimeout(() => { try { p.reconnect(); } catch (e) {} }, 1500); });
+      p.on('error', e => { if (NET.peer === p && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { try { p.destroy(); } catch (x) {} } });
+    } else if (NET.peer.open) dialAll();
+  }
+  clearTimeout(NET.loopT);
+  NET.loopT = setTimeout(() => dialLoop(gen), 7000);
+}
+function adoptHost(c) {
+  if (NET.conn && NET.conn !== c) dropConn(NET.conn);
+  NET.conn = c; clearTimeout(NET.lobbyT);
+  NET.dials.forEach(d => { if (d !== c) dropConn(d); });
+  NET.dials = [c];
+  startHeartbeat();
+  netSend({ t: 'hello', name: G && G.mode === 'net' ? G.names[1] : guestName() });
 }
 function netLost() {
   if (!G || G.mode !== 'net') return;
   NET.lost = true;
-  const old = NET.conn; NET.conn = null; try { old && old.close(); } catch (e) {} // drop the dead link even if it still says "open"
+  const old = NET.conn; NET.conn = null; dropConn(old); // drop the dead link even if it still says "open"
   if (G.me === 0) {
-    netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('leave'), () => netHost(NET.code), t('reconnect'));
-    if (!NET.peer || NET.peer.destroyed) netHost(NET.code);
+    netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('menu'), () => netHost(NET.code), t('reconnect'));
+    if (!NET.peer || NET.peer.destroyed) hostRegister(NET.gen);
     else if (NET.peer.disconnected) { try { NET.peer.reconnect(); } catch (e) {} }
   } else {
-    netModal(t('lost'), '', t('retrying'), t('leave'), () => { netJoin(NET.code); rejoinLoop(); }, t('reconnect'));
-    rejoinLoop(400);
+    netModal(t('lost'), '', t('retrying'), t('menu'), () => netJoin(NET.code), t('reconnect'));
+    dialLoop(NET.gen);
   }
 }
-function rejoinLoop(first) {
-  clearTimeout(NET.retryT);
-  NET.retryT = setTimeout(() => {
-    if (!G || G.mode !== 'net' || !NET.lost || G.me !== 1) return;
-    netJoin(NET.code); rejoinLoop();
-  }, first || 8000);
-}
-function netBack() { NET.lost = false; clearTimeout(NET.retryT); netHide(); }
+function netBack() { NET.lost = false; netHide(); }
 function sendState() { netSend({ t: 'state', g: pack(G) }); }
 function netNewGame() {
   G = newDeal(G.d, 'net', G.names, G.max, G.alt); G.me = 0;
@@ -542,14 +601,16 @@ function onNet(m) {
   if (NET.deaf) return;
   NET.last = Date.now();
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'ping') return;
+  if (m.t === 'ping' || m.t === 'hi') return;
   if (m.t === 'hello' && NET.role === 'host') {
-    const name = String(m.name || t('p2')).slice(0, 8);
+    let name = String(m.name || t('p2')).slice(0, 8);
     if (!G || G.mode !== 'net') {
-      G = newDeal(S.deck, 'net', [S.myName || t('p1'), name], S.len, S.alt); G.me = 0;
+      if (name === hostName()) name = name.slice(0, 7) + '2';
+      G = newDeal(S.deck, 'net', [hostName(), name], S.len, S.alt); G.me = 0;
       saveGame(); sendState(); netBack(); enterGame();
     } else {
-      G.names[1] = name; sendState(); netBack();
+      if (name !== G.names[0]) G.names[1] = name;
+      sendState(); netBack();
       renderAfterSync();
     }
     return;
@@ -573,11 +634,9 @@ function onNet(m) {
   if (m.t === 'again' && G && G.me === 0) { netNewGame(); return; }
   if (m.t === 'bye' && G && G.mode === 'net') {
     const who = G.names[1 - G.me];
-    clearGame(); netClose(); G = null;
-    clearTimeout(NET.retryT); NET.lost = false;
+    clearGame(); netTeardown(); G = null;
     ['#endm', '#quitm'].forEach(s => $(s).classList.remove('on'));
     netModal(t('net'), '', t('oppLeft', { p: who }), t('menu'));
-    $('#netCancel').onclick = () => { netHide(); show('home'); $('#netCancel').onclick = () => { if (G && G.mode === 'net') leaveGame(); else { netClose(); netHide(); } }; };
   }
 }
 function renderAfterSync() { $('#endm').classList.remove('on'); if (over()) return endGame(); nextTurn(); }
@@ -593,7 +652,7 @@ function remotePick(m) {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !G || G.mode !== 'net') return;
   NET.last = Date.now();
-  if (G.me === 0 && (!NET.peer || NET.peer.destroyed)) { netHost(NET.code); return netLost(); }
+  if (G.me === 0 && (!NET.peer || NET.peer.destroyed)) { hostRegister(NET.gen); return netLost(); }
   if (NET.peer && NET.peer.disconnected && !NET.peer.destroyed) { try { NET.peer.reconnect(); } catch (e) {} }
   if (!(NET.conn && NET.conn.open)) return netLost();
   // The link may only look open after the phone was locked: ask for a sign of life and give up on it after 3 seconds.
