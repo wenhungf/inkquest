@@ -22,7 +22,7 @@ const ORDER = ['t', 'j', 's', 'c', 'n'];
 const ORG = { DE: ['德國', 'Germany'], US: ['美國', 'USA'], SU: ['蘇聯', 'USSR'], RU: ['俄羅斯', 'Russia'], UK: ['英國', 'UK'], JP: ['日本', 'Japan'], FR: ['法國', 'France'], IT: ['義大利', 'Italy'], SE: ['瑞典', 'Sweden'], TW: ['台灣', 'Taiwan'], IL: ['以色列', 'Israel'], KR: ['韓國', 'S. Korea'], HR: ['克羅埃西亞', 'Croatia'], EU: ['歐洲多國', 'Europe'], AL: ['同盟國', 'Allies'], AX: ['軸心國', 'Axis'], OT: ['其他', 'Other'] };
 
 const T = {
-  zh: { vsAI: '對戰電腦', resume: '繼續上一場對戰', net: '連線對戰', netSub: '兩台手機或平板各玩各的', netRole: '房間', create: '建立房間', join: '加入房間', myName: '你的名字', code: '房間號碼', codeHint: '輸入對方畫面上的 4 位數號碼', waitJoin: '請對方打開「連線對戰」，選「加入房間」，輸入這個號碼。', connecting: '連線中…', noRoom: '找不到這個房間，請確認號碼，或請對方重新建立房間。', netFail: '連不上配對伺服器，請檢查網路再試一次。', lost: '連線中斷了', retrying: '正在重新連線…', waitBack: '等 {p} 重新連上…', oppLeft: '{p} 離開了這場對戰。', oppPicking: '{p} 正在選數值…', oppPicked: '{p} 選了「{s}」', waitHost: '等房主開下一局…', cancel: '取消', leave: '離開', retry: '再試一次', turnRule: '誰來選數值', ruleW: '贏的人繼續選', ruleA: '兩人輪流選', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
+  zh: { vsAI: '對戰電腦', resume: '繼續上一場對戰', net: '連線對戰', netSub: '一人一台', netRole: '房間', create: '建立房間', join: '加入房間', myName: '你的名字', code: '房間號碼', codeHint: '輸入對方畫面上的 4 位數號碼', waitJoin: '請對方打開「連線對戰」，選「加入房間」，輸入這個號碼。', connecting: '連線中…', noRoom: '找不到這個房間，請確認號碼，或請對方重新建立房間。', netFail: '連不上配對伺服器，請檢查網路再試一次。', lost: '連線中斷了', retrying: '正在重新連線…', waitBack: '等 {p} 重新連上…', oppLeft: '{p} 離開了這場對戰。', oppPicking: '{p} 正在選數值…', oppPicked: '{p} 選了「{s}」', waitHost: '等房主開下一局…', cancel: '取消', leave: '離開', retry: '再試一次', reconnect: '重新連線', turnRule: '誰來選數值', ruleW: '贏的人繼續選', ruleA: '兩人輪流選', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
     rules: '玩法：雙方各翻開最上面那張牌，輪到的人選一項數值來比大小（標「低者勝」的比誰小）。贏的人把兩張牌都收走，下一回合由誰選數值，可以在「誰來選數值」設定。平手時兩張牌放進底池，下一回合的贏家一起拿走。時間到或有人牌收光，牌多的人獲勝。',
     round: '第 {n} 回合', roundOf: '第 {n}/{m} 回合', pot: '底池 {n}', yourPick: '輪到你了，選一項數值來挑戰！', aiThink: '電腦思考中…', aiPicked: '電腦選了「{s}」', pickFor: '{p}，選一項數值！', next: '下一回合', seeResult: '看結果',
     winRound: '{p} 贏了這回合！', tieRound: '平手！兩張牌進底池', handTo: '請把裝置交給', ready: '我準備好了', hideNote: '另一位玩家不可以偷看喔！', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} 獲勝！', drawTxt: '雙方平分秋色', again: '再玩一次', menu: '回主選單', quitQ: '要離開這場對戰嗎？', yes: '離開', no: '繼續玩',
@@ -30,7 +30,7 @@ const T = {
     music: '音樂', sfx: '音效', vol: '音量', lang: '語言', on: '開', off: '關', offline: '下載全部照片（離線也能看）', offProg: '已下載 {a}/{b} 張', offDone: '全部照片都存好了，沒網路也能玩。', offFail: '有 {n} 張照片沒下載到，連上網路再試一次。',
     note: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。', photos: '照片來自 Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。', resetRec: '清除戰績', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
     empty: '還沒有收藏的卡片。在圖鑑點開卡片，按「收藏」就會出現在這裡。', origin: '國家', side: '陣營', year: '年份', ace: '王牌', inService: '服役', since: '年起', cards: '張', vs: 'VS' },
-  en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'Each player on their own phone or tablet', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
+  en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'One device each', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', reconnect: 'Reconnect', turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
     rules: 'How to play: both players turn over their top card. Whoever has the turn picks a stat, and the higher number wins (for stats marked "low wins," the lower number wins). The winner takes both cards. Who picks next round depends on the "Who picks the stat" setting. On a draw, both cards go into the pot for the next winner. When time runs out or someone runs out of cards, the player with more cards wins.',
     round: 'Round {n}', roundOf: 'Round {n}/{m}', pot: 'Pot {n}', yourPick: 'Your turn! Pick a stat to battle.', aiThink: 'Computer is thinking…', aiPicked: 'Computer picked "{s}"', pickFor: '{p}, pick a stat!', next: 'Next round', seeResult: 'See result',
     winRound: '{p} wins the round!', tieRound: 'Draw! Both cards go to the pot', handTo: 'Pass the device to', ready: "I'm ready", hideNote: 'No peeking, other player!', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} wins!', drawTxt: 'Evenly matched', again: 'Play again', menu: 'Main menu', quitQ: 'Leave this battle?', yes: 'Leave', no: 'Keep playing',
@@ -174,8 +174,7 @@ $('#resume').onclick = () => { SFX.play('click'); resumeGame(); };
 let MODE = 'ai', ROLE = 'host';
 function openSetup(mode) {
   MODE = mode;
-  $('#setupTtl').textContent = t(mode === 'ai' ? 'vsAI' : mode === 'hot' ? 'hot' : 'net');
-  $('#n1').value = S.n1 || t('p1'); $('#n2').value = S.n2 || t('p2');
+  $('#setupTtl').textContent = t(mode === 'ai' ? 'vsAI' : 'net');
   $('#myName').value = S.myName || '';
   $('#myName').placeholder = t('p1');
   $('#code').value = '';
@@ -196,7 +195,6 @@ function setupVis() {
   $('#ruleBox').hidden = join;
   $('#lenBox').hidden = join;
   $('#diffBox').hidden = MODE !== 'ai';
-  $('#nameBox').hidden = MODE !== 'hot';
   $('#goBattle').textContent = !net ? t('start') : join ? t('join') : t('create');
 }
 $('#deckPick').addEventListener('click', e => { const b = e.target.closest('.dk'); if (!b) return; S.deck = b.dataset.d; save(); $$('.dk').forEach(x => x.classList.toggle('on', x === b)); SFX.play(b.dataset.d); });
@@ -222,15 +220,14 @@ function enterGame() {
 }
 function startGame() {
   if (MODE === 'net') return ROLE === 'join' ? netJoin() : netHost();
-  if (MODE === 'hot') { S.n1 = $('#n1').value.trim() || t('p1'); S.n2 = $('#n2').value.trim() || t('p2'); save(); }
-  G = newDeal(S.deck, MODE, MODE === 'ai' ? [t('me'), t('cpu')] : [S.n1, S.n2], S.len, S.alt);
+  G = newDeal(S.deck, 'ai', [t('me'), t('cpu')], S.len, S.alt);
   saveGame();
   enterGame();
 }
 const pack = g => ({ d: g.d, mode: g.mode, hands: g.hands.map(h => h.map(c => c.id)), pot: g.pot.map(c => c.id), chooser: g.chooser, round: g.round, max: g.max, alt: g.alt, names: g.names });
 const unpack = p => ({ d: p.d, mode: p.mode, hands: p.hands.map(h => h.map(id => BYID[id])), pot: p.pot.map(id => BYID[id]), chooser: p.chooser, round: p.round, max: p.max, alt: !!p.alt, phase: 'pick', viewer: -1, names: p.names });
 function validPack(p) {
-  if (!p || !p.hands || !DECKS[p.d]) return false;
+  if (!p || !p.hands || !DECKS[p.d] || (p.mode !== 'ai' && p.mode !== 'net')) return false;
   const ids = [...p.hands[0], ...p.hands[1], ...p.pot];
   return ids.length === 30 && new Set(ids).size === 30 && ids.every(id => BYID[id] && id[0] === p.d);
 }
@@ -265,13 +262,6 @@ function nextTurn() {
   $('#cmp').classList.remove('on');
   if (over()) return endGame();
   G.phase = 'pick';
-  if (G.mode === 'hot' && G.viewer !== G.chooser) {
-    $('#cover').style.setProperty('--dc', DECKS[G.d].col);
-    $('#coverName').textContent = G.names[G.chooser];
-    renderBoard(true);
-    $('#cover').classList.add('on');
-    return;
-  }
   renderBoard();
   if (G.mode === 'ai' && G.chooser === 1) {
     G.phase = 'ai';
@@ -283,7 +273,7 @@ function nextTurn() {
     if (NET.pending) { const m = NET.pending; NET.pending = null; remotePick(m); }
   }
 }
-function viewIdx() { return G.mode === 'ai' ? 0 : G.mode === 'net' ? G.me : G.chooser; }
+function viewIdx() { return G.mode === 'net' ? G.me : 0; }
 function renderBoard(hidden) {
   const me = viewIdx();
   [0, 1].forEach(i => {
@@ -293,14 +283,13 @@ function renderBoard(hidden) {
     p.classList.toggle('turn', G.chooser === i);
   });
   $('#mid').innerHTML = `<b>${esc(G.max ? t('roundOf', { n: Math.min(G.round, G.max), m: G.max }) : t('round', { n: G.round }))}</b>${G.pot.length ? esc(t('pot', { n: G.pot.length })) : ''}`;
-  const humanPick = G.mode === 'hot' || G.chooser === humanIdx();
+  const humanPick = G.chooser === humanIdx();
   const cA = G.hands[me][0];
   $('#slotA').innerHTML = hidden ? `<div class="cw">${backHTML(G.d)}</div>` : `<div class="cw">${cardHTML(cA, { pick: humanPick && G.phase === 'pick' })}</div>`;
   $('#slotB').innerHTML = `<div class="cw"><div class="flip"><div class="face">${backHTML(G.d)}</div><div class="face front"></div></div></div>`;
   let pr = '';
   if (!hidden) {
-    if (G.mode === 'hot') pr = t('pickFor', { p: G.names[G.chooser] });
-    else if (G.chooser === humanIdx()) pr = t('yourPick');
+    if (G.chooser === humanIdx()) pr = t('yourPick');
     else pr = G.mode === 'ai' ? t('aiThink') : t('oppPicking', { p: G.names[G.chooser] });
   }
   setPrompt(pr);
@@ -309,12 +298,11 @@ function renderBoard(hidden) {
 function setPrompt(s) { $('#prompt').textContent = s; }
 $('#slotA').addEventListener('click', e => {
   const r = e.target.closest('.row'); if (!r || !G || G.phase !== 'pick') return;
-  if (G.mode !== 'hot' && G.chooser !== humanIdx()) return;
+  if (G.chooser !== humanIdx()) return;
   const k = +r.dataset.k;
   if (G.mode === 'net') netSend({ t: 'pick', k, r: G.round });
   choose(k);
 });
-$('#coverOk').onclick = () => { $('#cover').classList.remove('on'); G.viewer = G.chooser; SFX.play('flip'); nextTurn(); };
 
 function showPicked(k, txt) {
   setPrompt(txt);
@@ -400,7 +388,8 @@ function endGame() {
 function leaveGame() {
   clearTimeout(aiTimer); clearGame();
   if (G && G.mode === 'net') { netSend({ t: 'bye' }); setTimeout(netClose, 150); }
-  ['#endm', '#quitm', '#cover', '#netm'].forEach(s => $(s).classList.remove('on'));
+  clearTimeout(NET.retryT); NET.lost = false;
+  ['#endm', '#quitm', '#netm'].forEach(s => $(s).classList.remove('on'));
   G = null; show('home');
 }
 $('#endAgain').onclick = () => {
@@ -421,7 +410,7 @@ $('#gMusic').onclick = () => setMusic(!S.music);
 // ---------- two devices (WebRTC through PeerJS) ----------
 // The host (player 1) keeps the authoritative game. Both sides apply each pick with the same rules,
 // so only the deal and the picks travel; a full state is sent on (re)connect or when rounds disagree.
-const NET = { role: 'host', peer: null, conn: null, code: '', pending: null, last: 0, hb: null, tries: 0, closing: false };
+const NET = { role: 'host', peer: null, conn: null, code: '', pending: null, last: 0, hb: null, tries: 0, closing: false, lost: false, retryT: null, deaf: false };
 const PREFIX = 'steelaces-tw-';
 function peerOpts() {
   const q = new URLSearchParams(location.search).get('peer'); // local test server, e.g. ?peer=localhost:9000
@@ -434,15 +423,16 @@ function loadPeer() {
   if (window.Peer) return Promise.resolve();
   return peerLoad || (peerLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = res; s.onerror = () => { peerLoad = null; rej(); }; document.head.appendChild(s); }));
 }
-function netModal(title, code, msg, cancelLabel, retry) {
+function netModal(title, code, msg, cancelLabel, retry, retryLabel) {
   $('#netTtl').textContent = title; $('#netCode').textContent = code || ''; $('#netMsg').textContent = msg || '';
   $('#netCancel').textContent = cancelLabel || t('cancel');
   $('#netRetry').hidden = !retry; $('#netRetry').onclick = retry || null;
+  $('#netRetry').textContent = retryLabel || t('retry');
   $('#netm').classList.add('on');
 }
 const netHide = () => $('#netm').classList.remove('on');
 $('#netCancel').onclick = () => { if (G && G.mode === 'net') leaveGame(); else { netClose(); netHide(); } };
-function netSend(m) { try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) {} }
+function netSend(m) { if (NET.deaf) return; try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) {} }
 function netClose() {
   NET.closing = true; clearInterval(NET.hb); NET.hb = null;
   try { NET.conn && NET.conn.close(); } catch (e) {}
@@ -455,8 +445,9 @@ function startHeartbeat() {
   clearInterval(NET.hb); NET.last = Date.now();
   NET.hb = setInterval(() => {
     netSend({ t: 'ping' });
-    if (G && G.mode === 'net' && Date.now() - NET.last > 12000 && !$('#netm').classList.contains('on')) netLost();
-  }, 4000);
+    // A frozen iPhone page leaves the data channel reporting "open" while nothing arrives, so go by silence, not by the flag.
+    if (G && G.mode === 'net' && !NET.lost && Date.now() - NET.last > 7000) netLost();
+  }, 2000);
 }
 async function netHost(code) {
   try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost(code)); }
@@ -498,7 +489,7 @@ async function netJoin(code) {
   if (!resuming) netModal(t('join'), code, t('connecting'));
   const peer = NET.peer = new Peer(peerOpts());
   let timer = null;
-  const fail = msg => { clearTimeout(timer); if (NET.peer !== peer) return; netModal(t('join'), code, msg, G ? t('leave') : t('cancel'), () => netJoin(code)); };
+  const fail = msg => { clearTimeout(timer); if (NET.peer !== peer || (G && G.mode === 'net')) return; netModal(t('join'), code, msg, t('cancel'), () => netJoin(code)); };
   peer.on('open', () => {
     const c = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
     NET.conn = c; wireConn(c);
@@ -508,16 +499,13 @@ async function netJoin(code) {
   peer.on('disconnected', () => { if (!NET.closing && NET.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
   peer.on('error', e => {
     if (NET.peer !== peer) return;
-    if (e.type === 'peer-unavailable') {
-      if (resuming && NET.tries++ < 20) return setTimeout(() => netJoin(code), 3000); // host may still be reopening its room
-      return fail(t('noRoom'));
-    }
+    if (e.type === 'peer-unavailable') return fail(t('noRoom')); // in a game, the reconnect loop tries again
     if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible'].includes(e.type)) fail(t('netFail'));
   });
 }
 function wireConn(c) {
   c.on('open', () => {
-    NET.tries = 0; startHeartbeat();
+    NET.tries = 0; NET.last = Date.now(); startHeartbeat();
     if (NET.role === 'join') netSend({ t: 'hello', name: G && G.mode === 'net' ? G.names[1] : (S.myName || t('p2')) });
   });
   c.on('data', onNet);
@@ -526,19 +514,32 @@ function wireConn(c) {
 }
 function netLost() {
   if (!G || G.mode !== 'net') return;
-  if (G.me === 0) netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('leave'));
-  else {
-    netModal(t('lost'), '', t('retrying'), t('leave'));
-    if (NET.conn && NET.conn.open) return;
-    setTimeout(() => { if (G && G.mode === 'net' && !(NET.conn && NET.conn.open)) netJoin(NET.code); }, 1500);
+  NET.lost = true;
+  const old = NET.conn; NET.conn = null; try { old && old.close(); } catch (e) {} // drop the dead link even if it still says "open"
+  if (G.me === 0) {
+    netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('leave'), () => netHost(NET.code), t('reconnect'));
+    if (!NET.peer || NET.peer.destroyed) netHost(NET.code);
+    else if (NET.peer.disconnected) { try { NET.peer.reconnect(); } catch (e) {} }
+  } else {
+    netModal(t('lost'), '', t('retrying'), t('leave'), () => { netJoin(NET.code); rejoinLoop(); }, t('reconnect'));
+    rejoinLoop(400);
   }
 }
+function rejoinLoop(first) {
+  clearTimeout(NET.retryT);
+  NET.retryT = setTimeout(() => {
+    if (!G || G.mode !== 'net' || !NET.lost || G.me !== 1) return;
+    netJoin(NET.code); rejoinLoop();
+  }, first || 8000);
+}
+function netBack() { NET.lost = false; clearTimeout(NET.retryT); netHide(); }
 function sendState() { netSend({ t: 'state', g: pack(G) }); }
 function netNewGame() {
   G = newDeal(G.d, 'net', G.names, G.max, G.alt); G.me = 0;
   saveGame(); sendState(); netHide(); $('#endm').classList.remove('on'); enterGame();
 }
 function onNet(m) {
+  if (NET.deaf) return;
   NET.last = Date.now();
   if (!m || typeof m !== 'object') return;
   if (m.t === 'ping') return;
@@ -546,9 +547,9 @@ function onNet(m) {
     const name = String(m.name || t('p2')).slice(0, 8);
     if (!G || G.mode !== 'net') {
       G = newDeal(S.deck, 'net', [S.myName || t('p1'), name], S.len, S.alt); G.me = 0;
-      saveGame(); sendState(); netHide(); enterGame();
+      saveGame(); sendState(); netBack(); enterGame();
     } else {
-      G.names[1] = name; sendState(); netHide();
+      G.names[1] = name; sendState(); netBack();
       renderAfterSync();
     }
     return;
@@ -558,7 +559,7 @@ function onNet(m) {
     const fresh = !G || G.mode !== 'net' || m.g.round < G.round || G.phase === 'over';
     clearTimeout(aiTimer);
     G = unpack(m.g); G.me = 1; NET.pending = null;
-    saveGame(); netHide(); $('#endm').classList.remove('on');
+    saveGame(); netBack(); $('#endm').classList.remove('on');
     if (fresh || !$('#game').classList.contains('on')) enterGame(); else renderAfterSync();
     return;
   }
@@ -573,7 +574,8 @@ function onNet(m) {
   if (m.t === 'bye' && G && G.mode === 'net') {
     const who = G.names[1 - G.me];
     clearGame(); netClose(); G = null;
-    ['#endm', '#quitm', '#cover'].forEach(s => $(s).classList.remove('on'));
+    clearTimeout(NET.retryT); NET.lost = false;
+    ['#endm', '#quitm'].forEach(s => $(s).classList.remove('on'));
     netModal(t('net'), '', t('oppLeft', { p: who }), t('menu'));
     $('#netCancel').onclick = () => { netHide(); show('home'); $('#netCancel').onclick = () => { if (G && G.mode === 'net') leaveGame(); else { netClose(); netHide(); } }; };
   }
@@ -593,7 +595,10 @@ document.addEventListener('visibilitychange', () => {
   NET.last = Date.now();
   if (G.me === 0 && (!NET.peer || NET.peer.destroyed)) { netHost(NET.code); return netLost(); }
   if (NET.peer && NET.peer.disconnected && !NET.peer.destroyed) { try { NET.peer.reconnect(); } catch (e) {} }
-  if (!(NET.conn && NET.conn.open)) netLost();
+  if (!(NET.conn && NET.conn.open)) return netLost();
+  // The link may only look open after the phone was locked: ask for a sign of life and give up on it after 3 seconds.
+  const probe = Date.now(); netSend({ t: 'ping' });
+  setTimeout(() => { if (G && G.mode === 'net' && !NET.lost && NET.last < probe) netLost(); }, 3000);
 });
 
 function layout() {
@@ -774,5 +779,5 @@ addEventListener('pagehide', () => { if (G && G.mode === 'net') { try { NET.peer
 applyLang();
 show('home');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__SA = { G: () => G, CARDS, BYD, choose: k => choose(k), drawCard, S };
+window.__SA = { NET, G: () => G, CARDS, BYD, choose: k => choose(k), drawCard, S };
 }
