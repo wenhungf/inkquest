@@ -173,19 +173,9 @@ function renderHome(newPick) {
   if (!FANPICK || newPick !== false) FANPICK = ORDER.slice().sort(() => Math.random() - .5).slice(0, 3).map(d => { const l = BYD[d]; return l[Math.floor(Math.random() * l.length)]; });
   fitFan();
 }
-// Draw the three cards at a fixed size, measure the tilted group, then scale it to fit the space left for it.
+// The three cards; their size and placement come from CSS (#fan rules), so nothing here depends on screen size.
 function fitFan() {
-  const fan = $('#fan'), W = fan.clientWidth, H = fan.clientHeight;
-  if (H < 90 || !$('#home').classList.contains('on')) { fan.innerHTML = ''; return; }
-  const w = 200;
-  fan.innerHTML = `<div class="fin">${FANPICK.map((c, i) => `<div class="cw" style="width:${w}px;margin-left:${-w / 2}px;transform:translateX(${(i - 1) * w * 0.62}px) rotate(${(i - 1) * 11}deg) translateY(${i === 1 ? -8 : 6}px);z-index:${i === 1 ? 2 : 1}">${cardHTML(c)}</div>`).join('')}</div>`;
-  const fin = fan.firstElementChild, fr = fan.getBoundingClientRect();
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  fin.querySelectorAll('.cw').forEach(el => { const r = el.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
-  // Side cards may run past the screen edges (as in the original look); height never exceeds the space between title and buttons.
-  const vw = document.documentElement.clientWidth, bw = x1 - x0, bh = y1 - y0, s = Math.min(vw * 1.22 / bw, H / bh) * 0.97;
-  const ox = (x0 - fr.left), oy = (y0 - fr.top);
-  fin.style.transform = `translate(${(W - bw * s) / 2 - ox * s}px,${(H - bh * s) / 2 - oy * s}px) scale(${s})`;
+  $('#fan').innerHTML = FANPICK.map((c, i) => `<div class="cw c${i}">${cardHTML(c)}</div>`).join('');
 }
 $('#resume').onclick = () => { SFX.play('click'); resumeGame(); };
 
@@ -694,8 +684,7 @@ function layout() {
   ar.style.paddingBottom = cmpH + 'px';
   ar.style.gap = wb ? '3%' : '0';
 }
-addEventListener('resize', () => { layout(); if ($('#home').classList.contains('on')) renderHome(false); });
-try { document.fonts.ready.then(() => { if ($('#home').classList.contains('on')) renderHome(false); }); } catch (e) {}
+addEventListener('resize', layout);
 
 // ---------- gallery ----------
 let GTAB = 't', GSORT = 'no', GLIST = [];

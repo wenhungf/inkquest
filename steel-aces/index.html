@@ -98,9 +98,15 @@ background:linear-gradient(#14181bcc,#14181b),repeating-linear-gradient(135deg,#
 #home .ttl{flex:none;padding-top:min(2vh,16px)}
 #home .ttl b{display:block;font:400 min(13vw,9.5vh,110px)/1 var(--sten);color:var(--ink);letter-spacing:.04em;text-shadow:0 5px 0 #000}
 #home .ttl span{display:block;font:900 min(4.2vw,2.8vh,26px)/1 var(--zh);letter-spacing:.8em;margin-top:min(1.4vh,10px);color:var(--acc);padding-left:.8em}
-#fan{position:relative;flex:1 1 0;min-height:0;width:100%;max-width:900px}
-#fan .fin{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
-#fan .cw{position:absolute;left:50%;bottom:0;transform-origin:50% 120%}
+/* The fan sizes itself from the space it gets, with no script measuring: the three tilted cards together are
+   2.87 card-widths wide and 1.61 tall, so the card width is the smaller of 60.2% of the height and 45% of the width
+   (the side cards may run past the screen edges). Whenever the space changes, the cards follow. */
+#fan{position:relative;flex:1 1 0;min-height:0;width:100%;max-width:900px;container-type:size}
+#fan .cw{--w:min(60.2cqh,45.3cqw);position:absolute;left:50%;bottom:calc(50% - .675 * var(--w));width:var(--w);margin-left:calc(var(--w) / -2);transform-origin:50% 120%}
+#fan .c0{transform:translateX(-62%) rotate(-11deg) translateY(2.08%)}
+#fan .c1{transform:translateY(-2.78%);z-index:2}
+#fan .c2{transform:translateX(62%) rotate(11deg) translateY(2.08%)}
+@container (max-height:90px){#fan .cw{display:none}}
 .menu{flex:none;display:grid;gap:min(1.5vh,12px);width:min(92vw,420px)}
 .menu .btn{min-height:clamp(48px,7.2vh,62px);font-size:clamp(17px,2.6vh,20px);display:flex;align-items:center;justify-content:center;gap:10px}
 .menu .btn small{font:500 13px var(--zh);opacity:.75}
