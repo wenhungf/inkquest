@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>鐵皮大亂鬥 Tin Toy Tussle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2d2533">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="鐵皮大亂鬥">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2d2533;--panel:#3a2f40;--panel2:#4a3d52;--ink:#fff3dc;--mute:#bfb0c4;--red:#e2543c;--yel:#ffd35c;--teal:#7fd1b9;--you:#4da3ff;--opp:#ff5a5a;
+--zh:'Noto Sans TC',system-ui,sans-serif;--disp:'Lilita One','Noto Sans TC',system-ui,sans-serif;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{background:#2d2533!important;margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font:16px/1.45 var(--zh);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;gap:10px;padding:calc(var(--st) + 10px) calc(var(--sr) + 14px) calc(var(--sb) + 10px) calc(var(--sl) + 14px)}
+.scr.on{display:flex}
+.btn{appearance:none;border:0;border-radius:14px;padding:10px 18px;min-height:48px;background:var(--panel2);color:var(--ink);font:700 17px var(--zh);cursor:pointer;box-shadow:0 4px 0 #0008;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0008}
+.btn.pri{background:var(--red);color:#fff;text-shadow:0 1px 0 #0006}
+.btn.yel{background:var(--yel);color:#2a2230}
+.btn.ghost{background:transparent;box-shadow:none;border:2px solid #ffffff30}
+.btn:disabled{opacity:.4;pointer-events:none}
+.ico{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px}
+.ico svg{width:22px;height:22px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.seg{display:flex;background:#0004;border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1 1 0;border:0;background:transparent;border-radius:10px;min-height:42px;padding:4px 8px;font:700 15px var(--zh);color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--yel);color:#2a2230}
+.stageBox{position:relative;flex:1 1 0;min-height:0;border-radius:18px;overflow:hidden;background:#2d2533}
+.stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* home */
+.logo{text-align:center;line-height:1;padding-top:4px}
+.logo .zh{font:900 clamp(40px,12vw,66px)/1.05 var(--zh);letter-spacing:.04em;color:var(--yel);-webkit-text-stroke:8px #2a2230;paint-order:stroke fill;text-shadow:0 6px 0 #a8322299}
+.logo .zh span{display:inline-block}
+.logo .zh span:nth-child(odd){transform:rotate(-4deg)}
+.logo .zh span:nth-child(even){transform:rotate(3deg) translateY(2px)}
+.logo .en{margin-top:6px;font:400 clamp(17px,5vw,24px)/1 var(--disp);letter-spacing:.14em;color:var(--teal);-webkit-text-stroke:4px #2a2230;paint-order:stroke fill}
+.menu{display:flex;flex-direction:column;gap:10px;width:min(100%,420px);align-self:center}
+.menu .btn{font-size:19px;min-height:54px}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tog{min-height:40px;padding:6px 14px;border-radius:999px;font:700 15px var(--zh);border:2px solid #ffffff30;background:transparent;color:var(--mute);cursor:pointer}
+.tog.on{border-color:var(--teal);color:var(--teal)}
+.rec{text-align:center;color:var(--mute);font-size:14px}
+
+/* setup */
+.hdr{display:flex;align-items:center;gap:10px}
+.hdr h2{margin:0;font:900 22px var(--zh);flex:1}
+.lbl{font:700 14px var(--zh);color:var(--mute);margin:2px 2px -4px}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 1 auto;min-height:0}
+.pick{appearance:none;aspect-ratio:.82;max-height:34vh;border:3px solid transparent;border-radius:16px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;cursor:pointer;color:var(--ink);min-height:0}
+.pick img{width:100%;max-height:calc(100% - 26px);object-fit:contain;flex:1 1 0;min-height:0}
+.pick b{font:900 15px var(--zh)}
+.pick.on{border-color:var(--yel);background:var(--panel2)}
+.hint{color:var(--mute);font-size:14px;min-height:2.6em;margin:0}
+.setupBody{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-height:0;width:min(100%,560px);align-self:center}
+.setupBody .go{margin-top:auto}
+
+/* game */
+#game{gap:8px}
+.bar{display:flex;align-items:center;gap:8px}
+.who{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.who.r{align-items:flex-end}
+.who .nm{font:700 14px var(--zh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.who .nm i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 0;vertical-align:0}
+.lamps{display:flex;gap:4px}
+.lamps b{width:14px;height:14px;border-radius:50%;background:#1d1720;border:2px solid #0006}
+.lamps b.on{background:var(--yel);box-shadow:0 0 6px #ffd35caa}
+.lamps.opp b.on{background:#ff8a6a;box-shadow:0 0 6px #ff8a6aaa}
+.rnd{font:900 15px var(--zh);color:var(--mute);white-space:nowrap}
+.play{display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0}
+.panel{display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+.prompt{min-height:22px;font:700 14px var(--zh);color:var(--mute);text-align:center;margin:0}
+.rails{display:flex;flex-direction:column;gap:5px}
+.rail{display:grid;grid-template-columns:auto repeat(5,1fr);gap:5px;align-items:center}
+.rail .tag{font:700 12px var(--zh);color:var(--mute);width:2.6em;text-align:center;line-height:1.1}
+.slot{appearance:none;position:relative;aspect-ratio:1.25;border-radius:11px;border:2px dashed #ffffff35;background:#0003;display:grid;place-items:center;padding:0;cursor:pointer;max-height:52px}
+.slot svg{width:58%;height:58%}
+.slot em{position:absolute;left:4px;top:1px;font:700 10px var(--zh);font-style:normal;color:#ffffff70}
+.slot.f{border:2px solid #0006;background:var(--teal);color:#2a2230}
+.slot.f.atk{background:#ffb35c}
+.slot.f.rep{background:#9ad0ff}
+.slot.x{background:#5a4e5e;color:#d6c9d8;border:2px solid #0006}
+.slot.sel{outline:3px solid var(--yel);outline-offset:1px}
+.slot.now{box-shadow:0 0 0 3px #fff, 0 0 14px #ffffffaa}
+.slot.hid{border:2px solid #0006;background:repeating-linear-gradient(45deg,#4a3d52 0 6px,#3a2f40 6px 12px)}
+.opp .slot.f{background:#ff9d8a}
+.opp .slot.f.atk{background:#ffcf8a}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media (orientation:portrait){
+  .cmd{min-height:min(64px,7.4vh)}
+  .slot{max-height:60px}
+}
+.cmd{appearance:none;border:0;border-radius:12px;background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;min-height:50px;cursor:pointer;font:700 12px/1.1 var(--zh)}
+.cmd svg{width:24px;height:24px}
+.cmd:active{transform:translateY(2px);box-shadow:0 1px 0 #0008}
+.cmd.atk{background:#7a4a3a}
+.cmd.rep{background:#3d5a72}
+.cmd:disabled{opacity:.35;pointer-events:none}
+.go{font:900 20px var(--zh);min-height:52px}
+.pad.off{opacity:.35;pointer-events:none}
+@media (orientation:landscape) and (min-width:700px){
+  .play{flex-direction:row}
+  .play .stageBox{flex:1 1 0}
+  .panel{width:min(400px,42%);justify-content:flex-end}
+}
+@media (max-height:600px) and (orientation:landscape){
+  .play{flex-direction:row}
+  .panel{width:min(360px,46%);justify-content:flex-end}
+  .slot{max-height:38px}.cmd{min-height:40px}.go{min-height:44px}
+}
+
+@media (max-height:600px) and (orientation:landscape){
+  #home.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;column-gap:16px}
+  #home .stageBox{grid-column:1;grid-row:1/5}
+  #home .logo,#home .menu,#home .row,#home .rec{grid-column:2}
+  #home .menu{align-self:center}
+  #home .logo .zh{font-size:44px}
+}
+/* modals */
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.on{display:flex}
+.card{background:var(--panel);border-radius:20px;padding:20px;width:min(100%,440px);max-height:100%;overflow:auto;box-shadow:0 10px 40px #0009;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:900 24px var(--zh);text-align:center}
+.card p{margin:0}
+.card .big{font:900 34px var(--zh);text-align:center;color:var(--yel);-webkit-text-stroke:6px #2a2230;paint-order:stroke fill}
+.btns{display:flex;gap:10px}.btns .btn{flex:1}
+.help h4{margin:6px 0 0;font:900 16px var(--zh);color:var(--yel)}
+.help ul{margin:0;padding-left:1.2em}.help li{margin:2px 0}
+.cmdlist{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.cmdlist svg{width:22px;height:22px}
+.set{display:flex;flex-direction:column;gap:10px}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.fine{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="home" class="scr on">
+  <div class="logo"><div class="zh" id="logoZh"></div><div class="en">TIN TOY TUSSLE</div></div>
+  <div class="stageBox" id="homeStage"></div>
+  <div class="menu">
+    <button class="btn pri" id="bAI" data-t="vsAI"></button>
+    <button class="btn yel" id="bCont" data-t="cont" hidden></button>
+    <button class="btn" id="bHelp" data-t="help"></button>
+  </div>
+  <div class="row">
+    <button class="tog" id="tLang">EN</button>
+    <button class="tog" id="tMusic" data-t="music"></button>
+    <button class="tog" id="tSfx" data-t="sfx"></button>
+    <button class="tog" id="tSet" data-t="settings"></button>
+  </div>
+  <div class="rec" id="rec"></div>
+</div>
+
+<div id="setup" class="scr">
+  <div class="hdr"><button class="btn ghost ico" id="sBack" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t="vsAI"></h2></div>
+  <div class="setupBody">
+    <div class="lbl" data-t="pickBot"></div>
+    <div class="picks" id="picks"></div>
+    <div class="lbl" data-t="level"></div>
+    <div class="seg" id="lvSeg"><button data-v="easy" data-t="easy"></button><button data-v="normal" data-t="normal"></button><button data-v="hard" data-t="hard"></button></div>
+    <div class="lbl" data-t="rules"></div>
+    <div class="seg" id="ruSeg"><button data-v="rookie" data-t="rookie"></button><button data-v="classic" data-t="classic"></button></div>
+    <p class="hint" id="ruHint"></p>
+    <button class="btn pri go" id="sGo" data-t="start"></button>
+  </div>
+</div>
+
+<div id="game" class="scr">
+  <div class="bar">
+    <button class="btn ghost ico" id="gQuit" aria-label="quit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    <div class="who"><div class="nm" id="nm0"></div><div class="lamps" id="hp0"></div></div>
+    <div class="rnd" id="rnd"></div>
+    <div class="who r"><div class="nm" id="nm1"></div><div class="lamps opp" id="hp1"></div></div>
+    <button class="btn ghost ico" id="gSpeed" aria-label="speed" style="font:900 15px var(--zh)">×1</button>
+  </div>
+  <div class="play">
+    <div class="stageBox" id="boardBox"></div>
+    <div class="panel">
+      <p class="prompt" id="prompt"></p>
+      <div class="rails"><div class="rail opp" id="rail1"></div><div class="rail" id="rail0"></div></div>
+      <div class="pad" id="pad"></div>
+      <button class="btn pri go" id="goBtn" data-t="go"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="endm"><div class="card"><div class="big" id="endTtl"></div><p id="endMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="endMenu" data-t="menu"></button><button class="btn pri" id="endAgain" data-t="again"></button></div></div></div>
+<div class="modal" id="quitm"><div class="card"><h3 data-t="quitQ"></h3><p data-t="quitMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="quitNo" data-t="keep"></button><button class="btn pri" id="quitYes" data-t="leave"></button></div></div></div>
+<div class="modal" id="helpm"><div class="card help" id="helpBody"></div></div>
+<div class="modal" id="setm"><div class="card"><h3 data-t="settings"></h3><div class="set" id="setBody"></div><button class="btn" id="setClose" data-t="close"></button></div></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
