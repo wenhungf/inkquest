@@ -28,6 +28,7 @@ const T = {
     winRound: '{p} 贏了這回合！', tieRound: '平手！兩張牌進底池', handTo: '請把裝置交給', ready: '我準備好了', hideNote: '另一位玩家不可以偷看喔！', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} 獲勝！', drawTxt: '雙方平分秋色', again: '再玩一次', menu: '回主選單', quitQ: '要離開這場對戰嗎？', yes: '離開', no: '繼續玩',
     lowWins: '低者勝', fav: '☆ 收藏', faved: '★ 已收藏', favTab: '★ 收藏', download: '下載圖片', making: '製作中…', longPress: '長按圖片就能存到相簿', info: '小知識', sort1: '依編號', sort2: '依星等', sortBy: '依{s}', credit: '照片', filePage: '原圖與作者', close: '關閉',
     music: '音樂', sfx: '音效', vol: '音量', lang: '語言', on: '開', off: '關', offline: '下載全部照片（離線也能看）', offProg: '已下載 {a}/{b} 張', offDone: '全部照片都存好了，沒網路也能玩。', offFail: '有 {n} 張照片沒下載到，連上網路再試一次。',
+    installTip: '用 Safari 的「分享 → 加入主畫面」安裝這個遊戲，收藏、戰績和對戰進度才會一直保存，沒網路也能玩。', musicS: '音樂', sfxS: '音效', recAI: '對電腦：{w} 勝 {l} 敗 {t} 和', recNet: '連線對戰：{w} 勝 {l} 敗 {t} 和',
     note: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。', photos: '照片來自 Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。', resetRec: '清除戰績', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
     empty: '還沒有收藏的卡片。在圖鑑點開卡片，按「收藏」就會出現在這裡。', origin: '國家', side: '陣營', year: '年份', ace: '王牌', inService: '服役', since: '年起', cards: '張', vs: 'VS' },
   en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'One device each', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', reconnect: 'Reconnect', turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
@@ -36,13 +37,14 @@ const T = {
     winRound: '{p} wins the round!', tieRound: 'Draw! Both cards go to the pot', handTo: 'Pass the device to', ready: "I'm ready", hideNote: 'No peeking, other player!', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} wins!', drawTxt: 'Evenly matched', again: 'Play again', menu: 'Main menu', quitQ: 'Leave this battle?', yes: 'Leave', no: 'Keep playing',
     lowWins: 'low wins', fav: '☆ Favorite', faved: '★ Favorited', favTab: '★ Favorites', download: 'Save image', making: 'Making…', longPress: 'Press and hold the image to save it', info: 'Did you know?', sort1: 'By number', sort2: 'By stars', sortBy: 'By {s}', credit: 'Photo', filePage: 'original and author', close: 'Close',
     music: 'Music', sfx: 'Sound effects', vol: 'Volume', lang: 'Language', on: 'On', off: 'Off', offline: 'Download all photos for offline play', offProg: 'Downloaded {a}/{b}', offDone: 'All photos saved. You can play without the internet.', offFail: '{n} photos could not be saved. Try again when online.',
+    installTip: "Install the game with Safari's Share → Add to Home Screen. Favorites, records and saved battles then stay put, and it works offline.", musicS: 'Music', sfxS: 'Sound', recAI: 'vs computer: {w} W · {l} L · {t} D', recNet: 'Two devices: {w} W · {l} L · {t} D',
     note: 'Stats are rounded from public sources. Classified figures, such as modern tank armor, are estimates.', photos: 'Photos come from Wikimedia Commons. Open a card in the gallery and tap "original and author" for credits and licenses.', resetRec: 'Clear record', rec: 'Record: {w} W · {l} L · {t} D', p1: 'Player 1', p2: 'Player 2', cpu: 'Computer', me: 'You',
     empty: 'No favorites yet. Open a card in the gallery and tap Favorite.', origin: 'Country', side: 'Side', year: 'Year', ace: 'ACE', inService: 'In service', since: '', cards: 'cards', vs: 'VS' }
 };
 
 // ---------- settings ----------
 const KEY = 'steelAces.v1';
-let S = { lang: 'zh', music: true, sfx: true, vol: 0.8, favs: [], n1: '', n2: '', myName: '', alt: false, diff: 1, len: 20, deck: 't', rec: { w: 0, l: 0, t: 0 } };
+let S = { recNet: { w: 0, l: 0, t: 0 }, lang: 'zh', music: true, sfx: true, vol: 0.8, favs: [], n1: '', n2: '', myName: '', alt: false, diff: 1, len: 20, deck: 't', rec: { w: 0, l: 0, t: 0 } };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (['玩家一', 'Player 1'].includes(S.myName)) S.myName = ''; // build 3 saved the default as if it were typed
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -140,34 +142,50 @@ const ICON = {
 function applyLang() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant-TW' : 'en';
   $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
-  $('#tLang').innerHTML = ICON.globe + (S.lang === 'zh' ? 'English' : '中文');
+  $('#tLang').innerHTML = ICON.globe + (S.lang === 'zh' ? 'EN' : '中文');
   $('#tSet').innerHTML = ICON.gear + t('settings');
   syncToggles();
 }
 function syncToggles() {
-  $('#tMusic').innerHTML = ICON.note + t('music') + ' ' + t(S.music ? 'on' : 'off');
-  $('#tMusic').classList.toggle('on', S.music);
-  $('#tSfx').innerHTML = ICON.spk + t('sfx') + ' ' + t(S.sfx ? 'on' : 'off');
-  $('#tSfx').classList.toggle('on', S.sfx);
-  $('#gMusic').innerHTML = S.music ? ICON.note : ICON.note.replace('</svg>', ICON.off + '</svg>');
-  $('#rec').textContent = t('rec', S.rec);
+  const struck = svg => svg.replace('</svg>', ICON.off + '</svg>');
+  $('#tMusic').innerHTML = (S.music ? ICON.note : struck(ICON.note)) + t('musicS');
+  $('#tMusic').classList.toggle('off', !S.music);
+  $('#tSfx').innerHTML = (S.sfx ? ICON.spk : struck(ICON.spk)) + t('sfxS');
+  $('#tSfx').classList.toggle('off', !S.sfx);
+  $('#gMusic').innerHTML = S.music ? ICON.note : struck(ICON.note);
+  renderRec();
   segSet('#langSeg', S.lang); segSet('#musSeg', S.music ? '1' : '0'); segSet('#sfxSeg', S.sfx ? '1' : '0');
   $('#vol').value = S.vol;
 }
+function renderRec() { $('#rec').innerHTML = esc(t('recAI', S.rec)) + '<br>' + esc(t('recNet', S.recNet)); }
 function segSet(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset.v == v)); }
 function setMusic(on) { S.music = on; SFX.setMusic(on); save(); syncToggles(); }
 function setSfx(on) { S.sfx = on; SFX.setSfx(on); save(); syncToggles(); }
 SFX.setMusic(S.music); SFX.setSfx(S.sfx); SFX.setVol(S.vol);
 
 // ---------- home ----------
-function renderHome() {
-  const fan = $('#fan'), h = fan.clientHeight, w = Math.min(h / 1.44, fan.clientWidth / 2.2);
-  const pick = ORDER.slice().sort(() => Math.random() - .5).slice(0, 3).map(d => { const l = BYD[d]; return l[Math.floor(Math.random() * l.length)]; });
-  fan.innerHTML = pick.map((c, i) => `<div class="cw" style="width:${w}px;margin-left:${-w / 2}px;transform:translateX(${(i - 1) * w * 0.62}px) rotate(${(i - 1) * 11}deg) translateY(${i === 1 ? -8 : 6}px);z-index:${i === 1 ? 2 : 1}">${cardHTML(c)}</div>`).join('');
-  $('#rec').textContent = t('rec', S.rec);
+let FANPICK = null;
+function renderHome(newPick) {
+  renderRec();
   const g = loadGame();
   $('#resume').hidden = !g;
   if (g) $('#resumeSub').textContent = `${deckName(g.d)} · ${g.max ? t('roundOf', { n: Math.min(g.round, g.max), m: g.max }) : t('round', { n: g.round })} · ${g.hands[0].length} : ${g.hands[1].length}`;
+  if (!FANPICK || newPick !== false) FANPICK = ORDER.slice().sort(() => Math.random() - .5).slice(0, 3).map(d => { const l = BYD[d]; return l[Math.floor(Math.random() * l.length)]; });
+  fitFan();
+}
+// Draw the three cards at a fixed size, measure the tilted group, then scale it to fit the space left for it.
+function fitFan() {
+  const fan = $('#fan'), W = fan.clientWidth, H = fan.clientHeight;
+  if (H < 90 || !$('#home').classList.contains('on')) { fan.innerHTML = ''; return; }
+  const w = 200;
+  fan.innerHTML = `<div class="fin">${FANPICK.map((c, i) => `<div class="cw" style="width:${w}px;margin-left:${-w / 2}px;transform:translateX(${(i - 1) * w * 0.62}px) rotate(${(i - 1) * 11}deg) translateY(${i === 1 ? -8 : 6}px);z-index:${i === 1 ? 2 : 1}">${cardHTML(c)}</div>`).join('')}</div>`;
+  const fin = fan.firstElementChild, fr = fan.getBoundingClientRect();
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  fin.querySelectorAll('.cw').forEach(el => { const r = el.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
+  // Side cards may run past the screen edges (as in the original look); height never exceeds the space between title and buttons.
+  const vw = document.documentElement.clientWidth, bw = x1 - x0, bh = y1 - y0, s = Math.min(vw * 1.22 / bw, H / bh) * 0.97;
+  const ox = (x0 - fr.left), oy = (y0 - fr.top);
+  fin.style.transform = `translate(${(W - bw * s) / 2 - ox * s}px,${(H - bh * s) / 2 - oy * s}px) scale(${s})`;
 }
 $('#resume').onclick = () => { SFX.play('click'); resumeGame(); };
 
@@ -379,6 +397,7 @@ function endGame() {
   const lost = human >= 0 && w === 1 - human;
   const big = w === -1 ? t('gameTie') : lost ? t('gameLose') : t('gameWin');
   if (G.mode === 'ai') { S.rec[w === -1 ? 't' : (w === 0 ? 'w' : 'l')]++; save(); }
+  if (G.mode === 'net') { S.recNet[w === -1 ? 't' : lost ? 'l' : 'w']++; save(); }
   SFX.play(lost ? 'defeat' : 'victory');
   $('#endBig').textContent = big;
   $('#endBig').style.color = lost ? '#ff8a7a' : '';
@@ -675,7 +694,8 @@ function layout() {
   ar.style.paddingBottom = cmpH + 'px';
   ar.style.gap = wb ? '3%' : '0';
 }
-addEventListener('resize', () => { layout(); if ($('#home').classList.contains('on')) renderHome(); });
+addEventListener('resize', () => { layout(); if ($('#home').classList.contains('on')) renderHome(false); });
+try { document.fonts.ready.then(() => { if ($('#home').classList.contains('on')) renderHome(false); }); } catch (e) {}
 
 // ---------- gallery ----------
 let GTAB = 't', GSORT = 'no', GLIST = [];
@@ -801,8 +821,8 @@ $('#langSeg').addEventListener('click', e => { const b = e.target.closest('butto
 $('#musSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMusic(b.dataset.v === '1'); });
 $('#sfxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setSfx(b.dataset.v === '1'); SFX.play('click'); } });
 $('#vol').oninput = e => { S.vol = +e.target.value; SFX.setVol(S.vol); save(); };
-$('#setClose').onclick = () => { $('#setm').classList.remove('on'); renderHome(); };
-$('#resetRec').onclick = () => { S.rec = { w: 0, l: 0, t: 0 }; save(); syncToggles(); };
+$('#setClose').onclick = () => { $('#setm').classList.remove('on'); renderHome(false); };
+$('#resetRec').onclick = () => { S.rec = { w: 0, l: 0, t: 0 }; S.recNet = { w: 0, l: 0, t: 0 }; save(); syncToggles(); };
 $('#offBtn').onclick = async () => {
   if (!('caches' in window)) return;
   const cache = await caches.open('sa-img-v1'), bar = $('#offProg'), txt = $('#offTxt');
@@ -828,10 +848,11 @@ $$('[data-go]').forEach(b => b.onclick = () => { SFX.play('click'); const g = b.
 $$('[data-back]').forEach(b => b.onclick = () => { SFX.play('click'); show('home'); });
 $('#goBattle').onclick = () => { SFX.play('click'); startGame(); };
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
-$('#tLang').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; save(); applyLang(); renderHome(); SFX.play('click'); };
+$('#tLang').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; save(); applyLang(); renderHome(false); SFX.play('click'); };
 $('#tMusic').onclick = () => setMusic(!S.music);
 $('#tSfx').onclick = () => { setSfx(!S.sfx); SFX.play('click'); };
-$('#tSet').onclick = () => { SFX.play('click'); syncToggles(); $('#setm').classList.add('on'); };
+const standalone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+$('#tSet').onclick = () => { SFX.play('click'); syncToggles(); $('#installTip').hidden = standalone(); $('#setm').classList.add('on'); };
 document.addEventListener('visibilitychange', () => document.hidden ? SFX.pause() : SFX.resume());
 addEventListener('pagehide', () => { if (G && G.mode === 'net') { try { NET.peer && NET.peer.destroy(); } catch (e) {} } });
 
