@@ -68,6 +68,11 @@ button{font:inherit;color:inherit}
 .hint{color:var(--mute);font-size:14px;min-height:2.6em;margin:0}
 .setupBody{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-height:0;width:min(100%,560px);align-self:center}
 .setupBody .go{margin-top:auto}
+.setupBody{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.setupBody .go{position:sticky;bottom:0;z-index:2;flex:none;box-shadow:0 -10px 14px var(--bg)}
+.sub{display:flex;flex-direction:column;gap:10px}
+.sub[hidden]{display:none}
+#garage{gap:10px}
 
 /* game */
 #game{gap:8px}
@@ -130,6 +135,36 @@ button{font:inherit;color:inherit}
   #home .menu{align-self:center}
   #home .logo .zh{font-size:44px}
 }
+/* menu, garage, net */
+.menu .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mybot{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:8px 12px}
+.mybot img{width:84px;height:84px;object-fit:contain;flex:none}
+.mybot div{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.mybot b{font:900 18px var(--zh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mybot .btn{min-height:38px;padding:4px 14px;font-size:15px}
+.inp{appearance:none;width:100%;border:2px solid #ffffff30;border-radius:12px;background:#0004;color:var(--ink);font:700 18px var(--zh);padding:10px 14px;-webkit-user-select:text;user-select:text}
+.inp:focus{outline:none;border-color:var(--yel)}
+.inp.code{font:400 30px/1 var(--disp);letter-spacing:.3em;text-align:center}
+.gWrap{display:flex;flex-direction:column;gap:8px;width:min(100%,560px);align-self:center}
+.gTabs button{font-size:13px;padding:4px 2px;min-height:38px}
+.gPanel{min-height:150px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.gGrid{display:grid;gap:8px}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.chip{appearance:none;border:3px solid transparent;border-radius:12px;background:var(--panel2);color:var(--ink);min-height:44px;font:700 14px var(--zh);padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.chip.on{border-color:var(--yel);background:#5a4b62}
+.chip.big img{width:100%;max-height:78px;object-fit:contain}
+.chip.em img{width:30px;height:30px}
+.chip.swc{padding:6px}.sw{display:block;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #0008}
+.dots{margin-top:2px}.dot{appearance:none;aspect-ratio:1;border-radius:50%;border:3px solid #0006;cursor:pointer;min-height:34px}
+.dot.on{border-color:#fff;box-shadow:0 0 0 2px var(--yel)}
+.rail .tag.rdy{color:#7fe08a}
+.card .big.code{font:400 54px/1 var(--disp);letter-spacing:.2em;color:var(--yel)}
+@media (max-height:600px) and (orientation:landscape){
+  .setupBody{gap:6px}.mybot{padding:4px 10px}.mybot img{width:56px;height:56px}
+  .setupBody .hint{font-size:12px;margin:0}
+  #garage.on{display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto 1fr;column-gap:12px}
+  #garage .hdr{grid-column:1/3}#garage .stageBox{grid-row:2}#garage .gWrap{grid-row:2;align-self:stretch;justify-content:space-between}
+  .gPanel{min-height:0}.chip{min-height:38px}.chip.big img{max-height:52px}.dot{min-height:28px}
+}
 /* modals */
 .modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
 .modal.on{display:flex}
@@ -157,9 +192,9 @@ button{font:inherit;color:inherit}
   <div class="logo"><div class="zh" id="logoZh"></div><div class="en">TIN TOY TUSSLE</div></div>
   <div class="stageBox" id="homeStage"></div>
   <div class="menu">
-    <button class="btn pri" id="bAI" data-t="vsAI"></button>
     <button class="btn yel" id="bCont" data-t="cont" hidden></button>
-    <button class="btn" id="bHelp" data-t="help"></button>
+    <div class="two"><button class="btn pri" id="bAI" data-t="vsAI"></button><button class="btn pri" id="bNet" data-t="vsNet"></button></div>
+    <div class="two"><button class="btn" id="bGarage" data-t="garage"></button><button class="btn" id="bHelp" data-t="help"></button></div>
   </div>
   <div class="row">
     <button class="tog" id="tLang">EN</button>
@@ -173,14 +208,45 @@ button{font:inherit;color:inherit}
 <div id="setup" class="scr">
   <div class="hdr"><button class="btn ghost ico" id="sBack" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t="vsAI"></h2></div>
   <div class="setupBody">
-    <div class="lbl" data-t="pickBot"></div>
-    <div class="picks" id="picks"></div>
+    <div class="lbl" data-t="yourBot"></div>
+    <div class="mybot" id="myBot"></div>
     <div class="lbl" data-t="level"></div>
     <div class="seg" id="lvSeg"><button data-v="easy" data-t="easy"></button><button data-v="normal" data-t="normal"></button><button data-v="hard" data-t="hard"></button></div>
     <div class="lbl" data-t="rules"></div>
     <div class="seg" id="ruSeg"><button data-v="rookie" data-t="rookie"></button><button data-v="classic" data-t="classic"></button></div>
     <p class="hint" id="ruHint"></p>
     <button class="btn pri go" id="sGo" data-t="start"></button>
+  </div>
+</div>
+
+<div id="garage" class="scr">
+  <div class="hdr"><button class="btn ghost ico" id="gBack" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t="garage"></h2></div>
+  <div class="stageBox" id="garageStage"></div>
+  <div class="gWrap">
+    <div class="seg gTabs" id="gTabs"><button data-v="bot" data-t="g_bot"></button><button data-v="paint" data-t="g_paint"></button><button data-v="pattern" data-t="g_pattern"></button><button data-v="wear" data-t="g_wear"></button><button data-v="emblem" data-t="g_emblem"></button><button data-v="name" data-t="g_name"></button></div>
+    <div class="gPanel" id="gPanel"></div>
+    <button class="btn pri" id="gDone" data-t="done"></button>
+  </div>
+</div>
+
+<div id="net" class="scr">
+  <div class="hdr"><button class="btn ghost ico" id="nBack" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t="vsNet"></h2></div>
+  <div class="setupBody">
+    <div class="mybot" id="netBot"></div>
+    <label class="lbl" for="myName" data-t="myName"></label>
+    <input class="inp" id="myName" maxlength="8" autocomplete="off" data-ph="namePh">
+    <div class="seg" id="roleSeg"><button data-v="create" data-t="create"></button><button data-v="join" data-t="join"></button></div>
+    <div id="hostBox" class="sub">
+      <div class="lbl" data-t="rules"></div>
+      <div class="seg" id="nRuSeg"><button data-v="rookie" data-t="rookie"></button><button data-v="classic" data-t="classic"></button></div>
+      <p class="hint" id="nRuHint"></p>
+    </div>
+    <div id="joinBox" class="sub" hidden>
+      <label class="lbl" for="code" data-t="code"></label>
+      <input class="inp code" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" data-ph="codePh">
+    </div>
+    <p class="hint" data-t="netNeed"></p>
+    <button class="btn pri go" id="nGo" data-t="start"></button>
   </div>
 </div>
 
@@ -204,9 +270,11 @@ button{font:inherit;color:inherit}
 </div>
 
 <div class="modal" id="endm"><div class="card"><div class="big" id="endTtl"></div><p id="endMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="endMenu" data-t="menu"></button><button class="btn pri" id="endAgain" data-t="again"></button></div></div></div>
-<div class="modal" id="quitm"><div class="card"><h3 data-t="quitQ"></h3><p data-t="quitMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="quitNo" data-t="keep"></button><button class="btn pri" id="quitYes" data-t="leave"></button></div></div></div>
+<div class="modal" id="quitm"><div class="card"><h3 data-t="quitQ"></h3><p id="quitMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="quitNo" data-t="keep"></button><button class="btn pri" id="quitYes" data-t="leave"></button></div></div></div>
+<div class="modal" id="netm"><div class="card"><h3 id="netTtl"></h3><div class="big code" id="netCode"></div><p id="netMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="netCancel"></button><button class="btn pri" id="netRetry" hidden></button></div></div></div>
 <div class="modal" id="helpm"><div class="card help" id="helpBody"></div></div>
 <div class="modal" id="setm"><div class="card"><h3 data-t="settings"></h3><div class="set" id="setBody"></div><button class="btn" id="setClose" data-t="close"></button></div></div>
+<script src="../tools/versus/versus.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // Tin Toy Tussle service worker: app shell cache for offline play. Bump V every build.
-const V = 'ttt-shell-v3', FONT = 'ttt-font-v1';
-const SHELL = ['./', 'index.html', 'app.js', 'ai-worker.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const V = 'ttt-shell-v4', FONT = 'ttt-font-v1';
+const SHELL = ['./', 'index.html', 'app.js', 'ai-worker.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  '../tools/versus/versus.js', '../tools/versus/peerjs.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![V, FONT].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
