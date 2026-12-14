@@ -96,6 +96,7 @@ linear-gradient(160deg,color-mix(in srgb,var(--dc) 70%,#fff),var(--dc) 40%,color
 background:linear-gradient(#14181bcc,#14181b),repeating-linear-gradient(135deg,#1b2125 0 22px,#171c1f 22px 44px)}
 #home .ttl{text-align:center}
 #home .ttl{flex:none;padding-top:min(2vh,16px)}
+#home{padding-bottom:calc(var(--sb) + 4px)} /* buttons sit low so the card spread gets the middle of the screen */
 #home .ttl b{display:block;font:400 min(13vw,9.5vh,110px)/1 var(--sten);color:var(--ink);letter-spacing:.04em;text-shadow:0 5px 0 #000}
 #home .ttl span{display:block;font:900 min(4.2vw,2.8vh,26px)/1 var(--zh);letter-spacing:.8em;margin-top:min(1.4vh,10px);color:var(--acc);padding-left:.8em}
 /* The fan sizes itself from the space it gets, with no script measuring: the three tilted cards together are
@@ -116,7 +117,7 @@ background:linear-gradient(#14181bcc,#14181b),repeating-linear-gradient(135deg,#
 .tg.off{color:var(--mute)}
 .tg svg{width:19px;height:19px;flex:none}
 @media (max-height:460px) and (orientation:landscape){.menu{grid-template-columns:1fr 1fr;width:min(92vw,760px)}.menu .resume{grid-column:1/-1}}
-#rec{flex:none;font:500 13px/1.45 var(--zh);color:var(--mute);text-align:center;padding-bottom:min(1vh,8px)}
+#rec{flex:none;font:500 12.5px/1.25 var(--zh);color:var(--mute);text-align:center;margin-top:calc(4px - min(2vh,16px))}
 </style>
 <section id="home" class="scr on">
   <div class="ttl"><b>STEEL ACES</b><span>鋼鐵王牌</span></div>
@@ -251,6 +252,7 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
 .box p{margin:0}
 .row2{display:flex;gap:10px}
 .row2 .btn{flex:1}
+#resetRec.arm{background:#c8352b;border-color:transparent;color:#fff}
 #viewer .box{width:min(96vw,980px);display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}
 #viewer .vcard{display:flex;align-items:center;gap:8px}
 #viewer .info{flex:1 1 280px;display:grid;gap:12px;max-width:440px}
@@ -321,6 +323,7 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
   <div class="row2"><button class="btn ghost" id="resetRec" data-t="resetRec"></button><button class="btn pri" id="setClose" data-t="close"></button></div>
 </div></div>
 
+<script src="../tools/versus/versus.js"></script>
 <script src="cards.js"></script>
 <script src="audio.js"></script>
 <script src="app.js"></script>

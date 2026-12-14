@@ -29,7 +29,7 @@ const T = {
     lowWins: '低者勝', fav: '☆ 收藏', faved: '★ 已收藏', favTab: '★ 收藏', download: '下載圖片', making: '製作中…', longPress: '長按圖片就能存到相簿', info: '小知識', sort1: '依編號', sort2: '依星等', sortBy: '依{s}', credit: '照片', filePage: '原圖與作者', close: '關閉',
     music: '音樂', sfx: '音效', vol: '音量', lang: '語言', on: '開', off: '關', offline: '下載全部照片（離線也能看）', offProg: '已下載 {a}/{b} 張', offDone: '全部照片都存好了，沒網路也能玩。', offFail: '有 {n} 張照片沒下載到，連上網路再試一次。',
     installTip: '用 Safari 的「分享 → 加入主畫面」安裝這個遊戲，收藏、戰績和對戰進度才會一直保存，沒網路也能玩。', musicS: '音樂', sfxS: '音效', recAI: '對電腦：{w} 勝 {l} 敗 {t} 和', recNet: '連線對戰：{w} 勝 {l} 敗 {t} 和',
-    note: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。', photos: '照片來自 Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。', resetRec: '清除戰績', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
+    note: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。', photos: '照片來自 Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。', resetRec: '清除戰績', resetSure: '再按一次確定清除', resetDone: '戰績已清除', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
     empty: '還沒有收藏的卡片。在圖鑑點開卡片，按「收藏」就會出現在這裡。', origin: '國家', side: '陣營', year: '年份', ace: '王牌', inService: '服役', since: '年起', cards: '張', vs: 'VS' },
   en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'One device each', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', reconnect: 'Reconnect', turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
     rules: 'How to play: both players turn over their top card. Whoever has the turn picks a stat, and the higher number wins (for stats marked "low wins," the lower number wins). The winner takes both cards. Who picks next round depends on the "Who picks the stat" setting. On a draw, both cards go into the pot for the next winner. When time runs out or someone runs out of cards, the player with more cards wins.',
@@ -38,7 +38,7 @@ const T = {
     lowWins: 'low wins', fav: '☆ Favorite', faved: '★ Favorited', favTab: '★ Favorites', download: 'Save image', making: 'Making…', longPress: 'Press and hold the image to save it', info: 'Did you know?', sort1: 'By number', sort2: 'By stars', sortBy: 'By {s}', credit: 'Photo', filePage: 'original and author', close: 'Close',
     music: 'Music', sfx: 'Sound effects', vol: 'Volume', lang: 'Language', on: 'On', off: 'Off', offline: 'Download all photos for offline play', offProg: 'Downloaded {a}/{b}', offDone: 'All photos saved. You can play without the internet.', offFail: '{n} photos could not be saved. Try again when online.',
     installTip: "Install the game with Safari's Share → Add to Home Screen. Favorites, records and saved battles then stay put, and it works offline.", musicS: 'Music', sfxS: 'Sound', recAI: 'vs computer: {w} W · {l} L · {t} D', recNet: 'Two devices: {w} W · {l} L · {t} D',
-    note: 'Stats are rounded from public sources. Classified figures, such as modern tank armor, are estimates.', photos: 'Photos come from Wikimedia Commons. Open a card in the gallery and tap "original and author" for credits and licenses.', resetRec: 'Clear record', rec: 'Record: {w} W · {l} L · {t} D', p1: 'Player 1', p2: 'Player 2', cpu: 'Computer', me: 'You',
+    note: 'Stats are rounded from public sources. Classified figures, such as modern tank armor, are estimates.', photos: 'Photos come from Wikimedia Commons. Open a card in the gallery and tap "original and author" for credits and licenses.', resetRec: 'Clear record', resetSure: 'Tap again to clear', resetDone: 'Record cleared', rec: 'Record: {w} W · {l} L · {t} D', p1: 'Player 1', p2: 'Player 2', cpu: 'Computer', me: 'You',
     empty: 'No favorites yet. Open a card in the gallery and tap Favorite.', origin: 'Country', side: 'Side', year: 'Year', ace: 'ACE', inService: 'In service', since: '', cards: 'cards', vs: 'VS' }
 };
 
@@ -417,28 +417,24 @@ $('#quitYes').onclick = leaveGame;
 $('#gMusic').onclick = () => setMusic(!S.music);
 
 // ---------- two devices (WebRTC through PeerJS) ----------
-// The host (player 1) keeps the authoritative game. Both sides apply each pick with the same rules,
+// The link itself (rooms, the three host addresses, heartbeat, reconnecting) is the shared module tools/versus/versus.js.
+// Here: the host (player 1) keeps the authoritative game. Both sides apply each pick with the same rules,
 // so only the deal and the picks travel; the host sends the full state on every (re)connect or when rounds disagree.
-//
-// Addresses: the host listens on one of three addresses, steelaces-tw-CODE-h1/h2/h3. The guest uses a random
-// address and dials all three. A phone that was killed (quit Safari, powered off) cannot release its address, and
-// the PeerJS server holds it for about a minute, so a returning host simply takes the next free one.
-const NET = { role: 'host', peer: null, conn: null, dials: [], code: '', pending: null, last: 0, hb: null,
-  loopT: null, lobbyT: null, gen: 0, lost: false, deaf: false };
-const PREFIX = 'steelaces-tw-';
-const hostId = (code, s) => `${PREFIX}${code}-h${s}`;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function peerOpts() {
-  const q = new URLSearchParams(location.search).get('peer'); // local test server, e.g. ?peer=127.0.0.1:9000
-  const o = { debug: 1 };
-  if (q) { const [host, port] = q.split(':'); Object.assign(o, { host, port: +port || 9000, path: '/', secure: false }); }
-  return o;
-}
-let peerLoad = null;
-function loadPeer() {
-  if (window.Peer) return Promise.resolve();
-  return peerLoad || (peerLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = res; s.onerror = () => { peerLoad = null; rej(); }; document.head.appendChild(s); }));
-}
+const NET = Versus({
+  prefix: 'steelaces-tw-',
+  inGame: () => !!(G && G.mode === 'net'),
+  ended: () => G.phase === 'over',
+  hiData: () => ({ name: hostName() }),
+  onConnect: role => {
+    if (role === 'host') { if (G && G.mode === 'net') sendState(); }
+    else netSend({ t: 'hello', name: G && G.mode === 'net' ? G.names[1] : guestName() });
+  },
+  onMessage: m => onNet(m),
+  onLost: role => {
+    if (role === 'host') netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('menu'), () => netHost(NET.code), t('reconnect'));
+    else netModal(t('lost'), '', t('retrying'), t('menu'), () => netJoin(NET.code), t('reconnect'));
+  },
+});
 function netModal(title, code, msg, cancelLabel, retry, retryLabel) {
   $('#netTtl').textContent = title; $('#netCode').textContent = code || ''; $('#netMsg').textContent = msg || '';
   $('#netCancel').textContent = cancelLabel || t('cancel');
@@ -448,169 +444,32 @@ function netModal(title, code, msg, cancelLabel, retry, retryLabel) {
 }
 const netHide = () => $('#netm').classList.remove('on');
 // In a game, the dialog's left button only goes back to the menu: the battle stays saved for 繼續上一場對戰.
-$('#netCancel').onclick = () => { const inGame = G && G.mode === 'net'; netTeardown(); netHide(); if (inGame) { G = null; show('home'); } };
-function netSend(m) { if (NET.deaf) return; try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) {} }
-function dropConn(c) { try { c && c.close(); } catch (e) {} }
-function netTeardown() {
-  NET.gen++; clearInterval(NET.hb); clearTimeout(NET.loopT); clearTimeout(NET.lobbyT);
-  NET.hb = NET.loopT = NET.lobbyT = null;
-  const old = [NET.conn, ...NET.dials]; NET.conn = null; NET.dials = [];
-  old.forEach(dropConn);
-  try { NET.peer && NET.peer.destroy(); } catch (e) {}
-  NET.peer = null; NET.pending = null; NET.lost = false;
-}
-const netClose = netTeardown;
+$('#netCancel').onclick = () => { const inGame = G && G.mode === 'net'; NET.teardown(); netHide(); if (inGame) { G = null; show('home'); } };
+const netSend = m => NET.send(m);
+const netClose = () => NET.teardown();
 function typedName() { const v = ($('#myName').value || '').trim().slice(0, 8); S.myName = v; save(); return v; }
 const hostName = () => S.myName || t('p1');
 const guestName = () => S.myName || t('p2');
-function startHeartbeat() {
-  clearInterval(NET.hb); NET.last = Date.now();
-  NET.hb = setInterval(() => {
-    netSend({ t: 'ping' });
-    // A frozen iPhone page leaves the data channel saying "open" while nothing arrives, so go by silence, not by the flag.
-    if (G && G.mode === 'net' && !NET.lost && NET.conn && Date.now() - NET.last > 7000) netLost();
-  }, 2000);
-}
-// Try one address. Resolves 'ok' (we hold it), 'taken' (someone, or our own dead session, still holds it) or 'net'.
-function claim(id, gen) {
-  return new Promise(res => {
-    let done = false;
-    const p = new Peer(id, peerOpts());
-    const end = r => { if (done) return; done = true; if (r !== 'ok' || gen !== NET.gen) { try { p.destroy(); } catch (e) {} } res(gen !== NET.gen ? 'stale' : r); };
-    p.on('open', () => { if (gen !== NET.gen) return end('stale'); NET.peer = p; wireHostPeer(p); end('ok'); });
-    p.on('error', e => end(e.type === 'unavailable-id' ? 'taken' : 'net'));
-    setTimeout(() => end('net'), 10000);
-  });
-}
-// Host: hold one of the room's three addresses, trying again every few seconds until one is free.
-async function hostRegister(gen) {
-  if (NET.registering === gen) return false;
-  NET.registering = gen;
-  try { return await hostRegisterLoop(gen); } finally { if (NET.registering === gen) NET.registering = null; }
-}
-async function hostRegisterLoop(gen) {
-  for (let round = 0; gen === NET.gen; round++) {
-    for (let s = 1; s <= 3 && gen === NET.gen; s++) {
-      const r = await claim(hostId(NET.code, s), gen);
-      if (r === 'ok') return true;
-      if (r === 'stale') return false;
-    }
-    await sleep(4000);
-  }
-  return false;
-}
-function wireHostPeer(p) {
-  p.on('connection', c => {
-    c.on('open', () => {
-      if (NET.peer !== p) return dropConn(c);
-      if (NET.conn && NET.conn !== c) dropConn(NET.conn); // the guest came back on a new connection
-      NET.conn = c; startHeartbeat();
-      netSend({ t: 'hi', name: hostName() });
-      if (G && G.mode === 'net') sendState();
-    });
-    wireData(c);
-  });
-  p.on('disconnected', () => { if (NET.peer === p && !p.destroyed) setTimeout(() => { if (NET.peer === p && !p.destroyed) try { p.reconnect(); } catch (e) {} }, 1500); });
-  p.on('error', e => {
-    if (NET.peer !== p) return;
-    // Lost our address while reconnecting to the server: take a free one again.
-    if (e.type === 'unavailable-id' || e.type === 'server-error') { try { p.destroy(); } catch (x) {} NET.peer = null; if (G && G.mode === 'net') hostRegister(NET.gen); }
-  });
-}
-function wireData(c) {
-  c.on('data', m => {
-    if (NET.deaf) return;
-    if (NET.role === 'join' && c !== NET.conn && m && (m.t === 'hi' || m.t === 'state')) adoptHost(c);
-    if (c === NET.conn) onNet(m);
-  });
-  c.on('close', () => {
-    if (c === NET.conn) { NET.conn = null; if (G && G.mode === 'net' && G.phase !== 'over') netLost(); }
-  });
-  c.on('error', () => {});
-}
 async function netHost(resumeCode) {
-  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost(resumeCode)); }
-  netTeardown(); const gen = NET.gen;
-  NET.role = 'host';
-  if (resumeCode) { NET.code = resumeCode; return hostRegister(gen); }
-  typedName();
-  netModal(t('create'), '', t('connecting'));
-  for (let i = 0; i < 6 && gen === NET.gen; i++) {
-    NET.code = String(1000 + Math.floor(Math.random() * 9000));
-    const r = await claim(hostId(NET.code, 1), gen);
-    if (r === 'ok') return netModal(t('create'), NET.code, t('waitJoin'));
-    if (r === 'stale') return;
-    if (r === 'net') break;
-  }
-  if (gen === NET.gen) netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost());
+  if (!resumeCode) { typedName(); netModal(t('create'), '', t('connecting')); }
+  const r = await NET.host(resumeCode);
+  if (r === 'ok') netModal(t('create'), NET.code, t('waitJoin'));
+  else if (r === 'fail') netModal(t('net'), '', t('netFail'), t('cancel'), () => netHost(resumeCode));
 }
-// Guest: one random address; dial all three host addresses and keep whichever the host answers on.
 async function netJoin(resumeCode) {
   const code = resumeCode || $('#code').value.trim();
   if (!/^\d{4}$/.test(code)) { $('#code').focus(); return; }
-  try { await loadPeer(); } catch (e) { return netModal(t('net'), '', t('netFail'), t('cancel'), () => netJoin(resumeCode)); }
-  if (!resumeCode) typedName();
-  netTeardown(); const gen = NET.gen;
-  NET.role = 'join'; NET.code = code;
-  if (!resumeCode) {
-    netModal(t('join'), code, t('connecting'));
-    NET.lobbyT = setTimeout(() => { if (gen === NET.gen && !NET.conn) netModal(t('join'), code, t('noRoom'), t('cancel'), () => netJoin(code)); }, 12000);
-  }
-  dialLoop(gen);
+  if (!resumeCode) { typedName(); netModal(t('join'), code, t('connecting')); }
+  const noRoom = resumeCode ? null : () => netModal(t('join'), code, t('noRoom'), t('cancel'), () => netJoin(code));
+  if (await NET.join(code, noRoom) === 'fail') netModal(t('net'), '', t('netFail'), t('cancel'), () => netJoin(resumeCode));
 }
-function dialAll() {
-  NET.dials.forEach(c => { if (c !== NET.conn) dropConn(c); });
-  NET.dials = [];
-  for (let s = 1; s <= 3; s++) {
-    const c = NET.peer.connect(hostId(NET.code, s), { reliable: true, serialization: 'json' });
-    NET.dials.push(c); wireData(c);
-  }
-}
-function dialLoop(gen) {
-  if (gen !== NET.gen) return;
-  if (!NET.conn) {
-    if (!NET.peer || NET.peer.destroyed) {
-      const p = NET.peer = new Peer(peerOpts());
-      p.on('open', () => { if (NET.peer === p && !NET.conn) dialAll(); });
-      p.on('disconnected', () => { if (NET.peer === p && !p.destroyed) setTimeout(() => { try { p.reconnect(); } catch (e) {} }, 1500); });
-      p.on('error', e => { if (NET.peer === p && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { try { p.destroy(); } catch (x) {} } });
-    } else if (NET.peer.open) dialAll();
-  }
-  clearTimeout(NET.loopT);
-  NET.loopT = setTimeout(() => dialLoop(gen), 7000);
-}
-function adoptHost(c) {
-  if (NET.conn && NET.conn !== c) dropConn(NET.conn);
-  NET.conn = c; clearTimeout(NET.lobbyT);
-  NET.dials.forEach(d => { if (d !== c) dropConn(d); });
-  NET.dials = [c];
-  startHeartbeat();
-  netSend({ t: 'hello', name: G && G.mode === 'net' ? G.names[1] : guestName() });
-}
-function netLost() {
-  if (!G || G.mode !== 'net') return;
-  NET.lost = true;
-  const old = NET.conn; NET.conn = null; dropConn(old); // drop the dead link even if it still says "open"
-  if (G.me === 0) {
-    netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('menu'), () => netHost(NET.code), t('reconnect'));
-    if (!NET.peer || NET.peer.destroyed) hostRegister(NET.gen);
-    else if (NET.peer.disconnected) { try { NET.peer.reconnect(); } catch (e) {} }
-  } else {
-    netModal(t('lost'), '', t('retrying'), t('menu'), () => netJoin(NET.code), t('reconnect'));
-    dialLoop(NET.gen);
-  }
-}
-function netBack() { NET.lost = false; netHide(); }
+function netBack() { NET.back(); netHide(); }
 function sendState() { netSend({ t: 'state', g: pack(G) }); }
 function netNewGame() {
   G = newDeal(G.d, 'net', G.names, G.max, G.alt); G.me = 0;
   saveGame(); sendState(); netHide(); $('#endm').classList.remove('on'); enterGame();
 }
 function onNet(m) {
-  if (NET.deaf) return;
-  NET.last = Date.now();
-  if (!m || typeof m !== 'object') return;
-  if (m.t === 'ping' || m.t === 'hi') return;
   if (m.t === 'hello' && NET.role === 'host') {
     let name = String(m.name || t('p2')).slice(0, 8);
     if (!G || G.mode !== 'net') {
@@ -643,7 +502,7 @@ function onNet(m) {
   if (m.t === 'again' && G && G.me === 0) { netNewGame(); return; }
   if (m.t === 'bye' && G && G.mode === 'net') {
     const who = G.names[1 - G.me];
-    clearGame(); netTeardown(); G = null;
+    clearGame(); NET.teardown(); G = null;
     ['#endm', '#quitm'].forEach(s => $(s).classList.remove('on'));
     netModal(t('net'), '', t('oppLeft', { p: who }), t('menu'));
   }
@@ -658,17 +517,6 @@ function remotePick(m) {
   if (G.phase !== 'wait' && G.phase !== 'pick') { NET.pending = m; return; }
   showPicked(k, t('oppPicked', { p: G.names[G.chooser], s: statName(G.d, k) }));
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !G || G.mode !== 'net') return;
-  NET.last = Date.now();
-  if (G.me === 0 && (!NET.peer || NET.peer.destroyed)) { hostRegister(NET.gen); return netLost(); }
-  if (NET.peer && NET.peer.disconnected && !NET.peer.destroyed) { try { NET.peer.reconnect(); } catch (e) {} }
-  if (!(NET.conn && NET.conn.open)) return netLost();
-  // The link may only look open after the phone was locked: ask for a sign of life and give up on it after 3 seconds.
-  const probe = Date.now(); netSend({ t: 'ping' });
-  setTimeout(() => { if (G && G.mode === 'net' && !NET.lost && NET.last < probe) netLost(); }, 3000);
-});
-
 function layout() {
   if (!G) return;
   const ar = $('#arena'), r = ar.getBoundingClientRect();
@@ -811,7 +659,16 @@ $('#musSeg').addEventListener('click', e => { const b = e.target.closest('button
 $('#sfxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setSfx(b.dataset.v === '1'); SFX.play('click'); } });
 $('#vol').oninput = e => { S.vol = +e.target.value; SFX.setVol(S.vol); save(); };
 $('#setClose').onclick = () => { $('#setm').classList.remove('on'); renderHome(false); };
-$('#resetRec').onclick = () => { S.rec = { w: 0, l: 0, t: 0 }; S.recNet = { w: 0, l: 0, t: 0 }; save(); syncToggles(); };
+// Clearing the records takes a second tap within 3 seconds, so a child can't wipe them by accident (same as Tin Toy Tussle).
+let resetArmed = false, resetT = null;
+function resetIdle() { resetArmed = false; clearTimeout(resetT); const b = $('#resetRec'); b.textContent = t('resetRec'); b.classList.remove('arm'); }
+$('#resetRec').onclick = () => {
+  const b = $('#resetRec');
+  if (!resetArmed) { resetArmed = true; b.textContent = t('resetSure'); b.classList.add('arm'); SFX.play('click'); resetT = setTimeout(resetIdle, 3000); return; }
+  clearTimeout(resetT); resetArmed = false;
+  S.rec = { w: 0, l: 0, t: 0 }; S.recNet = { w: 0, l: 0, t: 0 }; save(); syncToggles();
+  b.textContent = t('resetDone'); b.classList.remove('arm'); SFX.play('lose');
+};
 $('#offBtn').onclick = async () => {
   if (!('caches' in window)) return;
   const cache = await caches.open('sa-img-v1'), bar = $('#offProg'), txt = $('#offTxt');
@@ -841,9 +698,8 @@ $('#tLang').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; save(); ap
 $('#tMusic').onclick = () => setMusic(!S.music);
 $('#tSfx').onclick = () => { setSfx(!S.sfx); SFX.play('click'); };
 const standalone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
-$('#tSet').onclick = () => { SFX.play('click'); syncToggles(); $('#installTip').hidden = standalone(); $('#setm').classList.add('on'); };
+$('#tSet').onclick = () => { SFX.play('click'); syncToggles(); resetIdle(); $('#installTip').hidden = standalone(); $('#setm').classList.add('on'); };
 document.addEventListener('visibilitychange', () => document.hidden ? SFX.pause() : SFX.resume());
-addEventListener('pagehide', () => { if (G && G.mode === 'net') { try { NET.peer && NET.peer.destroy(); } catch (e) {} } });
 
 applyLang();
 show('home');
