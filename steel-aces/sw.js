@@ -1,5 +1,5 @@
 // Steel Aces service worker: app shell cache + photo cache for offline play
-const V = 'sa-shell-v9', IMG = 'sa-img-v1', FONT = 'sa-font-v1';
+const V = 'sa-shell-v10', IMG = 'sa-img-v1', FONT = 'sa-font-v1';
 const SHELL = ['./', 'index.html', 'app.js', 'audio.js', 'cards.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   '../tools/versus/versus.js', '../tools/versus/peerjs.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

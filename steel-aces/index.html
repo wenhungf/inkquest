@@ -272,6 +272,7 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
 .sline{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;font:700 16px var(--zh)}
 .sline .seg{flex:0 1 230px;margin-left:auto}
 .sline .seg button{min-width:0;padding:6px 8px}
+.note.fine{font-size:12px;line-height:1.55;margin:2px 0 0}
 .tip{font:500 14px/1.6 var(--zh);background:#ffcf4022;border:1px solid #ffcf4066;color:var(--ink);border-radius:12px;padding:10px 14px;margin:0}
 .sline input[type=range]{flex:1;max-width:220px;accent-color:var(--acc);height:32px}
 .note{font:500 13px/1.6 var(--zh);color:var(--mute)}
@@ -318,8 +319,7 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
   <button class="btn" id="offBtn" data-t="offline"></button>
   <div class="prog" id="offProg" hidden><i></i></div>
   <span class="note" id="offTxt"></span>
-  <p class="note" data-t="note"></p>
-  <p class="note" data-t="photos"></p>
+  <p class="note fine" id="about"></p>
   <div class="row2"><button class="btn ghost" id="resetRec" data-t="resetRec"></button><button class="btn pri" id="setClose" data-t="close"></button></div>
 </div></div>
 

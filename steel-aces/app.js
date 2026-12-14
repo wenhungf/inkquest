@@ -28,8 +28,8 @@ const T = {
     winRound: '{p} 贏了這回合！', tieRound: '平手！兩張牌進底池', handTo: '請把裝置交給', ready: '我準備好了', hideNote: '另一位玩家不可以偷看喔！', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} 獲勝！', drawTxt: '雙方平分秋色', again: '再玩一次', menu: '回主選單', quitQ: '要離開這場對戰嗎？', yes: '離開', no: '繼續玩',
     lowWins: '低者勝', fav: '☆ 收藏', faved: '★ 已收藏', favTab: '★ 收藏', download: '下載圖片', making: '製作中…', longPress: '長按圖片就能存到相簿', info: '小知識', sort1: '依編號', sort2: '依星等', sortBy: '依{s}', credit: '照片', filePage: '原圖與作者', close: '關閉',
     music: '音樂', sfx: '音效', vol: '音量', lang: '語言', on: '開', off: '關', offline: '下載全部照片（離線也能看）', offProg: '已下載 {a}/{b} 張', offDone: '全部照片都存好了，沒網路也能玩。', offFail: '有 {n} 張照片沒下載到，連上網路再試一次。',
-    installTip: '用 Safari 的「分享 → 加入主畫面」安裝這個遊戲，收藏、戰績和對戰進度才會一直保存，沒網路也能玩。', musicS: '音樂', sfxS: '音效', recAI: '對電腦：{w} 勝 {l} 敗 {t} 和', recNet: '連線對戰：{w} 勝 {l} 敗 {t} 和',
-    note: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。', photos: '照片來自 Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。', resetRec: '清除戰績', resetSure: '再按一次確定清除', resetDone: '戰績已清除', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
+    installTip: '用Safari的「分享 → 加入主畫面」安裝這個遊戲，收藏、戰績和對戰進度才會一直保存，沒網路也能玩。', musicS: '音樂', sfxS: '音效', recAI: '對電腦：{w} 勝 {l} 敗 {t} 和', recNet: '連線對戰：{w} 勝 {l} 敗 {t} 和',
+    about: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。照片來自Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。InkQuest製作，第⁠{b}⁠版。', resetRec: '清除戰績', resetSure: '再按一次確定清除', resetDone: '戰績已清除', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
     empty: '還沒有收藏的卡片。在圖鑑點開卡片，按「收藏」就會出現在這裡。', origin: '國家', side: '陣營', year: '年份', ace: '王牌', inService: '服役', since: '年起', cards: '張', vs: 'VS' },
   en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'One device each', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', reconnect: 'Reconnect', turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
     rules: 'How to play: both players turn over their top card. Whoever has the turn picks a stat, and the higher number wins (for stats marked "low wins," the lower number wins). The winner takes both cards. Who picks next round depends on the "Who picks the stat" setting. On a draw, both cards go into the pot for the next winner. When time runs out or someone runs out of cards, the player with more cards wins.',
@@ -38,7 +38,7 @@ const T = {
     lowWins: 'low wins', fav: '☆ Favorite', faved: '★ Favorited', favTab: '★ Favorites', download: 'Save image', making: 'Making…', longPress: 'Press and hold the image to save it', info: 'Did you know?', sort1: 'By number', sort2: 'By stars', sortBy: 'By {s}', credit: 'Photo', filePage: 'original and author', close: 'Close',
     music: 'Music', sfx: 'Sound effects', vol: 'Volume', lang: 'Language', on: 'On', off: 'Off', offline: 'Download all photos for offline play', offProg: 'Downloaded {a}/{b}', offDone: 'All photos saved. You can play without the internet.', offFail: '{n} photos could not be saved. Try again when online.',
     installTip: "Install the game with Safari's Share → Add to Home Screen. Favorites, records and saved battles then stay put, and it works offline.", musicS: 'Music', sfxS: 'Sound', recAI: 'vs computer: {w} W · {l} L · {t} D', recNet: 'Two devices: {w} W · {l} L · {t} D',
-    note: 'Stats are rounded from public sources. Classified figures, such as modern tank armor, are estimates.', photos: 'Photos come from Wikimedia Commons. Open a card in the gallery and tap "original and author" for credits and licenses.', resetRec: 'Clear record', resetSure: 'Tap again to clear', resetDone: 'Record cleared', rec: 'Record: {w} W · {l} L · {t} D', p1: 'Player 1', p2: 'Player 2', cpu: 'Computer', me: 'You',
+    about: 'Stats are rounded from public sources; classified figures, such as modern tank armor, are estimates. Photos come from Wikimedia Commons: open a card in the gallery and tap "original and author" for credits and licenses. Made by InkQuest. Build {b}.', resetRec: 'Clear record', resetSure: 'Tap again to clear', resetDone: 'Record cleared', rec: 'Record: {w} W · {l} L · {t} D', p1: 'Player 1', p2: 'Player 2', cpu: 'Computer', me: 'You',
     empty: 'No favorites yet. Open a card in the gallery and tap Favorite.', origin: 'Country', side: 'Side', year: 'Year', ace: 'ACE', inService: 'In service', since: '', cards: 'cards', vs: 'VS' }
 };
 
@@ -139,9 +139,11 @@ const ICON = {
   globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
   off: '<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
 };
+const BUILD = 10; // bump with every published build, together with the cache name in sw.js
 function applyLang() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant-TW' : 'en';
   $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  $('#about').textContent = t('about', { b: BUILD });
   $('#tLang').innerHTML = ICON.globe + (S.lang === 'zh' ? 'EN' : '中文');
   $('#tSet').innerHTML = ICON.gear + t('settings');
   syncToggles();
