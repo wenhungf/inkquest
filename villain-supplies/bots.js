@@ -40,8 +40,25 @@
     return state.seats.map((seat, i) => (i !== s && seat.regular && !seat.upgrades.rope) ? V[seat.regular.id].style : null).filter(Boolean);
   }
 
-  function decide(state, req, name, rnd) {
-    const p = PERSONALITIES[name] || PERSONALITIES.ledger;
+  // Computer levels. Peddler (easy): 30% of moves are random and bids are lower; a stand-in player wins 45%.
+  // Shopkeeper (normal): the bots as tuned; 25%. A hard level isn't here yet: shopping for the hero's weakness,
+  // other tuning and a gold head start all left the player at 23-29% (see test/levels.js and the README).
+  const LEVELS = { easy: { slip: 0.3, bidScale: 0.6 }, normal: {} };
+  const hardP = {};
+  function decideAt(state, req, name, level, rnd) {
+    const L = LEVELS[level] || {}; rnd = rnd || Math.random;
+    if (L.slip && rnd() < L.slip && req.type !== 'speak' && req.type !== 'reroll') return randomChoice(state, req, rnd);
+    if (L.heroLove) {
+      if (!hardP[name]) { const base = PERSONALITIES[name] || PERSONALITIES.ledger; hardP[name] = Object.assign({}, base, L.set || {}, { heroLove: (base.heroLove || 0) + L.heroLove, tonyNeon: base === PERSONALITIES.tony }); }
+      return decide(state, req, name, rnd, hardP[name]);
+    }
+    const c = decide(state, req, name, rnd);
+    if (L.bidScale && req.type === 'bid') c.bid = Math.floor(c.bid * L.bidScale);
+    return c;
+  }
+
+  function decide(state, req, name, rnd, pOverride) {
+    const p = pOverride || PERSONALITIES[name] || PERSONALITIES.ledger;
     rnd = rnd || Math.random;
     if (p.random) return randomChoice(state, req, rnd);
     switch (req.type) {
@@ -205,7 +222,7 @@
     const want = (k, cond) => { if (!last && cond && !seat.upgrades[k] && gold >= D.UPGRADES[k].cost) { buy.push(k); gold -= D.UPGRADES[k].cost; } };
     want('rope', seat.regular && (seat.regular.visits || 0) >= 1 && gold >= 8);
     want('back', seat.stock.length >= RULES.stockLimit - 1 && gold >= 5);
-    want('neon', (p === PERSONALITIES.tony && gold >= 7) || (p.neonEarly && gold >= 6));
+    want('neon', ((p === PERSONALITIES.tony || p.tonyNeon) && gold >= 7) || (p.neonEarly && gold >= 6));
     want('fence', p === PERSONALITIES.ledger && state.round <= 2 && gold >= 6);
     let fence = null;
     if ((seat.upgrades.fence || buy.includes('fence')) && seat.stock.length) {
@@ -232,7 +249,7 @@
     }
   }
 
-  const api = { PERSONALITIES, decide, bestOutfit };
+  const api = { PERSONALITIES, LEVELS, decide, decideAt, bestOutfit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VSBots = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -8,7 +8,8 @@
   const VIL = Object.fromEntries(D.VILLAINS.map(v => [v.id, v]));
   const HER = Object.fromEntries(D.HEROES.map(h => [h.id, h]));
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings';
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 3;
+  const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
   // ---------- words (Chinese through humanizer-zh, English through humanizer) ----------
@@ -64,6 +65,10 @@
       again: '再開一家店', home: '回主選單', quit: '要離開嗎？店會存起來，下次可以繼續。', leave: '離開', stay: '繼續玩',
       newRound: '第 {n} 回合', heroArrives: '本週的英雄是{h}', go: '開始批貨',
       peekTip: '長按卡片，可以看英文名字。',
+      level: '電腦難度', lv: { easy: '小販', normal: '老闆' }, musicT: '音樂', sfxT: '音效',
+      rec: '戰績（{lv}）：第一名 {a} · 第二名 {b} · 第三名 {c} · 第四名 {d}', place: '你是第 {n} 名',
+      about: 'InkQuest製作，第{b}版。', resetRec: '清除戰績', resetSure: '再點一次就清除', resetDone: '戰績已清除',
+      best: '年度最佳反派', bestCaught: '抓到{h}', bestFame: '名聲 +{n}', bestWhen: '{shop} · 第 {r} 回合', bestSave: '存成圖片', bestFoot: '反派補給站 · InkQuest',
       set: { lang: '語言', music: '音樂', sfx: '音效', vol: '音量', on: '開', off: '關', clear: '清除存檔', clearAgain: '再點一次就清除', cleared: '存檔已清除', close: '關閉',
         a2hs: '用 Safari 開這個網頁，點分享按鈕，再選「加入主畫面」，就能像 App 一樣全螢幕玩，存檔也比較不會不見。' },
       lines: ['「哎呀呀，看看是誰終於大駕光臨了。」', '「坐得舒服嗎？好日子不長囉。」', '「在你走之前，容我說明一下我的天才計畫。」', '「其實你跟我，沒有那麼不一樣。」', '「加入我吧，我們一起統治這座城市！」'],
@@ -119,6 +124,10 @@
       again: 'Open another shop', home: 'Main menu', quit: 'Leave? Your shop is saved, and you can carry on later.', leave: 'Leave', stay: 'Keep playing',
       newRound: 'Round {n}', heroArrives: 'This week\'s hero is {h}', go: 'Start the wholesale',
       peekTip: 'Press and hold a card to see its Chinese name.',
+      level: 'Computer level', lv: { easy: 'Peddler', normal: 'Shopkeeper' }, musicT: 'Music', sfxT: 'Sound',
+      rec: 'Record ({lv}): 1st {a} · 2nd {b} · 3rd {c} · 4th {d}', place: 'You finished {n}',
+      about: 'Made by InkQuest. Build {b}.', resetRec: 'Clear record', resetSure: 'Tap again to clear', resetDone: 'Record cleared',
+      best: 'Villain of the Year', bestCaught: 'Captured {h}', bestFame: 'Fame +{n}', bestWhen: '{shop} · Round {r}', bestSave: 'Save picture', bestFoot: 'Villain Supplies · InkQuest',
       set: { lang: 'Language', music: 'Music', sfx: 'Sound', vol: 'Volume', on: 'On', off: 'Off', clear: 'Clear saved game', clearAgain: 'Tap again to clear', cleared: 'Saved game cleared', close: 'Close',
         a2hs: 'Open this page in Safari, tap Share, then Add to Home Screen. The game then runs full screen like an app, and your save is less likely to disappear.' },
       lines: ['"Well, well, well. Look who finally dropped in."', '"Comfortable? You won\'t be for long."', '"Before you go, allow me to explain my brilliant plan."', '"We\'re not so different, you and I."', '"Join me, and together we will rule this city!"'],
@@ -136,11 +145,22 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- settings ----------
-  const S = Object.assign({ music: true, sfx: true, vol: 0.8, peekSeen: false }, (() => { try { return JSON.parse(localStorage.getItem(SETKEY)) || {}; } catch (e) { return {}; } })());
+  const S = Object.assign({ music: true, sfx: true, vol: 0.8, peekSeen: false, level: 'easy' }, (() => { try { return JSON.parse(localStorage.getItem(SETKEY)) || {}; } catch (e) { return {}; } })());
   const saveSet = () => { try { localStorage.setItem(SETKEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   if (AU) AU.set({ music: S.music, sfx: S.sfx, vol: S.vol });
   const sfx = n => AU && AU.sfx(n);
   document.addEventListener('pointerdown', () => AU && AU.unlock(), { capture: true });
+
+  const REC = (() => { try { return JSON.parse(localStorage.getItem(RECKEY)) || {}; } catch (e) { return {}; } })();
+  const saveRec = () => { try { localStorage.setItem(RECKEY, JSON.stringify(REC)); } catch (e) { /* private mode */ } };
+  const recLine = lv => { const r = REC[lv] || [0, 0, 0, 0]; return t('rec', { lv: t('lv.' + lv), a: r[0], b: r[1], c: r[2], d: r[3] }); };
+  // your place: shops still tied after every tie-break share the better place
+  function myPlace(res) {
+    const sc = s => res.scores[s], same = (a, b) => sc(a).score === sc(b).score && sc(a).gold === sc(b).gold && sc(a).prisons === sc(b).prisons;
+    let i = res.ranking.indexOf(0);
+    while (i > 0 && same(res.ranking[i - 1], 0)) i--;
+    return i;
+  }
 
   // ---------- game holder ----------
   let G = null;
@@ -157,7 +177,7 @@
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const bots = [null, ...pool.slice(0, 3)];
     const state = E.newGame({ seed: (Math.random() * 4294967295) >>> 0, names: ['you', ...bots.slice(1)] });
-    G = { state, bots, logAt: state.log.length, startFame: state.seats.map(s => s.fame), queue: [{ k: 'round' }], truck: Math.floor(Math.random() * 4), snap: null };
+    G = { state, bots, level: S.level, logAt: state.log.length, startFame: state.seats.map(s => s.fame), queue: [{ k: 'round' }], truck: Math.floor(Math.random() * 4), snap: null, best: null };
     runBots(); save(); show('game'); render();
   }
 
@@ -167,7 +187,7 @@
     for (let guard = 0; guard < 500 && st.phase !== 'end'; guard++) {
       const bot = E.requests(st).find(r => r.seat !== 0);
       if (!bot) break;
-      E.submit(st, bot.seat, B.decide(st, bot, G.bots[bot.seat]));
+      E.submit(st, bot.seat, B.decideAt(st, bot, G.bots[bot.seat], G.level || 'normal'));
     }
   }
 
@@ -186,13 +206,24 @@
         const slots = new Set(); (st.outfits || []).forEach(o => o.forEach(u => { if (!E.isLegend(st, u)) slots.add(E.card(st, u).slot); }));
         const lines = W.zh.gear.map((_, i) => ['g', i]).concat(Object.keys(W.zh.gearSlot).filter(k => slots.has(k)).map(k => ['s', k]));
         G.queue.push({ k: 'showdown', e, gear: pickOne(lines) });
-      } else if (e.t === 'monologue') G.queue.push({ k: wasMono && e.seat === 0 ? 'monoDone' : 'mono', e });
+      } else if (e.t === 'monologue') {
+        G.queue.push({ k: wasMono && e.seat === 0 ? 'monoDone' : 'mono', e });
+        if (e.seat === 0 && !e.escaped) {
+          const sd = st.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), dmg = sd ? sd.results[0].damage : 0;
+          const lines = RULES.lineFame.reduce((n, f, i) => (RULES.lineFame.slice(0, i + 1).reduce((a, b) => a + b, 0) <= e.gained ? i + 1 : n), 0);
+          const fame = dmg + RULES.captureFame + e.gained, served = st.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
+          if (!G.best || fame > G.best.fame) G.best = { round: e.round, villain: served[0], hero: st.heroes[e.round - 1], fame, lines };
+        }
+      }
       else if (e.t === 'payday') G.queue.push({ k: 'payday', e, fame: st.seats.map((s, i) => s.fame - G.startFame[i]),
         served: st.log.filter(x => x.t === 'window' && x.round === e.round).pop().served,
         mono: st.log.filter(x => x.t === 'monologue' && x.round === e.round).pop() || null, sd: st.log.filter(x => x.t === 'showdown' && x.round === e.round).pop() });
       else if (e.t === 'round') { G.queue.push({ k: 'round' }); G.startFame = st.seats.map(s => s.fame); G.truck = Math.floor(Math.random() * 4); }
     }
-    if (st.phase === 'end') G.queue.push({ k: 'end' });
+    if (st.phase === 'end') {
+      G.queue.push({ k: 'end' });
+      const lv = G.level || 'normal'; REC[lv] = REC[lv] || [0, 0, 0, 0]; REC[lv][myPlace(st.result)]++; saveRec();
+    }
     if (!G.queue.length) G.snap = null;
     ui.sel = null; ui.sel2 = null; ui.outfit = []; ui.buy = []; ui.fence = null;
     save(); render();
@@ -245,9 +276,10 @@
       if (!S.peekSeen) { S.peekSeen = true; saveSet(); const tip = document.querySelector('.peektip'); if (tip) tip.remove(); }
     }, 380);
   }
-  function endPeek() { clearTimeout(pressT); if (peekEl) { peekEl.remove(); peekEl = null; } }
+  function endPeek() { clearTimeout(pressT); if (peekEl) { peekEl.remove(); peekEl = null; } if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }
   document.addEventListener('touchstart', e => { const p = e.touches[0]; startPress(e.target, p.clientX, p.clientY); }, { passive: true });
-  document.addEventListener('touchmove', e => { const p = e.touches[0]; if (Math.hypot(p.clientX - px, p.clientY - py) > 10) endPeek(); }, { passive: true });
+  // once the peek is up, the finger no longer scrolls anything
+  document.addEventListener('touchmove', e => { if (peekEl) { e.preventDefault(); return; } const p = e.touches[0]; if (Math.hypot(p.clientX - px, p.clientY - py) > 10) endPeek(); }, { passive: false });
   document.addEventListener('touchend', endPeek); document.addEventListener('touchcancel', endPeek);
   document.addEventListener('mousedown', e => startPress(e.target, e.clientX, e.clientY));
   document.addEventListener('mouseup', endPeek);
@@ -474,10 +506,12 @@
     if (q.k === 'end') {
       const r = st.result;
       const rows = r.ranking.map((s, i) => { const sc = r.scores[s]; return `<tr class="${s === 0 ? 'you' : ''}"><td>${i + 1}</td><td>${esc(shopName(s))}</td><td class="n">${sc.fame}</td><td class="n">${sc.gold}</td><td class="n"><b>${sc.score}</b></td></tr>`; }).join('');
-      main(`<h2>${t('endH')}</h2><p class="quote">${r.winner === 0 ? t('youWin') : esc(t('winner', { who: shopName(r.winner) }))}</p><div class="panel"><table><tr><th></th><th>${t('shopCol')}</th><th style="text-align:right">${t('fame')}</th><th style="text-align:right">${t('gold')}</th><th style="text-align:right">${t('score')}</th></tr>${rows}</table><p class="hint">${t('scoreHint')}</p></div>`);
+      const pl = myPlace(r);
+      main(`<h2>${t('endH')}</h2><p class="quote">${r.winner === 0 ? t('youWin') : esc(t('winner', { who: shopName(r.winner) }))} ${t('place', { n: lang === 'zh' ? pl + 1 : ORD[pl] })}</p>${G.best ? `<div class="bestwrap"><img id="bestimg" alt="${esc(t('best'))}"><button class="btn alt small" id="b-best">${t('bestSave')}</button></div>` : ''}<div class="panel"><table><tr><th></th><th>${t('shopCol')}</th><th style="text-align:right">${t('fame')}</th><th style="text-align:right">${t('gold')}</th><th style="text-align:right">${t('score')}</th></tr>${rows}</table><p class="hint">${t('scoreHint')}</p></div>`);
       foot(`<button class="btn" id="b-endhome">${t('home')}</button><button class="btn go" id="act">${t('again')}</button>`);
       if (!q.played) { q.played = true; sfx(r.winner === 0 ? 'win' : 'lose'); }
       localStorage.removeItem(SAVE);
+      if (G.best) { bestCard().then(cv => { if ($('bestimg')) $('bestimg').src = cv.toDataURL('image/jpeg', 0.85); }); $('b-best').onclick = saveBest; }
       $('b-endhome').onclick = () => { G = null; goHome(); };
       $('act').onclick = newGame; return;
     }
@@ -538,6 +572,56 @@
     step(); ui.timer = setInterval(step, 1300);
   }
 
+  // ---------- best capture: a picture to keep or share ----------
+  function svgImage(inner, w, h) {
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = () => res(img); img.onerror = () => res(null);
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" width="${w}" height="${h}">${inner}</svg>`);
+    });
+  }
+  async function bestCard() {
+    const b = G.best, h = HER[b.hero], v = VIL[b.villain];
+    try { await document.fonts.ready; } catch (e) { /* no font API */ }
+    const W2 = 1080, H2 = 1350, cv = document.createElement('canvas'); cv.width = W2; cv.height = H2;
+    const c = cv.getContext('2d'), zh = lang === 'zh';
+    const F = (wt, px, fam) => `${wt} ${px}px ${fam === 'slab' ? '"Alfa Slab One", Georgia, serif' : fam === 'osw' ? 'Oswald, "Arial Narrow", sans-serif' : '"Noto Sans TC", "PingFang TC", sans-serif'}`;
+    c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, W2, H2);
+    c.fillStyle = 'rgba(224,165,38,.35)'; for (let y = 14; y < H2; y += 28) for (let x = 14; x < W2; x += 28) { c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }
+    c.fillStyle = '#2b2622'; c.fillRect(0, 0, W2, 120); c.fillStyle = '#f4ecd8'; c.font = F(600, 52, 'osw'); c.textBaseline = 'middle';
+    c.fillText(t('best').toUpperCase(), 60, 62); c.textAlign = 'right'; c.font = F(600, 40, 'osw'); c.fillText(t('round', { n: b.round }), W2 - 60, 62); c.textAlign = 'left';
+    // the hero, captured, on their round's background
+    const img = await svgImage(heroArt(h), 840, 600);
+    c.save(); c.translate(W2 / 2, 520); c.rotate(-0.04);
+    c.fillStyle = '#14110f'; c.fillRect(-430, -310, 860, 620); if (img) c.drawImage(img, -420, -300, 840, 600);
+    c.lineWidth = 10; c.strokeStyle = '#2b2622'; c.strokeRect(-430, -310, 860, 620);
+    c.restore();
+    c.save(); c.translate(820, 230); c.rotate(-0.22); c.fillStyle = '#d9533b'; c.fillRect(-190, -50, 380, 100); c.strokeStyle = '#2b2622'; c.lineWidth = 6; c.strokeRect(-190, -50, 380, 100);
+    c.fillStyle = '#f4ecd8'; c.textAlign = 'center'; c.font = F(900, zh ? 54 : 44, zh ? 'zh' : 'slab'); c.fillText(t('bestCaught', { h: '' }).trim() || 'CAPTURED', 0, 4); c.restore(); c.textAlign = 'left';
+    // the villain's name, slanted, with an offset shadow
+    c.save(); c.translate(70, 945); c.transform(1, 0, -0.2, 1, 0, 0);
+    const name = nm(v); let size = zh ? 108 : 84; c.font = F(900, size, zh ? 'zh' : 'slab');
+    while (c.measureText(name).width > W2 - 150 && size > 40) { size -= 4; c.font = F(900, size, zh ? 'zh' : 'slab'); }
+    c.fillStyle = '#d9533b'; c.fillText(name, 7, 6); c.fillStyle = '#2b2622'; c.fillText(name, 0, 0); c.restore();
+    c.fillStyle = '#2b2622'; c.font = F(700, 46, 'zh'); c.fillText(t('bestCaught', { h: nm(h) }), 70, 1040);
+    c.fillStyle = '#d9533b'; c.font = F(400, 58, 'slab'); c.fillText(t('bestFame', { n: b.fame }), 70, 1115);
+    if (b.lines > 0) {
+      const q = W[lang].lines[b.lines - 1]; c.fillStyle = '#4a423b'; let qs = zh ? 40 : 36; c.font = F(700, qs, 'zh');
+      while (c.measureText(q).width > W2 - 140 && qs > 24) { qs -= 2; c.font = F(700, qs, 'zh'); }
+      c.fillText(q, 70, 1190);
+    }
+    c.fillStyle = '#2b2622'; c.fillRect(0, H2 - 100, W2, 100); c.fillStyle = '#e0a526'; c.font = F(600, 36, 'osw');
+    c.fillText(t('bestWhen', { shop: t('you'), r: b.round }), 60, H2 - 50); c.textAlign = 'right'; c.fillStyle = '#f4ecd8'; c.fillText(t('bestFoot'), W2 - 60, H2 - 50); c.textAlign = 'left';
+    return cv;
+  }
+  async function saveBest() {
+    const cv = await bestCard(); const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const fname = 'villain-supplies-best-capture.png', file = new File([blob], fname, { type: 'image/png' });
+    let shared = false;
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: t('best') }); shared = true; } } catch (e) { if (e && e.name === 'AbortError') shared = true; }
+    if (!shared) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+  }
+
   // ---------- home, how to play, settings ----------
   function goHome() {
     show('home'); clearInterval(ui.timer);
@@ -545,6 +629,11 @@
     $('h-art').innerHTML = `<svg viewBox="0 0 280 200">${ART['swivel-throne'] || ''}</svg>`;
     $('b-new').textContent = t('newGame'); $('b-how').textContent = t('how'); $('b-lang').textContent = t('langBtn'); $('b-set').textContent = t('settings');
     $('b-cont').textContent = t('cont'); $('b-cont').hidden = !load();
+    $('h-lvl').innerHTML = `<span class="tag">${t('level')}</span><div class="seg">${Object.keys(B.LEVELS).map(k => `<button data-lv="${k}" class="${S.level === k ? 'on' : ''}">${t('lv.' + k)}</button>`).join('')}</div>`;
+    $('h-lvl').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.level = b.dataset.lv; saveSet(); sfx('tap'); goHome(); });
+    $('h-rec').textContent = recLine(S.level);
+    $('tMusic').textContent = t('musicT') + '：' + (S.music ? t('set.on') : t('set.off')); $('tMusic').classList.toggle('on', S.music);
+    $('tSfx').textContent = t('sfxT') + '：' + (S.sfx ? t('set.on') : t('set.off')); $('tSfx').classList.toggle('on', S.sfx);
     if (AU) AU.track('title');
   }
   const HOW = {
@@ -582,8 +671,8 @@
         <div class="setrow"><span>${t('set.lang')}</span><div class="seg"><button data-l="zh" class="${lang === 'zh' ? 'on' : ''}">中文</button><button data-l="en" class="${lang === 'en' ? 'on' : ''}">English</button></div></div>
         ${sw('music', S.music)}${sw('sfx', S.sfx)}
         <div class="setrow"><span>${t('set.vol')}</span><input type="range" id="s-vol" min="0" max="1" step="0.05" value="${S.vol}"></div>
-        <div class="setrow"><button class="btn small" id="s-clear">${t('set.clear')}</button></div>
-        <p class="row"><button class="btn go" id="s-close">${t('set.close')}</button></p></div>`);
+        <div class="setrow"><button class="btn small" id="s-clear">${t('set.clear')}</button><button class="btn small" id="s-rec">${t('resetRec')}</button></div>
+        <p class="row"><button class="btn go" id="s-close">${t('set.close')}</button></p><p class="about">${t('about', { b: BUILD })}</p></div>`);
       document.querySelectorAll('.setp .tog').forEach(b => b.onclick = () => { S[b.dataset.k] = !S[b.dataset.k]; saveSet(); if (AU) AU.set({ music: S.music, sfx: S.sfx }); if (G) music(); else if (AU) AU.track('title'); draw(); });
       document.querySelectorAll('.setp [data-l]').forEach(b => b.onclick = () => { setLang(b.dataset.l); if (G) render(); else goHome(); draw(); });
       $('s-vol').oninput = e => { S.vol = +e.target.value; saveSet(); if (AU) AU.set({ vol: S.vol }); };
@@ -591,11 +680,18 @@
         if (clearArm && Date.now() - clearArm < 3000) { localStorage.removeItem(SAVE); clearArm = 0; $('s-clear').textContent = t('set.cleared'); $('s-clear').disabled = true; if (!G) $('b-cont').hidden = true; return; }
         clearArm = Date.now(); $('s-clear').textContent = t('set.clearAgain');
       };
-      $('s-close').onclick = () => { $('modal').hidden = true; };
+      let recArm = 0;
+      $('s-rec').onclick = () => {
+        if (recArm && Date.now() - recArm < 3000) { Object.keys(REC).forEach(k => delete REC[k]); saveRec(); $('s-rec').textContent = t('resetDone'); $('s-rec').disabled = true; if (!G) $('h-rec').textContent = recLine(S.level); return; }
+        recArm = Date.now(); $('s-rec').textContent = t('resetSure');
+      };
+      $('s-close').onclick = () => { $('modal').hidden = true; if (!G) goHome(); };
     };
     draw();
   }
 
+  $('tMusic').onclick = () => { S.music = !S.music; saveSet(); if (AU) { AU.unlock(); AU.set({ music: S.music }); AU.track(null); AU.track('title'); } goHome(); };
+  $('tSfx').onclick = () => { S.sfx = !S.sfx; saveSet(); if (AU) AU.set({ sfx: S.sfx }); sfx('tap'); goHome(); };
   $('b-new').onclick = newGame;
   $('b-cont').onclick = () => { G = load(); if (!G) return goHome(); show('game'); render(); };
   $('b-how').onclick = goHow;
