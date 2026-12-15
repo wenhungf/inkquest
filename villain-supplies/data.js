@@ -145,7 +145,7 @@
     captureFame: 4,
     lineFame: [1, 2, 3, 4, 5],
     poachMargin: 2,
-    superRegularFame: 3,
+    loyalBudget: 2,      // extra budget a Regular brings for each time they've come back
     goldPerFame: 7,
     damagePerFame: 1,    // damage needed for 1 fame
     damageFameCap: 99,   // most fame one villain can earn from damage       // heroes train harder every week

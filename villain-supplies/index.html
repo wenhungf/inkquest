@@ -155,6 +155,17 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
 .bigcard .ft b{display:block;font:6.8cqi var(--slab);opacity:1}
 .bigcard .sub{padding:1.5cqi 5.6cqi 0;font-size:4.2cqi}
 .howto{max-width:640px;margin:0 auto}
+.mk{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;background:var(--mus);color:var(--ink);font:700 10px var(--zh);vertical-align:1px}
+.log li.aside{font-style:italic;color:var(--mus)}
+.setp{width:min(360px,90vw);max-height:86vh;overflow-y:auto}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #a89c86}
+.setrow input[type=range]{flex:1;max-width:200px;accent-color:var(--tom)}
+.tog{appearance:none;border:2px solid var(--ink);border-radius:20px;min-width:64px;min-height:36px;background:var(--paper);font:700 15px var(--zh);cursor:pointer}
+.tog.on{background:var(--teal);color:var(--paper)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--paper);min-height:36px;padding:0 12px;font:700 14px var(--zh);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.tip{background:var(--pale);border:1.5px dashed var(--ink);border-radius:8px;padding:8px 10px;font-size:13.5px}
 @media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.card .pn{height:78px}.card .nm{font-size:17px}}
 .howto p,.howto li{font-size:15px}
 </style>
@@ -170,7 +181,7 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
       <button class="btn go" id="b-new"></button>
       <button class="btn" id="b-cont" hidden></button>
       <button class="btn" id="b-how"></button>
-      <div class="row"><button class="btn small" id="b-lang"></button></div>
+      <div class="row"><button class="btn small" id="b-lang"></button><button class="btn small" id="b-set"></button></div>
     </div>
   </section>
   <section id="game" hidden>
@@ -179,6 +190,7 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
       <div class="ph" id="g-ph"></div>
       <div class="me" id="g-me"></div>
       <button class="iconbtn lang" id="b-lang2"></button>
+      <button class="iconbtn" id="b-set2" aria-label="settings">⚙</button>
     </div>
     <div class="herobar" id="g-hero"></div>
     <div class="rivals" id="g-rivals"></div>
@@ -192,6 +204,7 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
 <script src="engine.js"></script>
 <script src="bots.js"></script>
 <script src="art.js"></script>
+<script src="audio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

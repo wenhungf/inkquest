@@ -15,7 +15,7 @@
     // Madame Glitz Boutique: builds a stock in one style and bids only on that style
     glitz:  { zh: '格麗茲夫人精品店', en: 'Madame Glitz Boutique', auction: 0.6, window: 'style', payW: 1.1, fameW: 1.1, risk: 1.0, draftPricey: 1.0, styleLove: 2.5 },
     // Lucky Lou's Long-Shot Lockup: stocks Rizz and talks until the dice say stop
-    lou:     { zh: '幸運阿祿賭神倉庫', en: "Lucky Lou's Long-Shot Lockup", auction: 0.4, window: 'top', payW: 0.9, fameW: 1.4, risk: 1.8, draftPricey: 1.0, styleLove: 0, rizzLove: 0.7 },
+    lou:     { zh: '幸運阿祿賭神倉庫', en: "Lucky Lou's Long-Shot Lockup", auction: 0.55, window: 'top', payW: 0.9, fameW: 1.4, risk: 1.8, draftPricey: 1.25, styleLove: 0, rizzLove: 0.25 },
     // Professor Dossier's Counter-Hero Depot: reads the hero's file and stocks what hurts that hero
     dossier: { zh: '檔案教授剋星補給站', en: "Professor Dossier's Counter-Hero Depot", auction: 0.35, window: 'mid', payW: 1.1, fameW: 1.2, risk: 1.0, draftPricey: 0.9, styleLove: 0, heroLove: 1.6 },
     // Slick Vinnie's Pre-Loved Evil: lures rival shops' Regulars away and buys the Neon Sign early
@@ -102,7 +102,7 @@
     if (seat.regular && !seat.upgrades.rope) return { item: byPrice[0] }; // guard the Regular
     const V = Object.fromEntries(D.VILLAINS.map(v => [v.id, v]));
     if (p.window === 'poach' && !seat.regular) {
-      // show the priciest item in a rival Regular's style; a super Regular is the best catch
+      // show the priciest item in a rival Regular's style; a loyal Regular is the best catch
       let lure = null, lureV = -Infinity;
       state.seats.forEach((rs, i) => {
         if (i === req.seat || !rs.regular || rs.upgrades.rope) return;
@@ -110,7 +110,7 @@
         for (const u of req.stock) {
           const c = E.card(state, u);
           if (c.style !== st) continue;
-          const v = c.price + (rs.regular.super ? 3 : 0);
+          const v = c.price + (rs.regular.visits || 0);
           if (v > lureV) { lureV = v; lure = u; }
         }
       });
@@ -175,7 +175,9 @@
     if (!v.regular && win != null && !items.includes(win)) pay -= RULES.baitSwitch;
     const survives = g >= h.strike;
     const hp = E.heroHp(state);
-    const capChance = Math.min(1, m / hp);
+    // the most damage captures: a big Menace that survives the counterattack is the one that counts
+    const finisher = m >= hp * 0.45;
+    const capChance = (survives || finisher) ? Math.min(1, Math.max(0, (m - 3) / 9)) : 0.05;
     let fame = Math.min(m, hp) * 0.6 + capChance * (RULES.captureFame + 1 + 1.2 * Math.min(r, 4));
     const payKept = survives ? pay : pay - 0.5 * (1 - capChance) * pay;
     if (!survives) fame -= 1.5; // losing the customer to Prison
@@ -201,7 +203,7 @@
     const buy = []; let gold = seat.gold;
     const last = state.round >= RULES.rounds;
     const want = (k, cond) => { if (!last && cond && !seat.upgrades[k] && gold >= D.UPGRADES[k].cost) { buy.push(k); gold -= D.UPGRADES[k].cost; } };
-    want('rope', seat.regular && seat.regular.super && gold >= 8);
+    want('rope', seat.regular && (seat.regular.visits || 0) >= 1 && gold >= 8);
     want('back', seat.stock.length >= RULES.stockLimit - 1 && gold >= 5);
     want('neon', (p === PERSONALITIES.tony && gold >= 7) || (p.neonEarly && gold >= 6));
     want('fence', p === PERSONALITIES.ledger && state.round <= 2 && gold >= 6);

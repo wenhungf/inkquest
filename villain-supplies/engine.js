@@ -39,9 +39,10 @@
   function card(state, uid) { const c = state.cards[uid]; return c.kind === 'legend' ? LEGEND[c.id] : ITEM[c.id]; }
   function isLegend(state, uid) { return state.cards[uid].kind === 'legend'; }
   function price(state, uid) { return uid == null ? 0 : card(state, uid).price; }
-  function villainStats(v) { // v = {id, super}
-    const d = VILLAIN[v.id], s = v.super ? 1 : 0;
-    return { m: d.m + s, g: d.g + s, r: d.r + s, budget: d.budget + (v.super ? D.SUPER_BUDGET : 0), style: d.style };
+  // v = {id, visits}: a Regular's budget grows each time they come back
+  function villainStats(v) {
+    const d = VILLAIN[v.id];
+    return { m: d.m, g: d.g, r: d.r, budget: d.budget + RULES.loyalBudget * (v.visits || 0), style: d.style };
   }
   function stockLimit(seat) { return seat.upgrades.back ? RULES.backRoomLimit : RULES.stockLimit; }
   function hero(state) { return HERO[state.heroes[state.round - 1]]; }
@@ -62,7 +63,7 @@
       v: 1, seed: (opts.seed >>> 0) || 1, rng: (opts.seed >>> 0) || 1,
       round: 0, phase: 'setup', step: 0,
       cards: {}, itemDeck: [], itemDiscard: [], legendDeck: [], lot: [], lotAdded: false,
-      villainDeck: [], prison: [],
+      villainDeck: [], prison: [], retired: [],
       seats: names.map(name => ({
         name, gold: RULES.startGold, fame: 0, stock: [], regular: null, upgrades: {}, prisons: 0,
         fameFrom: { damage: 0, capture: 0, monologue: 0, late: 0 },
@@ -89,8 +90,8 @@
     return state.itemDeck.pop();
   }
   function drawVillain(state) {
-    if (!state.villainDeck.length) { // prison break: everyone locked up is back on the street
-      state.villainDeck = shuffle(state, state.prison); state.prison = [];
+    if (!state.villainDeck.length) { // prison break: everyone locked up, or gone to gloat, is back on the street
+      state.villainDeck = shuffle(state, state.prison.concat(state.retired)); state.prison = []; state.retired = [];
       log(state, { t: 'prison-break' });
     }
     return state.villainDeck.pop();
@@ -305,7 +306,7 @@
       state.seats[r].regular = reg; state.seats[s].regular = null;
       log(state, { t: 'poach', from: s, to: r, villain: reg.id });
     }
-    state.served = state.seats.map(seat => (seat.regular ? { id: seat.regular.id, super: seat.regular.super, regular: true } : null));
+    state.served = state.seats.map(seat => (seat.regular ? { id: seat.regular.id, visits: seat.regular.visits, regular: true } : null));
     // new villains, biggest budget first: a window in the villain's own style wins,
     // otherwise the priciest window; ties go to the Neon Sign, then the shop with less fame
     const open = state.seats.map((_, s) => s).filter(s => !state.served[s]);
@@ -317,7 +318,7 @@
         (wstyle(b) === style) - (wstyle(a) === style) || wp(b) - wp(a) ||
         (state.seats[b].upgrades.neon ? 1 : 0) - (state.seats[a].upgrades.neon ? 1 : 0) ||
         state.seats[a].fame - state.seats[b].fame || tie(state, a, b));
-      state.served[left[0]] = { id: vid, super: false, regular: false };
+      state.served[left[0]] = { id: vid, visits: 0, regular: false };
     }
     log(state, { t: 'window', windows: state.windows.map(u => (u ? state.cards[u].id : null)), served: state.served.map(v => v.id) });
     state.phase = 'outfit';
@@ -346,8 +347,13 @@
       const r = res[f.seat];
       if (hp <= 0) { r.late = true; const late = Math.floor(f.m / 2); add(state, f.seat, 'late', late); continue; }
       const dmg = Math.min(f.m, hp); hp -= f.m; r.damage = dmg; add(state, f.seat, 'damage', Math.min(Math.floor(dmg / RULES.damagePerFame), RULES.damageFameCap));
-      if (hp <= 0) { capturer = f.seat; r.captured = true; continue; }
-      if (h.strike > f.g) r.defeated = true;
+      if (hp > 0 && h.strike > f.g) r.defeated = true;
+    }
+    // the hero falls: the villain who did the most damage, and is still standing, takes the credit
+    if (hp <= 0) {
+      const can = order.filter(f => !res[f.seat].defeated && res[f.seat].damage > 0);
+      can.sort((a, b) => res[b.seat].damage - res[a.seat].damage || state.seats[a.seat].fame - state.seats[b.seat].fame || tie(state, a.seat, b.seat));
+      if (can.length) { capturer = can[0].seat; res[capturer].captured = true; }
     }
     state.showdown = { order: order.map(f => f.seat), fighters: fs, results: res, heroHp: Math.max(0, hp), capturer };
     log(state, { t: 'showdown', hero: h.id, order: order.map(f => ({ seat: f.seat, m: f.m, g: f.g, r: f.r })), capturer, results: res });
@@ -400,8 +406,9 @@
       if (r.defeated) pay = Math.floor(pay / 2);
       seat.gold += pay; r.paid = pay;
       if (r.defeated) { state.prison.push(v.id); seat.regular = null; seat.prisons += 1; }
-      else if (r.captured) seat.regular = { id: v.id, super: true };
-      else seat.regular = { id: v.id, super: v.super };
+      // the capturer leaves town with the hero (off to the lair to gloat); everyone else comes back
+      else if (r.captured) { state.retired.push(v.id); seat.regular = null; }
+      else seat.regular = { id: v.id, visits: (v.visits || 0) + 1 };
     });
     log(state, { t: 'payday', paid: state.showdown.results.map(r => r.paid), haggled: state.showdown.results.map(r => !!r.haggled) });
     state.phase = 'upgrade';
@@ -432,7 +439,7 @@
     state.phase = 'end';
     const scores = state.seats.map((seat, s) => ({
       seat: s, name: seat.name,
-      score: seat.fame + Math.floor(seat.gold / RULES.goldPerFame) + (seat.regular && seat.regular.super ? RULES.superRegularFame : 0),
+      score: seat.fame + Math.floor(seat.gold / RULES.goldPerFame),
       fame: seat.fame, gold: seat.gold, prisons: seat.prisons,
     }));
     const ranked = scores.slice().sort((a, b) => b.score - a.score || b.gold - a.gold || a.prisons - b.prisons);
