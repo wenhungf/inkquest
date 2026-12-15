@@ -165,6 +165,8 @@ button{font:inherit;color:inherit}
 .dots{margin-top:2px}.dot{appearance:none;aspect-ratio:1;border-radius:50%;border:3px solid #0006;cursor:pointer;min-height:34px}
 .dot.on{border-color:#fff;box-shadow:0 0 0 2px var(--yel)}
 .rail .tag.rdy{color:#7fe08a}
+#netStep{font:700 15px/1.5 var(--zh);color:var(--ink);margin:0;text-align:center}#netStep:empty{display:none}
+#netMsg.bad{color:#ff9d8f}
 .card .big.code{font:400 54px/1 var(--disp);letter-spacing:.2em;color:var(--yel)}
 @media (max-height:600px) and (orientation:landscape){
   .setupBody{gap:6px}.mybot{padding:4px 10px}.mybot img{width:56px;height:56px}
@@ -292,7 +294,7 @@ button{font:inherit;color:inherit}
 
 <div class="modal" id="endm"><div class="card"><div class="big" id="endTtl"></div><p id="endMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="endMenu" data-t="menu"></button><button class="btn pri" id="endAgain" data-t="again"></button></div></div></div>
 <div class="modal" id="quitm"><div class="card"><h3 data-t="quitQ"></h3><p id="quitMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="quitNo" data-t="keep"></button><button class="btn pri" id="quitYes" data-t="leave"></button></div></div></div>
-<div class="modal" id="netm"><div class="card"><h3 id="netTtl"></h3><div class="big code" id="netCode"></div><p id="netMsg" style="text-align:center"></p><div class="btns"><button class="btn" id="netCancel"></button><button class="btn pri" id="netRetry" hidden></button></div></div></div>
+<div class="modal" id="netm"><div class="card"><h3 id="netTtl"></h3><div class="big code" id="netCode"></div><p id="netMsg" style="text-align:center"></p><p id="netStep"></p><div class="btns"><button class="btn" id="netCancel"></button><button class="btn pri" id="netRetry" hidden></button></div></div></div>
 <div class="modal" id="helpm"><div class="card help" id="helpBody"></div></div>
 <div class="modal" id="setm"><div class="card"><h3 data-t="settings"></h3><div class="set" id="setBody"></div><button class="btn" id="setClose" data-t="close"></button></div></div>
 <script src="../tools/versus/versus.js"></script>
