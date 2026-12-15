@@ -22,7 +22,7 @@ const ORDER = ['t', 'j', 's', 'c', 'n'];
 const ORG = { DE: ['德國', 'Germany'], US: ['美國', 'USA'], SU: ['蘇聯', 'USSR'], RU: ['俄羅斯', 'Russia'], UK: ['英國', 'UK'], JP: ['日本', 'Japan'], FR: ['法國', 'France'], IT: ['義大利', 'Italy'], SE: ['瑞典', 'Sweden'], TW: ['台灣', 'Taiwan'], IL: ['以色列', 'Israel'], KR: ['韓國', 'S. Korea'], HR: ['克羅埃西亞', 'Croatia'], EU: ['歐洲多國', 'Europe'], AL: ['同盟國', 'Allies'], AX: ['軸心國', 'Axis'], OT: ['其他', 'Other'] };
 
 const T = {
-  zh: { vsAI: '對戰電腦', resume: '繼續上一場對戰', net: '連線對戰', netSub: '一人一台', netRole: '房間', create: '建立房間', join: '加入房間', myName: '你的名字', code: '房間號碼', codeHint: '輸入對方畫面上的 4 位數號碼', waitJoin: '請對方打開「連線對戰」，選「加入房間」，輸入這個號碼。', connecting: '連線中…', noRoom: '找不到這個房間，請確認號碼，或請對方重新建立房間。', netFail: '連不上配對伺服器，請檢查網路再試一次。', lost: '連線中斷了', retrying: '正在重新連線…', waitBack: '等 {p} 重新連上…', oppLeft: '{p} 離開了這場對戰。', oppPicking: '{p} 正在選數值…', oppPicked: '{p} 選了「{s}」', waitHost: '等房主開下一局…', cancel: '取消', leave: '離開', retry: '再試一次', reconnect: '重新連線', turnRule: '誰來選數值', ruleW: '贏的人繼續選', ruleA: '兩人輪流選', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
+  zh: { vsAI: '對戰電腦', resume: '繼續上一場對戰', net: '連線對戰', netSub: '一人一台', netRole: '房間', create: '建立房間', join: '加入房間', myName: '你的名字', code: '房間號碼', codeHint: '輸入對方畫面上的 4 位數號碼', waitJoin: '請對方打開「連線對戰」，選「加入房間」，輸入這個號碼。', connecting: '連線中…', noRoom: '找不到這個房間，請確認號碼，或請對方重新建立房間。', netFail: '連不上配對伺服器，請檢查網路再試一次。', lost: '連線中斷了', retrying: '正在重新連線…', waitBack: '等 {p} 重新連上…', oppLeft: '{p} 離開了這場對戰。', oppPicking: '{p} 正在選數值…', oppPicked: '{p} 選了「{s}」', waitHost: '等房主開下一局…', cancel: '取消', leave: '離開', retry: '再試一次', reconnect: '重新連線', stepServer: '1/3　正在連上配對伺服器…', stepFind: '2/3　伺服器連上了，正在找房間…', stepRoom: '3/3　找到房間了，正在跟對方的裝置直接連線…', stepGuest: '對方找到房間了，正在跟對方的裝置直接連線…', stepRetry: '還在繼續試…', directFail: '找到房間了，但兩台裝置之間無法直接連線，可能是這個網路擋住了。可以換個網路再試，例如兩台都連同一個Wi-Fi。', turnRule: '誰來選數值', ruleW: '贏的人繼續選', ruleA: '兩人輪流選', hot: '雙人對戰', hotSub: '同一台輪流玩', gallery: '卡片圖鑑', settings: '設定', chooseDeck: '選擇牌組', diff: '電腦難度', d0: '新兵', d1: '士官', d2: '將軍', names: '玩家名稱', length: '對戰長度', l10: '10 回合', l20: '20 回合', l0: '收完全部', start: '開戰！',
     rules: '玩法：雙方各翻開最上面那張牌，輪到的人選一項數值來比大小（標「低者勝」的比誰小）。贏的人把兩張牌都收走，下一回合由誰選數值，可以在「誰來選數值」設定。平手時兩張牌放進底池，下一回合的贏家一起拿走。時間到或有人牌收光，牌多的人獲勝。',
     round: '第 {n} 回合', roundOf: '第 {n}/{m} 回合', pot: '底池 {n}', yourPick: '輪到你了，選一項數值來挑戰！', aiThink: '電腦思考中…', aiPicked: '電腦選了「{s}」', pickFor: '{p}，選一項數值！', next: '下一回合', seeResult: '看結果',
     winRound: '{p} 贏了這回合！', tieRound: '平手！兩張牌進底池', handTo: '請把裝置交給', ready: '我準備好了', hideNote: '另一位玩家不可以偷看喔！', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} 獲勝！', drawTxt: '雙方平分秋色', again: '再玩一次', menu: '回主選單', quitQ: '要離開這場對戰嗎？', yes: '離開', no: '繼續玩',
@@ -31,7 +31,7 @@ const T = {
     installTip: '用Safari的「分享 → 加入主畫面」安裝這個遊戲，收藏、戰績和對戰進度才會一直保存，沒網路也能玩。', musicS: '音樂', sfxS: '音效', recAI: '對電腦：{w} 勝 {l} 敗 {t} 和', recNet: '連線對戰：{w} 勝 {l} 敗 {t} 和',
     about: '數值整理自公開資料，經過四捨五入；現代戰車裝甲這類機密數據是估計值。照片來自Wikimedia Commons，作者與授權請在圖鑑中點「原圖與作者」查看。InkQuest製作，第⁠{b}⁠版。', resetRec: '清除戰績', resetSure: '再按一次確定清除', resetDone: '戰績已清除', rec: '戰績：{w} 勝 {l} 敗 {t} 和', p1: '玩家一', p2: '玩家二', cpu: '電腦', me: '你',
     empty: '還沒有收藏的卡片。在圖鑑點開卡片，按「收藏」就會出現在這裡。', origin: '國家', side: '陣營', year: '年份', ace: '王牌', inService: '服役', since: '年起', cards: '張', vs: 'VS' },
-  en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'One device each', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', reconnect: 'Reconnect', turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
+  en: { vsAI: 'Play the computer', resume: 'Continue last battle', net: 'Two devices', netSub: 'One device each', netRole: 'Room', create: 'Create a room', join: 'Join a room', myName: 'Your name', code: 'Room code', codeHint: 'Enter the 4-digit code shown on the other screen', waitJoin: 'Ask the other player to open Two devices, choose Join a room and enter this code.', connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the other player to create a new room.", netFail: "Can't reach the matchmaking server. Check the internet connection and try again.", lost: 'Connection lost', retrying: 'Reconnecting…', waitBack: 'Waiting for {p} to reconnect…', oppLeft: '{p} left the battle.', oppPicking: '{p} is picking a stat…', oppPicked: '{p} picked "{s}"', waitHost: 'Waiting for the host to start the next game…', cancel: 'Cancel', leave: 'Leave', retry: 'Try again', reconnect: 'Reconnect', stepServer: '1/3  Reaching the matchmaking server…', stepFind: '2/3  Server reached. Looking for the room…', stepRoom: '3/3  Room found. Connecting directly to the other device…', stepGuest: 'The other player found the room. Connecting directly…', stepRetry: 'Still trying…', directFail: "Found the room, but the two devices couldn't connect directly. This network may be blocking it. Try another network, such as the same Wi-Fi on both.", turnRule: 'Who picks the stat', ruleW: 'Winner picks again', ruleA: 'Take turns', hot: 'Two players', hotSub: 'Take turns on one device', gallery: 'Card gallery', settings: 'Settings', chooseDeck: 'Choose a deck', diff: 'Computer level', d0: 'Recruit', d1: 'Sergeant', d2: 'General', names: 'Player names', length: 'Game length', l10: '10 rounds', l20: '20 rounds', l0: 'Winner takes all', start: 'Battle!',
     rules: 'How to play: both players turn over their top card. Whoever has the turn picks a stat, and the higher number wins (for stats marked "low wins," the lower number wins). The winner takes both cards. Who picks next round depends on the "Who picks the stat" setting. On a draw, both cards go into the pot for the next winner. When time runs out or someone runs out of cards, the player with more cards wins.',
     round: 'Round {n}', roundOf: 'Round {n}/{m}', pot: 'Pot {n}', yourPick: 'Your turn! Pick a stat to battle.', aiThink: 'Computer is thinking…', aiPicked: 'Computer picked "{s}"', pickFor: '{p}, pick a stat!', next: 'Next round', seeResult: 'See result',
     winRound: '{p} wins the round!', tieRound: 'Draw! Both cards go to the pot', handTo: 'Pass the device to', ready: "I'm ready", hideNote: 'No peeking, other player!', gameWin: 'VICTORY', gameLose: 'DEFEAT', gameTie: 'DRAW', champ: '{p} wins!', drawTxt: 'Evenly matched', again: 'Play again', menu: 'Main menu', quitQ: 'Leave this battle?', yes: 'Leave', no: 'Keep playing',
@@ -139,7 +139,7 @@ const ICON = {
   globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
   off: '<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
 };
-const BUILD = 10; // bump with every published build, together with the cache name in sw.js
+const BUILD = 11; // bump with every published build, together with the cache name in sw.js
 function applyLang() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant-TW' : 'en';
   $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
@@ -432,6 +432,7 @@ const NET = Versus({
     else netSend({ t: 'hello', name: G && G.mode === 'net' ? G.names[1] : guestName() });
   },
   onMessage: m => onNet(m),
+  onStep: step => netStep(step),
   onLost: role => {
     if (role === 'host') netModal(t('lost'), '', t('waitBack', { p: G.names[1] }), t('menu'), () => netHost(NET.code), t('reconnect'));
     else netModal(t('lost'), '', t('retrying'), t('menu'), () => netJoin(NET.code), t('reconnect'));
@@ -439,12 +440,25 @@ const NET = Versus({
 });
 function netModal(title, code, msg, cancelLabel, retry, retryLabel) {
   $('#netTtl').textContent = title; $('#netCode').textContent = code || ''; $('#netMsg').textContent = msg || '';
+  $('#netMsg').classList.remove('bad'); $('#netStep').textContent = '';
   $('#netCancel').textContent = cancelLabel || t('cancel');
   $('#netRetry').hidden = !retry; $('#netRetry').onclick = retry || null;
   $('#netRetry').textContent = retryLabel || t('retry');
   $('#netm').classList.add('on');
 }
 const netHide = () => $('#netm').classList.remove('on');
+// Which step the connection is on, so a failure says where it stopped. A failed direct link stays on screen in red
+// while the guest keeps trying, and the step line shows the current attempt.
+function netStep(step) {
+  if (!$('#netm').classList.contains('on')) return;
+  const line = { server: 'stepServer', find: 'stepFind', room: 'stepRoom', guest: 'stepGuest' }[step];
+  if (line) $('#netStep').textContent = t(line);
+  if (step === 'direct-failed' || step === 'server-failed') {
+    $('#netMsg').textContent = t(step === 'direct-failed' ? 'directFail' : 'netFail');
+    $('#netMsg').classList.add('bad');
+    if (step === 'direct-failed') $('#netStep').textContent = t('stepRetry');
+  }
+}
 // In a game, the dialog's left button only goes back to the menu: the battle stays saved for 繼續上一場對戰.
 $('#netCancel').onclick = () => { const inGame = G && G.mode === 'net'; NET.teardown(); netHide(); if (inGame) { G = null; show('home'); } };
 const netSend = m => NET.send(m);

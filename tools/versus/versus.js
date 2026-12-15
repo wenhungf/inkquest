@@ -17,11 +17,17 @@
 //   onConnect: role => {},             // a link is up: host has a guest, guest has found the host
 //   onMessage: m => {},                // every game message (ping and hi are handled here)
 //   onLost: role => {},                // the link died during a game; reconnecting has already started
+//   onStep: step => {},                // optional, for the connecting screen: 'server' (reaching the matchmaking
+//                                      // server), 'find' (server reached, guest looking for the room), 'room' (guest:
+//                                      // the host answered, connecting device to device), 'guest' (host: a guest found
+//                                      // the room), 'direct-failed' (the devices could not reach each other: the network
+//                                      // blocks direct links and no relay got through), 'server-failed'
 // });
 // await NET.host(resumeCode?) -> 'ok' | 'resumed' | 'fail' | 'stale'   (new room: NET.code holds the code)
 // await NET.join(code, onNoRoom?) -> 'ok' | 'fail'
 // NET.send(m), NET.teardown(), NET.back() (the game shows the link as restored)
 // NET.role 'host' | 'join', NET.code, NET.lost, NET.pending (a game message held until the player is ready),
+// NET.route after a link: 'host' (same local network), 'srflx'/'prflx' (through the internet) or 'relay' (relay server).
 // NET.deaf (tests only: true acts like a frozen page). Test server: open the game with ?peer=127.0.0.1:9000.
 (function () {
   const here = (document.currentScript && document.currentScript.src) || '';
@@ -41,16 +47,51 @@
     if (q) { const [host, port] = q.split(':'); Object.assign(o, { host, port: +port || 9000, path: '/', secure: false }); }
     return o;
   }
-  const dropConn = c => { try { c && c.close(); } catch (e) {} };
+  const dropConn = c => { if (!c) return; c._dead = true; try { c.close(); } catch (e) {} };
 
   window.Versus = function (opt) {
     const nop = () => {};
     const inGame = opt.inGame, ended = opt.ended || (() => false);
-    const onConnect = opt.onConnect || nop, onMessage = opt.onMessage || nop, onLost = opt.onLost || nop;
+    const onConnect = opt.onConnect || nop, onMessage = opt.onMessage || nop, onLost = opt.onLost || nop, onStep = opt.onStep || nop;
     const hostId = (code, s) => `${opt.prefix}${code}-h${s}`;
     const N = { role: 'host', peer: null, conn: null, dials: [], code: '', pending: null, last: 0, hb: null,
       loopT: null, lobbyT: null, gen: 0, lost: false, deaf: false, registering: null };
 
+    // Watch one connection's WebRTC link: when the other side has answered through the server, and whether the
+    // direct link then fails. A link to a host address that nobody holds never gets an answer and is ignored.
+    function watchLink(c, side) {
+      c._t0 = Date.now();
+      let tries = 0;
+      const attach = () => {
+        const pc = c.peerConnection;
+        if (!pc) { if (tries++ < 20) setTimeout(attach, 50); return; }
+        const failed = () => { if (c._failed || c.open) return; c._failed = true; if (!N.conn || N.conn === c) onStep('direct-failed'); };
+        const answered = () => {
+          if (c._answered || !pc.remoteDescription) return;
+          c._answered = Date.now();
+          if (side === 'join' && !N.conn) onStep('room');
+          // Browsers can sit in "checking" for a long time without ever saying "failed": give the link 20 seconds.
+          setTimeout(failed, 20000);
+        };
+        pc.addEventListener('signalingstatechange', () => { if (pc.signalingState === 'stable') answered(); });
+        pc.addEventListener('iceconnectionstatechange', () => {
+          const st = pc.iceConnectionState;
+          if (st === 'failed') failed();
+          if (st === 'connected' || st === 'completed') noteRoute(pc);
+        });
+        answered();
+      };
+      attach();
+    }
+    async function noteRoute(pc) {
+      try {
+        const stats = await pc.getStats(); let pair = null;
+        stats.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = stats.get(r.selectedCandidatePairId); });
+        if (!pair) stats.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = pair || r; });
+        const local = pair && stats.get(pair.localCandidateId);
+        if (local) N.route = local.candidateType;
+      } catch (e) {}
+    }
     function send(m) { if (N.deaf) return; try { if (N.conn && N.conn.open) N.conn.send(m); } catch (e) {} }
     function teardown() {
       N.gen++; clearInterval(N.hb); clearTimeout(N.loopT); clearTimeout(N.lobbyT);
@@ -96,6 +137,8 @@
     }
     function wireHostPeer(p) {
       p.on('connection', c => {
+        if (!N.conn) onStep('guest');
+        watchLink(c, 'host');
         c.on('open', () => {
           if (N.peer !== p) return dropConn(c);
           if (N.conn && N.conn !== c) dropConn(N.conn); // the guest came back on a new connection
@@ -120,6 +163,7 @@
         if (c === N.conn) receive(m);
       });
       c.on('close', () => {
+        c._dead = true;
         if (c === N.conn) { N.conn = null; if (inGame() && !ended()) linkLost(); }
       });
       c.on('error', () => {});
@@ -145,10 +189,12 @@
     }
     // Guest: one random address; dial all three host addresses and keep whichever the host answers on.
     async function join(code, onNoRoom) {
-      try { await loadPeer(); } catch (e) { return 'fail'; }
+      onStep('server');
+      try { await loadPeer(); } catch (e) { onStep('server-failed'); return 'fail'; }
       teardown(); const gen = N.gen;
       N.role = 'join'; N.code = code;
-      if (onNoRoom) N.lobbyT = setTimeout(() => { if (gen === N.gen && !N.conn) onNoRoom(); }, 12000);
+      // "No room" only when no host address answered at all; a room that answered but can't link is a direct-link failure.
+      if (onNoRoom) N.lobbyT = setTimeout(() => { if (gen === N.gen && !N.conn && !N.dials.some(c => c._answered)) onNoRoom(); }, 12000);
       dialLoop(gen);
       return 'ok';
     }
@@ -157,18 +203,23 @@
       N.dials = [];
       for (let s = 1; s <= 3; s++) {
         const c = N.peer.connect(hostId(N.code, s), { reliable: true, serialization: 'json' });
-        N.dials.push(c); wireData(c);
+        N.dials.push(c); wireData(c); watchLink(c, 'join');
       }
+    }
+    // The host answered and the devices are still working out a direct link (over a phone carrier or through a relay
+    // this can take well over 7 seconds): let it finish instead of cancelling it with a fresh dial.
+    function linkInProgress() {
+      return N.dials.some(c => c._answered && !c._failed && !c._dead && !c.open && Date.now() - c._answered < 25000);
     }
     function dialLoop(gen) {
       if (gen !== N.gen) return;
       if (!N.conn) {
         if (!N.peer || N.peer.destroyed) {
           const p = N.peer = new Peer(peerOpts());
-          p.on('open', () => { if (N.peer === p && !N.conn) dialAll(); });
+          p.on('open', () => { if (N.peer === p && !N.conn) { onStep('find'); dialAll(); } });
           p.on('disconnected', () => { if (N.peer === p && !p.destroyed) setTimeout(() => { try { p.reconnect(); } catch (e) {} }, 1500); });
-          p.on('error', e => { if (N.peer === p && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { try { p.destroy(); } catch (x) {} } });
-        } else if (N.peer.open) dialAll();
+          p.on('error', e => { if (N.peer === p && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { onStep('server-failed'); try { p.destroy(); } catch (x) {} } });
+        } else if (N.peer.open && !linkInProgress()) dialAll();
       }
       clearTimeout(N.loopT);
       N.loopT = setTimeout(() => dialLoop(gen), 7000);

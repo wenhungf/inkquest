@@ -1,7 +1,7 @@
 {
   "name": "鋼鐵王牌 Steel Aces",
   "short_name": "鋼鐵王牌",
-  "description": "戰車、戰機、軍艦、跑車與二戰國家的比大小卡牌遊戲 / A Top Trumps-style card battle game",
+  "description": "150張戰車、戰機、軍艦、跑車和二戰國家卡片，翻開來選一項數值比大小。可以對戰電腦，也可以兩台手機連線對打。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,8 +10,21 @@
   "theme_color": "#14181b",
   "lang": "zh-Hant-TW",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -5,6 +5,14 @@
 <title>鋼鐵王牌 Steel Aces</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="color-scheme" content="dark">
+<meta name="description" content="150張戰車、戰機、軍艦、跑車和二戰國家卡片，翻開來選一項數值比大小。可以對戰電腦，也可以兩台手機連線對打。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wenhungf.github.io/inkquest/steel-aces/">
+<meta property="og:title" content="鋼鐵王牌 Steel Aces">
+<meta property="og:description" content="150張戰車、戰機、軍艦、跑車和二戰國家卡片，翻開來選一項數值比大小。可以對戰電腦，也可以兩台手機連線對打。">
+<meta property="og:image" content="https://wenhungf.github.io/inkquest/steel-aces/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14181b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -252,6 +260,8 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
 .box p{margin:0}
 .row2{display:flex;gap:10px}
 .row2 .btn{flex:1}
+#netStep{font:700 15px/1.5 var(--zh);color:var(--ink);margin:0}#netStep:empty{display:none}
+#netMsg.bad{color:#ff9d8f}
 #resetRec.arm{background:#c8352b;border-color:transparent;color:#fff}
 #viewer .box{width:min(96vw,980px);display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}
 #viewer .vcard{display:flex;align-items:center;gap:8px}
@@ -294,6 +304,7 @@ background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc
   <h3 id="netTtl"></h3>
   <div id="netCode" style="font:700 64px/1 var(--num);letter-spacing:.18em;color:var(--gold)"></div>
   <p id="netMsg" class="muted"></p>
+  <p id="netStep"></p>
   <div class="row2"><button class="btn ghost" id="netCancel"></button><button class="btn pri" id="netRetry" data-t="retry" hidden></button></div>
 </div></div>
 
