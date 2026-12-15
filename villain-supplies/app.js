@@ -8,7 +8,7 @@
   const VIL = Object.fromEntries(D.VILLAINS.map(v => [v.id, v]));
   const HER = Object.fromEntries(D.HEROES.map(h => [h.id, h]));
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 3;
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 4;
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -65,7 +65,8 @@
       again: '再開一家店', home: '回主選單', quit: '要離開嗎？店會存起來，下次可以繼續。', leave: '離開', stay: '繼續玩',
       newRound: '第 {n} 回合', heroArrives: '本週的英雄是{h}', go: '開始批貨',
       peekTip: '長按卡片，可以看英文名字。',
-      level: '電腦難度', lv: { easy: '小販', normal: '老闆' }, musicT: '音樂', sfxT: '音效',
+      level: '電腦難度', lv: { easy: '小販', normal: '老闆', hard: '黑市大亨' },
+      kingpin: '黑市大亨名聲在外：三家對手開局各有 4 點名聲。英雄也比較耐打，每位體力 +1。', musicT: '音樂', sfxT: '音效',
       rec: '戰績（{lv}）：第一名 {a} · 第二名 {b} · 第三名 {c} · 第四名 {d}', place: '你是第 {n} 名',
       about: 'InkQuest製作，第{b}版。', resetRec: '清除戰績', resetSure: '再點一次就清除', resetDone: '戰績已清除',
       best: '年度最佳反派', bestCaught: '抓到{h}', bestFame: '名聲 +{n}', bestWhen: '{shop} · 第 {r} 回合', bestSave: '存成圖片', bestFoot: '反派補給站 · InkQuest',
@@ -124,7 +125,8 @@
       again: 'Open another shop', home: 'Main menu', quit: 'Leave? Your shop is saved, and you can carry on later.', leave: 'Leave', stay: 'Keep playing',
       newRound: 'Round {n}', heroArrives: 'This week\'s hero is {h}', go: 'Start the wholesale',
       peekTip: 'Press and hold a card to see its Chinese name.',
-      level: 'Computer level', lv: { easy: 'Peddler', normal: 'Shopkeeper' }, musicT: 'Music', sfxT: 'Sound',
+      level: 'Computer level', lv: { easy: 'Peddler', normal: 'Shopkeeper', hard: 'Kingpin' },
+      kingpin: 'Kingpins\' reputations precede them: each rival shop starts with 4 fame. The heroes are tougher too, with 1 extra HP each.', musicT: 'Music', sfxT: 'Sound',
       rec: 'Record ({lv}): 1st {a} · 2nd {b} · 3rd {c} · 4th {d}', place: 'You finished {n}',
       about: 'Made by InkQuest. Build {b}.', resetRec: 'Clear record', resetSure: 'Tap again to clear', resetDone: 'Record cleared',
       best: 'Villain of the Year', bestCaught: 'Captured {h}', bestFame: 'Fame +{n}', bestWhen: '{shop} · Round {r}', bestSave: 'Save picture', bestFoot: 'Villain Supplies · InkQuest',
@@ -154,6 +156,11 @@
   const REC = (() => { try { return JSON.parse(localStorage.getItem(RECKEY)) || {}; } catch (e) { return {}; } })();
   const saveRec = () => { try { localStorage.setItem(RECKEY, JSON.stringify(REC)); } catch (e) { /* private mode */ } };
   const recLine = lv => { const r = REC[lv] || [0, 0, 0, 0]; return t('rec', { lv: t('lv.' + lv), a: r[0], b: r[1], c: r[2], d: r[3] }); };
+  // the record as four drawn awards: gold, silver and bronze cups, and a ribbon for 4th
+  const cup = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="${c}" stroke="#2b2622" stroke-width="1.4"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10" fill="none" stroke="#2b2622" stroke-width="1.6"/><rect x="10.8" y="12.5" width="2.4" height="4" fill="#2b2622"/><rect x="7.5" y="16.5" width="9" height="3.6" rx="1" fill="${c}" stroke="#2b2622" stroke-width="1.4"/></svg>`;
+  const ribbon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13l-3 9 4-2 2 3 2-8zM16 13l3 9-4-2-2 3-2-8z" fill="#2a8c82" stroke="#2b2622" stroke-width="1.2"/><circle cx="12" cy="9" r="6.5" fill="#2a8c82" stroke="#2b2622" stroke-width="1.4"/><circle cx="12" cy="9" r="3.6" fill="#f4ecd8" stroke="#2b2622" stroke-width="1"/></svg>`;
+  const recHTML = lv => { const r = REC[lv] || [0, 0, 0, 0], icons = [cup('#e0a526'), cup('#c9ccd1'), cup('#b5703f'), ribbon];
+    return `<b>${esc(t('lv.' + lv))}</b>` + r.map((n, i) => `<span>${icons[i]}${n}</span>`).join(''); };
   // your place: shops still tied after every tie-break share the better place
   function myPlace(res) {
     const sc = s => res.scores[s], same = (a, b) => sc(a).score === sc(b).score && sc(a).gold === sc(b).gold && sc(a).prisons === sc(b).prisons;
@@ -177,6 +184,9 @@
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const bots = [null, ...pool.slice(0, 3)];
     const state = E.newGame({ seed: (Math.random() * 4294967295) >>> 0, names: ['you', ...bots.slice(1)] });
+    const L = B.LEVELS[S.level] || {};
+    if (L.heroBonus) state.heroBonus = L.heroBonus;
+    if (L.headFame) for (let i = 1; i < 4; i++) state.seats[i].fame += L.headFame;
     G = { state, bots, level: S.level, logAt: state.log.length, startFame: state.seats.map(s => s.fame), queue: [{ k: 'round' }], truck: Math.floor(Math.random() * 4), snap: null, best: null };
     runBots(); save(); show('game'); render();
   }
@@ -256,7 +266,7 @@
     return `<div class="card ${o.kind} ${o.cls || ''}" data-lang="${lang}" data-wintag="${t('phase.window')}"${o.uid ? ` data-uid="${o.uid}"` : ''} data-peek="${esc(o.peek)}"><div class="hd"><span>${esc(o.head)}</span><span>${esc(o.head2)}</span></div>${pn}${o.price != null ? `<div class="price">${o.price}</div>` : ''}<div class="nm">${esc(o.name)}</div><div class="st">${stats}</div></div>`;
   }
   function heroBig(h) {
-    return `<div class="bigcard hero" data-lang="${lang}" data-peek="${esc(nm(h, other()))}"><div class="hd"><span>${esc(t('hero'))}</span><span>${esc(t('round', { n: h.tier }))}</span></div><div class="pn" style="background:#14110f"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div class="nm" style="text-shadow:.9cqi .6cqi 0 #d9533b">${esc(nm(h))}</div><div class="sub">${t('weak')} <b>${t('style.' + h.weak)}</b> · ${t('resist')} <b>${t('style.' + h.resist)}</b></div><div class="ft"><div>${t('hp')}<b>${h.hp}</b></div><div>${t('strike')}<b>${h.strike}</b></div><div>${t('escape')}<b>${h.escape}</b></div></div></div>`;
+    return `<div class="bigcard hero" data-lang="${lang}" data-peek="${esc(nm(h, other()))}"><div class="hd"><span>${esc(t('hero'))}</span><span>${esc(t('round', { n: h.tier }))}</span></div><div class="pn" style="background:#14110f"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div class="nm" style="text-shadow:.9cqi .6cqi 0 #d9533b">${esc(nm(h))}</div><div class="sub">${t('weak')} <b>${t('style.' + h.weak)}</b> · ${t('resist')} <b>${t('style.' + h.resist)}</b></div><div class="ft"><div>${t('hp')}<b>${h.hp + ((G && G.state.heroBonus) || 0)}</b></div><div>${t('strike')}<b>${h.strike}</b></div><div>${t('escape')}<b>${h.escape}</b></div></div></div>`;
   }
   function openModal(html) { const m = $('modal'); m.innerHTML = html; m.hidden = false; }
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').hidden = true; });
@@ -305,7 +315,7 @@
     $('g-me').innerHTML = `${t('gold')} <b>${seats[0].gold}</b> · ${t('fame')} <b>${seats[0].fame}</b>`;
     $('b-lang2').textContent = lang === 'zh' ? 'EN' : '中';
     const h = E.hero(st);
-    $('g-hero').innerHTML = `<div class="thumb"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div><div class="hn">${esc(nm(h))}</div><div class="hs">${t('hp')} ${h.hp} · ${t('strike')} ${h.strike} · ${t('escape')} ${h.escape} · ${t('weak')}${lang === 'en' ? ' ' : ''}${t('style.' + h.weak)} · ${t('resist')}${lang === 'en' ? ' ' : ''}${t('style.' + h.resist)}</div></div>`;
+    $('g-hero').innerHTML = `<div class="thumb"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div><div class="hn">${esc(nm(h))}</div><div class="hs">${t('hp')} ${E.heroHp(st)} · ${t('strike')} ${h.strike} · ${t('escape')} ${h.escape} · ${t('weak')}${lang === 'en' ? ' ' : ''}${t('style.' + h.weak)} · ${t('resist')}${lang === 'en' ? ' ' : ''}${t('style.' + h.resist)}</div></div>`;
     $('g-rivals').innerHTML = [1, 2, 3].map(s => {
       const seat = seats[s], reg = seat.regular;
       const marks = (seat.upgrades.neon ? `<span class="mk">${lang === 'zh' ? '霓虹' : 'Neon'}</span>` : '') + (seat.upgrades.rope ? `<span class="mk">${lang === 'zh' ? '圍繩' : 'Rope'}</span>` : '');
@@ -462,7 +472,7 @@
     const st = G.state;
     if (q.k === 'round') {
       const h = E.hero(st);
-      main(`<h2>${t('newRound', { n: st.round })}</h2><p class="hint">${t('heroArrives', { h: nm(h) })}</p><div style="display:flex;justify-content:center;margin:12px 0">${heroBig(h)}</div>`);
+      main(`<h2>${t('newRound', { n: st.round })}</h2><p class="hint">${t('heroArrives', { h: nm(h) })}</p>${st.round === 1 && st.heroBonus ? `<p class="hint"><b>${t('kingpin')}</b></p>` : ''}<div style="display:flex;justify-content:center;margin:12px 0">${heroBig(h)}</div>`);
       foot(`<button class="btn go" id="act">${t('go')}</button>`); $('act').onclick = nextReveal; return;
     }
     if (q.k === 'auction') {
@@ -519,7 +529,8 @@
 
   function showdownReveal(q) {
     const e = q.e, h = HER[e.hero], served = G.state.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
-    let hp = h.hp, fell = false; const steps = [];
+    const H0 = h.hp + (G.state.heroBonus || 0);
+    let hp = H0, fell = false; const steps = [];
     steps.push({ txt: t('sdStart', { h: nm(h), n: hp }), hp });
     for (const f of e.order) {
       const r = e.results[f.seat], v = nm(VIL[served[f.seat]]), who = shortName(f.seat);
@@ -535,13 +546,13 @@
     else steps.push({ txt: t('freeH', { h: nm(h) }), hp, cls: 'warn' });
     const g = q.gear || ['g', 0];
     steps.push({ txt: g[0] === 'g' ? W[lang].gear[g[1]] : W[lang].gearSlot[g[1]], hp: steps[steps.length - 1].hp, cls: 'aside' });
-    main(`<h2>${t('sdH', { h: nm(h) })}</h2><div class="panel dark"><div class="hpbar"><i id="hpb" style="width:100%"></i></div><div id="hpn" style="font:15px var(--slab)">${h.hp} / ${h.hp}</div><ul class="log" id="sdl"></ul></div>`);
+    main(`<h2>${t('sdH', { h: nm(h) })}</h2><div class="panel dark"><div class="hpbar"><i id="hpb" style="width:100%"></i></div><div id="hpn" style="font:15px var(--slab)">${H0} / ${H0}</div><ul class="log" id="sdl"></ul></div>`);
     let i = 0;
     const step = quiet => {
       if (i >= steps.length) { clearInterval(ui.timer); $('act').textContent = t('next'); $('act').onclick = nextReveal; return; }
       const s = steps[i++];
       $('sdl').insertAdjacentHTML('beforeend', `<li class="${s.cls || ''}">${esc(s.txt)}</li>`);
-      $('hpb').style.width = (100 * s.hp / h.hp) + '%'; $('hpn').textContent = s.hp + ' / ' + h.hp;
+      $('hpb').style.width = (100 * s.hp / H0) + '%'; $('hpn').textContent = s.hp + ' / ' + H0;
       if (s.s && quiet !== true) sfx(s.s);
     };
     foot(`<button class="btn go" id="act">${t('skip')}</button>`);
@@ -627,13 +638,13 @@
     show('home'); clearInterval(ui.timer);
     $('h-tag').textContent = t('tag'); $('h-logo').textContent = t('title'); $('h-sub').textContent = t('sub');
     $('h-art').innerHTML = `<svg viewBox="0 0 280 200">${ART['swivel-throne'] || ''}</svg>`;
-    $('b-new').textContent = t('newGame'); $('b-how').textContent = t('how'); $('b-lang').textContent = t('langBtn'); $('b-set').textContent = t('settings');
+    $('b-new').textContent = t('newGame'); $('b-how').textContent = t('how'); $('b-lang').textContent = lang === 'zh' ? 'EN' : '中文'; $('b-set').textContent = t('settings');
     $('b-cont').textContent = t('cont'); $('b-cont').hidden = !load();
     $('h-lvl').innerHTML = `<span class="tag">${t('level')}</span><div class="seg">${Object.keys(B.LEVELS).map(k => `<button data-lv="${k}" class="${S.level === k ? 'on' : ''}">${t('lv.' + k)}</button>`).join('')}</div>`;
     $('h-lvl').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.level = b.dataset.lv; saveSet(); sfx('tap'); goHome(); });
-    $('h-rec').textContent = recLine(S.level);
-    $('tMusic').textContent = t('musicT') + '：' + (S.music ? t('set.on') : t('set.off')); $('tMusic').classList.toggle('on', S.music);
-    $('tSfx').textContent = t('sfxT') + '：' + (S.sfx ? t('set.on') : t('set.off')); $('tSfx').classList.toggle('on', S.sfx);
+    $('h-rec').innerHTML = recHTML(S.level); $('h-rec').setAttribute('aria-label', recLine(S.level));
+    $('tMusic').textContent = t('musicT'); $('tMusic').classList.toggle('on', S.music);
+    $('tSfx').textContent = t('sfxT'); $('tSfx').classList.toggle('on', S.sfx);
     if (AU) AU.track('title');
   }
   const HOW = {
@@ -682,7 +693,7 @@
       };
       let recArm = 0;
       $('s-rec').onclick = () => {
-        if (recArm && Date.now() - recArm < 3000) { Object.keys(REC).forEach(k => delete REC[k]); saveRec(); $('s-rec').textContent = t('resetDone'); $('s-rec').disabled = true; if (!G) $('h-rec').textContent = recLine(S.level); return; }
+        if (recArm && Date.now() - recArm < 3000) { Object.keys(REC).forEach(k => delete REC[k]); saveRec(); $('s-rec').textContent = t('resetDone'); $('s-rec').disabled = true; if (!G) $('h-rec').innerHTML = recHTML(S.level); return; }
         recArm = Date.now(); $('s-rec').textContent = t('resetSure');
       };
       $('s-close').onclick = () => { $('modal').hidden = true; if (!G) goHome(); };

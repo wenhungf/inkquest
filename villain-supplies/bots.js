@@ -40,10 +40,11 @@
     return state.seats.map((seat, i) => (i !== s && seat.regular && !seat.upgrades.rope) ? V[seat.regular.id].style : null).filter(Boolean);
   }
 
-  // Computer levels. Peddler (easy): 30% of moves are random and bids are lower; a stand-in player wins 45%.
-  // Shopkeeper (normal): the bots as tuned; 25%. A hard level isn't here yet: shopping for the hero's weakness,
-  // other tuning and a gold head start all left the player at 23-29% (see test/levels.js and the README).
-  const LEVELS = { easy: { slip: 0.3, bidScale: 0.6 }, normal: {} };
+  // Computer levels (measured with test/levels.js: how often a stand-in player wins).
+  // Peddler (easy): 30% of moves are random and bids are lower; 45%. Shopkeeper (normal): the bots as tuned; 25%.
+  // Kingpin (hard): the bots play as Shopkeepers, but every hero has +1 HP and each rival shop opens with 4 fame; 17.5%.
+  // Smarter play didn't work as a hard level: tuning left the player at 23-29%.
+  const LEVELS = { easy: { slip: 0.3, bidScale: 0.6 }, normal: {}, hard: { heroBonus: 1, headFame: 4 } };
   const hardP = {};
   function decideAt(state, req, name, level, rnd) {
     const L = LEVELS[level] || {}; rnd = rnd || Math.random;

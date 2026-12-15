@@ -47,7 +47,7 @@
   function stockLimit(seat) { return seat.upgrades.back ? RULES.backRoomLimit : RULES.stockLimit; }
   function hero(state) { return HERO[state.heroes[state.round - 1]]; }
   // Each round has its own tier of heroes, so the printed HP is the fighting HP.
-  function heroHp(state) { return hero(state).hp; }
+  function heroHp(state) { return hero(state).hp + (state.heroBonus || 0); } // heroBonus: Kingpin level
   // A villain's Menace against this hero: up in the hero's weak style, down in its resisted style.
   function menaceVs(h, style, m) {
     if (style === h.weak) m += RULES.weakBonus;
