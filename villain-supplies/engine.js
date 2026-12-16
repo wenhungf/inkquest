@@ -150,7 +150,7 @@
   //   window   {item: uid|null}                    a stock card to display, or none
   //   outfit   {items: [uid]}                      one per slot (legendaries fill any free slot), within budget
   //   speak    {act: 'speak'|'stop'}
-  //   reroll   {act: 'reroll'|'stop'}              spend a Dramatic Pause, or bank now
+  //   reroll   {act: 'reroll'|'stop'}              the Pause is already spent: reroll, or bank now
   //   upgrade  {buy: [key], fence: uid|null}       keys of D.UPGRADES; fence needs the Fence upgrade
   function submit(state, seat, choice) {
     const req = requests(state).find(r => r.seat === seat);
@@ -368,7 +368,7 @@
   function resolveMonologue(state, c) {
     const m = state.mono, lines = RULES.lineFame.length;
     if (c.act === 'stop') return endMonologue(state, false);
-    if (c.act === 'speak') m.line += 1; else m.pauses -= 1; // reroll keeps the same line
+    if (c.act === 'speak') m.line += 1; // a reroll keeps the same line; its pause was spent when the roll went red
     const roll = d6(state); m.rolls.push(roll);
     const escapes = roll !== 6 && roll <= escapeAt(state, m.line);
     if (!escapes) {
@@ -377,7 +377,8 @@
       if (m.line >= lines) return endMonologue(state, false);
       return; // wait for the next speak/stop
     }
-    if (m.pauses > 0) { m.stage = 'escape'; return; } // wait for reroll/stop
+    // a red roll spends a Dramatic Pause at once (the moment freezes), then the shop chooses: reroll or bank
+    if (m.pauses > 0) { m.pauses -= 1; m.stage = 'escape'; return; }
     endMonologue(state, true);
   }
 

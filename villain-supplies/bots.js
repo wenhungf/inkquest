@@ -209,7 +209,7 @@
     const line = req.type === 'speak' ? req.line + 1 : req.line;
     const gain = RULES.lineFame[line - 1];
     const banked = RULES.captureFame + req.gained;
-    const pauses = req.type === 'speak' ? req.pauses : req.pauses - 1; // a reroll spends one now
+    const pauses = req.pauses; // at a reroll, the Pause for this roll is already spent
     const pFail = req.type === 'speak' ? Math.pow(pEsc, pauses + 1) : pEsc * Math.pow(pEsc, pauses);
     const go = (1 - pFail) * gain * p.risk > pFail * banked;
     if (req.type === 'speak') return { act: go ? 'speak' : 'stop' };

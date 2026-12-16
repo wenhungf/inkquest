@@ -10,7 +10,7 @@
   const ITM = Object.fromEntries(D.ITEMS.map(c => [c.id, c])), LEG = Object.fromEntries(D.LEGENDARIES.map(c => [c.id, c]));
   const FL = window.VSFlavour || {};
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 6;
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 7;
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -51,9 +51,9 @@
       gear: ['反派的裝備，從來撐不過一集。', '英雄離開前，順手把東西全拆了。', '保固？黑市哪來的保固。', '裝備全毀，歡迎下次再來。', '不知道誰又按到自爆按鈕了。'],
       gearSlot: { lair: '基地又炸了。反派的基地哪次沒炸？', henchmen: '嘍囉們全都領便當了。' },
       next: '繼續', skip: '跳過', tapFast: '點一下畫面，可以加快播放',
-      st: { start: '{h}登場！', hit: '{v}出手！', prison: '{v}被抓進監獄！', hold: '{v}擋住了反擊！', falls: '{h}倒下了！', cap: '{v}抓走了英雄！', nocap: '沒人能把英雄帶走！', free: '{h}全身而退！', late: '{v}來晚了。', yours: '你的反派', strikeTag: '反擊 {n}', held: '擋住了', jail: '送進監獄', safe: '安全！ +{n}', alarm: '英雄要逃了！', bank: '帶走！', fled: '逃走了！', pause: '戲劇性停頓', escFaces: '骰到 {f} 英雄就逃走', nextFaces: '下一句：骰到 {f} 英雄就逃走', monoFame: '獨白名聲', thisLine: '這句', nextLine: '下一句', speaks: '{v}開始獨白！' },
+      st: { start: '{h}登場！', hit: '{v}出手！', prison: '{v}被抓進監獄！', hold: '{v}擋住了反擊！', falls: '{h}倒下了！', cap: '{v}抓走了英雄！', nocap: '沒人能把英雄帶走！', free: '{h}全身而退！', late: '{v}來晚了。', yours: '你的反派', strikeTag: '反擊 {n}', held: '擋住了', jail: '送進監獄', safe: '安全！ +{n}', alarm: '英雄要逃了！', paused: '戲劇性停頓！', left: '還剩 {n} 次', stakeLeft: '這次停頓救了你。還剩 {n} 次停頓。', stakeLeft1: '這次停頓救了你。還剩 1 次停頓。', stakeNone: '停頓用完了。再骰到 {f}，英雄就逃走。', bank: '帶走！', fled: '逃走了！', pause: '戲劇性停頓', escFaces: '骰到 {f} 英雄就逃走', nextFaces: '下一句：骰到 {f} 英雄就逃走', monoFame: '獨白名聲', thisLine: '這句', nextLine: '下一句', speaks: '{v}開始獨白！' },
       monoH: '反派獨白', monoHint: '每多講一句，名聲加得更多，英雄也更可能逃走。骰到 {k} 以下英雄就逃了，骰到 6 一定安全。',
-      speak: '再講一句', stop: '「帶走！」', reroll: '戲劇性停頓，重擲', line: '第 {n} 句', gained: '目前獨白名聲 +{n}',
+      speak: '再講一句', stop: '「帶走！」', reroll: '重擲', line: '第 {n} 句', gained: '目前獨白名聲 +{n}',
       pauseLeft: '還有 {n} 次戲劇性停頓', escaped: '英雄逃走了！', safe: '安全！', escapeNow: '骰到 {r}，英雄要逃了！',
       banked: '收工。抓到英雄 +4，獨白 +{n}。', fled: '英雄逃走了，抓捕和獨白的名聲都沒了。', botMono: '{v}（{who}）開始獨白',
       payH: '結帳', fate: { cap: '抓到英雄', esc: '英雄逃走', def: '進監獄', late: '來晚了', ok: '全身而退' },
@@ -115,9 +115,9 @@
       gear: ['Villain gear never survives the episode.', 'On the way out, the hero smashed everything.', 'Warranty? This is the black market.', 'All gear destroyed. Do come again.', 'Someone leaned on the self-destruct button again.'],
       gearSlot: { lair: 'The lair blew up. They always do.', henchmen: 'The henchmen have all been written out of the script.' },
       next: 'Next', skip: 'Skip', tapFast: 'Tap the screen to speed up',
-      st: { start: '{h} takes the stage!', hit: '{v} attacks!', prison: '{v} goes to Prison!', hold: '{v} holds against the strike!', falls: '{h} goes down!', cap: '{v} takes the hero!', nocap: 'Nobody can take the hero away!', free: '{h} walks away!', late: '{v} arrives too late.', yours: 'Your villain', strikeTag: 'Strike {n}', held: 'Held!', jail: 'PRISON', safe: 'Safe! +{n}', alarm: 'Breaking free!', bank: 'Take them away!', fled: 'Escaped!', pause: 'Dramatic Pauses', escFaces: 'Roll {f} and the hero escapes', nextFaces: 'Next line: roll {f} and the hero escapes', monoFame: 'Monologue fame', thisLine: 'this line', nextLine: 'next line', speaks: '{v} begins to monologue!' },
+      st: { start: '{h} takes the stage!', hit: '{v} attacks!', prison: '{v} goes to Prison!', hold: '{v} holds against the strike!', falls: '{h} goes down!', cap: '{v} takes the hero!', nocap: 'Nobody can take the hero away!', free: '{h} walks away!', late: '{v} arrives too late.', yours: 'Your villain', strikeTag: 'Strike {n}', held: 'Held!', jail: 'PRISON', safe: 'Safe! +{n}', alarm: 'Breaking free!', paused: 'Dramatic Pause!', left: '{n} left', stakeLeft: 'The Pause saved you. {n} Pauses left.', stakeLeft1: 'The Pause saved you. 1 Pause left.', stakeNone: 'No Pauses left. Roll {f} and the hero escapes.', bank: 'Take them away!', fled: 'Escaped!', pause: 'Dramatic Pauses', escFaces: 'Roll {f} and the hero escapes', nextFaces: 'Next line: roll {f} and the hero escapes', monoFame: 'Monologue fame', thisLine: 'this line', nextLine: 'next line', speaks: '{v} begins to monologue!' },
       monoH: 'The Monologue', monoHint: 'Each line pays more fame, and makes the hero likelier to escape. A roll of {k} or less frees the hero; a 6 is always safe.',
-      speak: 'One more line', stop: '"Take them away!"', reroll: 'Dramatic Pause: reroll', line: 'Line {n}', gained: 'Monologue fame so far +{n}',
+      speak: 'One more line', stop: '"Take them away!"', reroll: 'Reroll', line: 'Line {n}', gained: 'Monologue fame so far +{n}',
       pauseLeft: '{n} Dramatic Pauses left', escaped: 'The hero escaped!', safe: 'Safe!', escapeNow: 'Rolled {r}. The hero is breaking free!',
       banked: 'Banked. Capture +4, monologue +{n}.', fled: 'The hero escaped: no capture or monologue fame.', botMono: '{v} ({who}) begins to monologue',
       payH: 'Payday', fate: { cap: 'captured', esc: 'hero escaped', def: 'to Prison', late: 'too late', ok: 'walked away' },
@@ -467,9 +467,11 @@
     const escAt = Math.min(5, req.escapeAt);
     const used = total - m.pauses;
     let overlay = '';
-    if (last != null) overlay = bad ? ovl('alarm', t('st.alarm')) : ovl('safe', t('st.safe', { n: RULES.lineFame[m.line - 1] }));
+    if (last != null) overlay = bad ? ovl('paused', t('st.paused')) : ovl('safe', t('st.safe', { n: RULES.lineFame[m.line - 1] }));
+    const fTxt = escAt <= 1 ? '1' : '1–' + escAt;
+    const stake = bad ? (m.pauses > 0 ? t(m.pauses === 1 ? 'st.stakeLeft1' : 'st.stakeLeft', { n: m.pauses }) : t('st.stakeNone', { f: fTxt })) : '';
     main(monoHTML({ vid, item: ui.rz && ui.rz.round === st.round ? ui.rz.item : (ui.rz = { round: st.round, item: rizzItem(st, 0) }).item, heroId: h.id,
-      line: showLine, escAt, roll: last != null ? last : 0, bad, next: last != null && !bad, total, used, glow: bad, gained: m.gained, lineFame: req.type === 'speak' ? RULES.lineFame[lineNo - 1] : RULES.lineFame[m.line - 1], overlay }));
+      line: showLine, escAt, roll: last != null ? last : 0, bad, next: last != null && !bad, total, used, just: bad, stake, stakeBad: bad && m.pauses === 0, gained: m.gained, lineFame: req.type === 'speak' ? RULES.lineFame[lineNo - 1] : RULES.lineFame[m.line - 1], overlay }));
     const go = act => { sfx('dice'); choose({ act }); const s2 = G.state; if (s2.phase === 'monologue' && E.requests(s2).some(q => q.type === 'reroll')) setTimeout(() => sfx('escape'), 380); };
     if (req.type === 'speak') { foot(`<button class="btn" id="stop">${t('stop')}</button><button class="btn go" id="go">${t('speak')}</button>`); $('go').onclick = () => go('speak'); }
     else { foot(`<button class="btn" id="stop">${t('stop')}</button><button class="btn alt" id="go">${t('reroll')}</button>`); $('go').onclick = () => go('reroll'); }
@@ -531,14 +533,23 @@
     if (q.k === 'showdown') return showdownReveal(q);
     if (q.k === 'mono') return monoReveal(q);
     if (q.k === 'monoDone') {
-      // your monologue is over: the stamp, then the result in one line
+      // your monologue is over. If it ended on a roll (an escape, or a safe fifth line), that roll lands first, then the stamp.
       const e = q.e, heroE = HER[G.state.heroes[e.round - 1]], served = G.state.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
       const sd = G.state.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), total = sd ? (sd.order.find(o => o.seat === 0) || {}).r || 0 : 0;
-      $('game').classList.add('staged');
-      main(monoHTML({ vid: served[0], item: ui.rz && ui.rz.round === e.round ? ui.rz.item : q.rz, heroId: heroE.id, line: '', escAt: heroE.escape, total, used: total - e.pausesLeft, gained: e.escaped ? 0 : e.gained, free: e.escaped,
-        overlay: (e.escaped ? ovl('fled', t('st.fled')) : ovl('bank', t('st.bank'))) + `<div class="say mono">${esc(e.escaped ? t('fled') : t('banked', { n: e.gained }))}</div>` }));
-      sfx(e.escaped ? 'escape' : 'capture');
-      foot(`<button class="btn go" id="act">${t('next')}</button>`); $('act').onclick = () => { $('game').classList.remove('staged'); nextReveal(); }; return;
+      const item = ui.rz && ui.rz.round === e.round ? ui.rz.item : q.rz, used = total - e.pausesLeft;
+      const last = e.rolls[e.rolls.length - 1], at = Math.min(5, heroE.escape + e.lines - 1);
+      let before = 0, ln = 0, pb = false; for (const r of e.rolls) { if (!pb) ln++; const bad = r !== 6 && r <= Math.min(5, heroE.escape + ln - 1); if (!bad) before += RULES.lineFame[ln - 1]; pb = bad; }
+      const endedOnRoll = e.escaped || (e.lines >= RULES.lineFame.length && last != null && (last === 6 || last > at));
+      const beats = [];
+      if (endedOnRoll) beats.push({ roll: 1, s: 'dice' });
+      beats.push({ end: 1, s: e.escaped ? 'escape' : 'capture' });
+      playBeats(beats, b => {
+        if (b.roll) main(monoHTML({ vid: served[0], item, heroId: heroE.id, line: W[lang].lines[e.lines - 1], escAt: at, roll: last, bad: e.escaped, total, used, gained: e.escaped ? before : e.gained,
+          overlay: e.escaped ? ovl('alarm', t('st.alarm')) : ovl('safe', t('st.safe', { n: RULES.lineFame[e.lines - 1] })) }));
+        else main(monoHTML({ vid: served[0], item, heroId: heroE.id, line: '', escAt: endedOnRoll ? at : heroE.escape, roll: endedOnRoll ? last : 0, bad: e.escaped, total, used, gained: e.escaped ? 0 : e.gained, free: e.escaped,
+          overlay: (e.escaped ? ovl('fled', t('st.fled')) : ovl('bank', t('st.bank'))) + `<div class="say mono">${esc(e.escaped ? t('fled') : t('banked', { n: e.gained }))}</div>` }));
+      });
+      return;
     }
     if (q.k === 'payday') {
       const sd = q.sd, mono = q.mono;
@@ -642,12 +653,12 @@
   function monoHTML(o) {
     // o: vid, item, heroId, line, escAt, roll, bad, overlay, total, used, glow, gained, lineFame
     const faces = [1, 2, 3, 4, 5, 6].map(n => `<b class="${n <= o.escAt && n < 6 ? 'esc' : ''}${n === o.roll && !o.next ? ' cur' : ''}">${n}</b>`).join('');
-    const toks = Array.from({ length: o.total }, (_, i) => `<b class="${i < o.used ? 'used' : i === o.used && o.glow ? 'glow' : ''}">${lang === 'zh' ? '停' : 'P'}</b>`).join('');
+    const toks = Array.from({ length: o.total }, (_, i) => `<b class="${i < o.used ? 'used' : ''}${o.just && i === o.used - 1 ? ' just' : ''}">${lang === 'zh' ? '停' : 'P'}</b>`).join('') + `<em>${t('st.left', { n: o.total - o.used })}</em>`;
     return `<div class="mstage">${o.line ? `<div class="bubble">${esc(o.line)}</div>` : ''}
       <div class="mv">${sv(ART[o.vid] || '')}</div>${o.item ? `<div class="mitem">${sv(ART[o.item.id] || '')}<span class="rz">${t('R')} +${o.item.r}</span></div>` : ''}
       <div class="mh${o.free ? ' free' : ''}">${sv(heroArt(HER[o.heroId]))}<div class="bars"></div></div>${o.overlay || ''}</div>
       <div class="minfo"><div class="dice"><div class="d6 ${o.roll ? (o.bad ? 'bad' : 'ok') + ' rolled' : ''}">${dieFace(o.roll)}</div><div class="faces">${faces}</div><p>${t(o.next ? 'st.nextFaces' : 'st.escFaces', { f: o.escAt <= 1 ? '1' : '1–' + Math.min(5, o.escAt) })}</p></div>
-      ${o.total ? `<div class="tok"><span>${t('st.pause')}</span>${toks}</div>` : ''}
+      ${o.total ? `<div class="tok"><span>${t('st.pause')}</span>${toks}</div>` : ''}${o.stake ? `<div class="stake${o.stakeBad ? ' bad' : ''}">${esc(o.stake)}</div>` : ''}
       <div class="fame">${t('st.monoFame')} <b>+${o.gained}</b>${o.lineFame ? `　${t(o.next ? 'st.nextLine' : 'st.thisLine')} <b>+${o.lineFame}</b>` : ''}</div></div>`;
   }
   const ovl = (cls, txt) => `<div class="ovl ${cls}">${esc(txt)}</div>`;
@@ -658,10 +669,11 @@
     const sd = G.state.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), f = sd && sd.order.find(o => o.seat === e.seat), total = f ? f.r : 0;
     const beats = [{ intro: 1, s: null }]; let line = 0, prevBad = false, gained = 0, used = 0;
     for (const r of e.rolls) {
-      if (prevBad) used++; else line += 1;
+      if (!prevBad) line += 1;
       const at = Math.min(5, heroE.escape + line - 1), bad = r !== 6 && r <= at;
       if (!bad) gained += RULES.lineFame[line - 1];
-      beats.push({ line, at, roll: r, bad, gained, used, s: 'dice' });
+      const saved = bad && used < total; if (saved) used++;
+      beats.push({ line, at, roll: r, bad, saved, gained, used, s: bad && !saved ? 'escape' : 'dice' });
       prevBad = bad;
     }
     beats.push({ end: 1, s: e.escaped ? 'escape' : 'capture' });
@@ -669,7 +681,7 @@
       const L = b.line ? W[lang].lines[b.line - 1] : '';
       if (b.intro) main(monoHTML({ vid, item: q.rz, heroId: heroE.id, line: '', escAt: heroE.escape, total, used: 0, gained: 0, overlay: `<div class="say mono">${esc(t('st.speaks', { v: nm(VIL[vid]) }))}</div>` }));
       else if (b.end) main(monoHTML({ vid, item: q.rz, heroId: heroE.id, line: '', escAt: heroE.escape, total, used: e.rolls.length ? beats[beats.length - 2].used : 0, gained: e.escaped ? 0 : e.gained, free: e.escaped, overlay: e.escaped ? ovl('fled', t('st.fled')) : ovl('bank', t('st.bank')) }));
-      else main(monoHTML({ vid, item: q.rz, heroId: heroE.id, line: L, escAt: b.at, roll: b.roll, bad: b.bad, total, used: b.used, glow: b.bad && b.used < total, gained: b.gained, overlay: b.bad ? ovl('alarm', t('st.alarm')) : ovl('safe', t('st.safe', { n: RULES.lineFame[b.line - 1] })) }));
+      else main(monoHTML({ vid, item: q.rz, heroId: heroE.id, line: L, escAt: b.at, roll: b.roll, bad: b.bad, total, used: b.used, just: b.saved, gained: b.gained, overlay: b.saved ? ovl('paused', t('st.paused')) : b.bad ? ovl('alarm', t('st.alarm')) : ovl('safe', t('st.safe', { n: RULES.lineFame[b.line - 1] })) }));
     });
   }
 
