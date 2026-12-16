@@ -10,7 +10,7 @@
   const ITM = Object.fromEntries(D.ITEMS.map(c => [c.id, c])), LEG = Object.fromEntries(D.LEGENDARIES.map(c => [c.id, c]));
   const FL = window.VSFlavour || {};
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 5;
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 6;
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -50,7 +50,8 @@
       late: '{v}來晚了，只好在背景擺出陰森的表情（名聲 +{n}）。', freeH: '{h}全身而退，這回合沒人抓到。',
       gear: ['反派的裝備，從來撐不過一集。', '英雄離開前，順手把東西全拆了。', '保固？黑市哪來的保固。', '裝備全毀，歡迎下次再來。', '不知道誰又按到自爆按鈕了。'],
       gearSlot: { lair: '基地又炸了。反派的基地哪次沒炸？', henchmen: '嘍囉們全都領便當了。' },
-      next: '繼續', skip: '跳過',
+      next: '繼續', skip: '跳過', tapFast: '點一下畫面，可以加快播放',
+      st: { start: '{h}登場！', hit: '{v}出手！', prison: '{v}被抓進監獄！', hold: '{v}擋住了反擊！', falls: '{h}倒下了！', cap: '{v}抓走了英雄！', nocap: '沒人能把英雄帶走！', free: '{h}全身而退！', late: '{v}來晚了。', yours: '你的反派', strikeTag: '反擊 {n}', held: '擋住了', jail: '送進監獄', safe: '安全！ +{n}', alarm: '英雄要逃了！', bank: '帶走！', fled: '逃走了！', pause: '戲劇性停頓', escFaces: '骰到 {f} 英雄就逃走', nextFaces: '下一句：骰到 {f} 英雄就逃走', monoFame: '獨白名聲', thisLine: '這句', nextLine: '下一句', speaks: '{v}開始獨白！' },
       monoH: '反派獨白', monoHint: '每多講一句，名聲加得更多，英雄也更可能逃走。骰到 {k} 以下英雄就逃了，骰到 6 一定安全。',
       speak: '再講一句', stop: '「帶走！」', reroll: '戲劇性停頓，重擲', line: '第 {n} 句', gained: '目前獨白名聲 +{n}',
       pauseLeft: '還有 {n} 次戲劇性停頓', escaped: '英雄逃走了！', safe: '安全！', escapeNow: '骰到 {r}，英雄要逃了！',
@@ -113,7 +114,8 @@
       late: '{v} arrives too late and looms menacingly in the background (fame +{n}).', freeH: '{h} walks away. Nobody captures them this round.',
       gear: ['Villain gear never survives the episode.', 'On the way out, the hero smashed everything.', 'Warranty? This is the black market.', 'All gear destroyed. Do come again.', 'Someone leaned on the self-destruct button again.'],
       gearSlot: { lair: 'The lair blew up. They always do.', henchmen: 'The henchmen have all been written out of the script.' },
-      next: 'Next', skip: 'Skip',
+      next: 'Next', skip: 'Skip', tapFast: 'Tap the screen to speed up',
+      st: { start: '{h} takes the stage!', hit: '{v} attacks!', prison: '{v} goes to Prison!', hold: '{v} holds against the strike!', falls: '{h} goes down!', cap: '{v} takes the hero!', nocap: 'Nobody can take the hero away!', free: '{h} walks away!', late: '{v} arrives too late.', yours: 'Your villain', strikeTag: 'Strike {n}', held: 'Held!', jail: 'PRISON', safe: 'Safe! +{n}', alarm: 'Breaking free!', bank: 'Take them away!', fled: 'Escaped!', pause: 'Dramatic Pauses', escFaces: 'Roll {f} and the hero escapes', nextFaces: 'Next line: roll {f} and the hero escapes', monoFame: 'Monologue fame', thisLine: 'this line', nextLine: 'next line', speaks: '{v} begins to monologue!' },
       monoH: 'The Monologue', monoHint: 'Each line pays more fame, and makes the hero likelier to escape. A roll of {k} or less frees the hero; a 6 is always safe.',
       speak: 'One more line', stop: '"Take them away!"', reroll: 'Dramatic Pause: reroll', line: 'Line {n}', gained: 'Monologue fame so far +{n}',
       pauseLeft: '{n} Dramatic Pauses left', escaped: 'The hero escaped!', safe: 'Safe!', escapeNow: 'Rolled {r}. The hero is breaking free!',
@@ -223,9 +225,10 @@
       else if (e.t === 'showdown') {
         const slots = new Set(); (st.outfits || []).forEach(o => o.forEach(u => { if (!E.isLegend(st, u)) slots.add(E.card(st, u).slot); }));
         const lines = W.zh.gear.map((_, i) => ['g', i]).concat(Object.keys(W.zh.gearSlot).filter(k => slots.has(k)).map(k => ['s', k]));
-        G.queue.push({ k: 'showdown', e, gear: pickOne(lines) });
+        G.queue.push({ k: 'showdown', e, gear: pickOne(lines), rz: st.seats.map((_, sx) => rizzItem(st, sx)) });
       } else if (e.t === 'monologue') {
-        G.queue.push({ k: wasMono && e.seat === 0 ? 'monoDone' : 'mono', e });
+        const sdq = G.queue.find(x => x.k === 'showdown' && x.e.round === e.round);
+        G.queue.push({ k: wasMono && e.seat === 0 ? 'monoDone' : 'mono', e, rz: sdq ? sdq.rz[e.seat] : rizzItem(st, e.seat) });
         if (e.seat === 0 && !e.escaped) {
           const sd = st.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), dmg = sd ? sd.results[0].damage : 0;
           const lines = RULES.lineFame.reduce((n, f, i) => (RULES.lineFame.slice(0, i + 1).reduce((a, b) => a + b, 0) <= e.gained ? i + 1 : n), 0);
@@ -318,10 +321,11 @@
     }, 420);
   }
   function endPress() { clearTimeout(pressT); if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }
-  document.addEventListener('touchstart', e => { const p = e.touches[0]; startPress(e.target, p.clientX, p.clientY); }, { passive: true });
+  // a new touch clears the guard left by a long press (iOS may or may not send a click after it)
+  document.addEventListener('touchstart', e => { pressed = null; const p = e.touches[0]; startPress(e.target, p.clientX, p.clientY); }, { passive: true });
   document.addEventListener('touchmove', e => { const p = e.touches[0]; if (Math.hypot(p.clientX - px, p.clientY - py) > 10) endPress(); }, { passive: true });
-  // on touch, cancelling the touchend already stops the click, so the flag is cleared here; with a mouse the click handler below clears it
-  document.addEventListener('touchend', e => { endPress(); if (pressed) { e.preventDefault(); pressed = null; } }, { passive: false });
+  // iOS Safari can still send a click after a long press even when the touchend is cancelled, so the guard stays on until that click or the next touch
+  document.addEventListener('touchend', e => { endPress(); if (pressed) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchcancel', endPress);
   document.addEventListener('mousedown', e => startPress(e.target, e.clientX, e.clientY));
   document.addEventListener('mouseup', endPress);
@@ -344,7 +348,7 @@
     const rn = Math.min(st.round, RULES.rounds);
     $('g-ph').textContent = (lang === 'zh' ? '第' + rn + '回合' : 'R' + rn + '/' + RULES.rounds) + ' · ' + t('phase.' + ph);
     const seats = (G.snap && G.queue.length) ? G.snap : st.seats;
-    $('g-me').innerHTML = `${t('gold')} <b>${seats[0].gold}</b> · ${t('fame')} <b>${seats[0].fame}</b>`;
+    $('g-me').innerHTML = `${t('fame')} <b>${seats[0].fame}</b> · ${t('gold')} <b>${seats[0].gold}</b>`;
     $('b-lang2').textContent = lang === 'zh' ? 'EN' : '中';
     const h = E.hero(st);
     $('g-hero').innerHTML = `<div class="thumb"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div><div class="hn">${esc(nm(h))}</div><div class="hs">${t('hp')} ${E.heroHp(st)} · ${t('strike')} ${h.strike} · ${t('escape')} ${h.escape} · ${t('weak')} ${t('style.' + h.weak)} · ${t('resist')} ${t('style.' + h.resist)}</div></div>`;
@@ -359,7 +363,7 @@
 
   function render() {
     if (!G) return;
-    clearInterval(ui.timer);
+    clearInterval(ui.timer); clearTimeout(ui.timer); $('game').classList.remove('staged'); $('g-main').onclick = null;
     const st = G.state;
     if (!G.queue.length) G.snap = null;
     renderTop(); music();
@@ -454,19 +458,18 @@
   }
 
   function viewMono(req) {
-    const st = G.state, m = st.mono, h = E.hero(st), v = VIL[st.served[0].id];
-    const last = m.rolls[m.rolls.length - 1];
-    let rollHTML = '';
-    if (last != null) {
-      const bad = req.type === 'reroll';
-      rollHTML = `<p style="text-align:center"><span class="die roll ${bad ? 'bad' : 'good'}">${last}</span></p><p style="text-align:center" class="${bad ? 'warn' : 'ok'}">${bad ? t('escapeNow', { r: last }) : t('safe')}</p>`;
-    }
+    const st = G.state, m = st.mono, h = E.hero(st), vid = st.served[0].id;
+    $('game').classList.add('staged');
+    const sdq = st.log.filter(x => x.t === 'showdown' && x.round === st.round).pop(), total = sdq ? (sdq.order.find(o => o.seat === 0) || {}).r || 0 : m.pauses;
+    const last = m.rolls[m.rolls.length - 1], bad = req.type === 'reroll';
     const lineNo = req.type === 'speak' ? m.line + 1 : m.line;
-    const said = W[lang].lines.slice(0, req.type === 'reroll' ? m.line - 1 : m.line).map((l, i) => `<li>${t('line', { n: i + 1 })}：${esc(l)} <b>+${RULES.lineFame[i]}</b></li>`).join('');
-    main(`<h2>${t('monoH')}</h2><div class="panel dark"><div class="hn" style="font:900 17px var(--zh)">${esc(nm(v))} → ${esc(nm(h))}</div>
-      <ul class="log">${said}</ul>${rollHTML}
-      <p class="hint" style="color:#d8ccb4">${t('monoHint', { k: req.escapeAt })}</p>
-      <div class="kv"><span>${t('line', { n: lineNo })}</span><b>+${RULES.lineFame[lineNo - 1]}</b><span>${t('gained', { n: m.gained })}</span><b></b><span>${t('pauseLeft', { n: m.pauses })}</span><b></b></div></div>`);
+    const showLine = W[lang].lines[(last != null ? m.line : lineNo) - 1];
+    const escAt = Math.min(5, req.escapeAt);
+    const used = total - m.pauses;
+    let overlay = '';
+    if (last != null) overlay = bad ? ovl('alarm', t('st.alarm')) : ovl('safe', t('st.safe', { n: RULES.lineFame[m.line - 1] }));
+    main(monoHTML({ vid, item: ui.rz && ui.rz.round === st.round ? ui.rz.item : (ui.rz = { round: st.round, item: rizzItem(st, 0) }).item, heroId: h.id,
+      line: showLine, escAt, roll: last != null ? last : 0, bad, next: last != null && !bad, total, used, glow: bad, gained: m.gained, lineFame: req.type === 'speak' ? RULES.lineFame[lineNo - 1] : RULES.lineFame[m.line - 1], overlay }));
     const go = act => { sfx('dice'); choose({ act }); const s2 = G.state; if (s2.phase === 'monologue' && E.requests(s2).some(q => q.type === 'reroll')) setTimeout(() => sfx('escape'), 380); };
     if (req.type === 'speak') { foot(`<button class="btn" id="stop">${t('stop')}</button><button class="btn go" id="go">${t('speak')}</button>`); $('go').onclick = () => go('speak'); }
     else { foot(`<button class="btn" id="stop">${t('stop')}</button><button class="btn alt" id="go">${t('reroll')}</button>`); $('go').onclick = () => go('reroll'); }
@@ -528,9 +531,14 @@
     if (q.k === 'showdown') return showdownReveal(q);
     if (q.k === 'mono') return monoReveal(q);
     if (q.k === 'monoDone') {
-      const e = q.e;
-      main(`<h2>${t('monoH')}</h2><div class="panel dark"><p class="quote">${e.escaped ? t('escaped') : t('safe')}</p><p>${e.escaped ? t('fled') : t('banked', { n: e.gained })}</p></div>`);
-      sfx(e.escaped ? 'escape' : 'capture'); nextBtn(); return;
+      // your monologue is over: the stamp, then the result in one line
+      const e = q.e, heroE = HER[G.state.heroes[e.round - 1]], served = G.state.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
+      const sd = G.state.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), total = sd ? (sd.order.find(o => o.seat === 0) || {}).r || 0 : 0;
+      $('game').classList.add('staged');
+      main(monoHTML({ vid: served[0], item: ui.rz && ui.rz.round === e.round ? ui.rz.item : q.rz, heroId: heroE.id, line: '', escAt: heroE.escape, total, used: total - e.pausesLeft, gained: e.escaped ? 0 : e.gained, free: e.escaped,
+        overlay: (e.escaped ? ovl('fled', t('st.fled')) : ovl('bank', t('st.bank'))) + `<div class="say mono">${esc(e.escaped ? t('fled') : t('banked', { n: e.gained }))}</div>` }));
+      sfx(e.escaped ? 'escape' : 'capture');
+      foot(`<button class="btn go" id="act">${t('next')}</button>`); $('act').onclick = () => { $('game').classList.remove('staged'); nextReveal(); }; return;
     }
     if (q.k === 'payday') {
       const sd = q.sd, mono = q.mono;
@@ -559,60 +567,110 @@
     }
   }
 
+  // ---------- the stage: Showdown and Monologue, one beat at a time ----------
+  // Each beat: its animation (0.8 s), then one short sentence, held about 2.5 s in all. A tap ends the wait and starts
+  // the next beat, which still plays its animation, so tapping through runs about a second a beat. (STUDIO 02: the more a
+  // screen asks of your eyes, the less text it can carry at the same moment, so each beat says one thing.)
+  const BEAT = 2500;
+  function rizzItem(st, seat) {
+    // the villain's item with the most Rizz; a legendary beats a Swagger item on a tie, any other tie is random
+    const list = ((st.outfits || [])[seat] || []).map(u => ({ id: E.card(st, u).id, r: E.card(st, u).r, rank: E.isLegend(st, u) ? 2 : E.card(st, u).slot === 'swagger' ? 1 : 0 })).filter(x => x.r > 0);
+    if (!list.length) return null;
+    const top = Math.max(...list.map(x => x.r)), best = list.filter(x => x.r === top), rank = Math.max(...best.map(x => x.rank));
+    const pick = best.filter(x => x.rank === rank);
+    return pick[Math.floor(Math.random() * pick.length)];
+  }
+  const sv = (svg, cls) => `<svg viewBox="0 0 280 200" aria-hidden="true"${cls ? ` class="${cls}"` : ''}>${svg}</svg>`;
+  function playBeats(beats, draw) {
+    let i = 0;
+    $('game').classList.add('staged');
+    const next = () => {
+      clearTimeout(ui.timer);
+      if (i >= beats.length) return;
+      const b = beats[i++]; draw(b);
+      if (b.s) sfx(b.s);
+      if (i < beats.length) { foot(`<button class="tapnote" id="tapnote">${t('tapFast')}</button>`); $('tapnote').onclick = next; ui.timer = setTimeout(next, b.hold || BEAT); }
+      else { foot(`<button class="btn go" id="act">${t('next')}</button>`); $('act').onclick = () => { $('game').classList.remove('staged'); nextReveal(); }; }
+    };
+    $('g-main').onclick = () => { if (i < beats.length) next(); };
+    next();
+  }
   function showdownReveal(q) {
     const e = q.e, h = HER[e.hero], served = G.state.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
-    const H0 = h.hp + (G.state.heroBonus || 0);
-    let hp = H0, fell = false; const steps = [];
-    steps.push({ txt: t('sdStart', { h: nm(h), n: hp }), hp });
+    const H0 = h.hp + (G.state.heroBonus || 0), VN = seat => nm(VIL[served[seat]]);
+    ui.rz = { round: e.round, item: q.rz ? q.rz[0] : null };
+    let hp = H0, fell = false; const beats = [];
+    beats.push({ say: t('st.start', { h: nm(h) }), hp });
     for (const f of e.order) {
-      const r = e.results[f.seat], v = nm(VIL[served[f.seat]]), who = shortName(f.seat);
-      if (r.late) { steps.push({ txt: t('late', { v, n: Math.floor(f.m / 2) }), hp: 0 }); continue; }
-      hp = Math.max(0, hp - f.m);
-      steps.push({ txt: t('attack', { v, who, d: f.m }), hp, s: 'hit' });
-      if (hp <= 0 && !fell) { fell = true; steps.push({ txt: t('falls', { h: nm(h) }), hp: 0 }); }
-      else if (r.defeated) steps.push({ txt: t('strikeBack', { h: nm(h), v }), hp, cls: 'warn', s: 'prison' });
-      else if (hp > 0) steps.push({ txt: t('holds', { v }), hp });
+      const r = e.results[f.seat], vid = served[f.seat];
+      if (r.late) { beats.push({ say: t('st.late', { v: VN(f.seat) }), hp, vid, seat: f.seat, pose: 'late' }); continue; }
+      const before = hp; hp = Math.max(0, hp - f.m);
+      beats.push({ say: t('st.hit', { v: VN(f.seat) }), hp, lost: before - hp, vid, seat: f.seat, pose: 'in', flash: 1, pop: f.m, s: 'hit' });
+      if (hp <= 0 && !fell) { fell = true; beats.push({ say: t('st.falls', { h: nm(h) }), hp: 0, vid, seat: f.seat, pose: 'in', down: 1 }); }
+      else if (r.defeated) beats.push({ say: t('st.prison', { v: VN(f.seat) }), hp, vid, seat: f.seat, pose: 'out', strike: h.strike, stamp: 1, s: 'prison' });
+      else if (hp > 0) beats.push({ say: t('st.hold', { v: VN(f.seat) }), hp, vid, seat: f.seat, pose: 'in', strike: h.strike, held: 1 });
     }
-    if (e.capturer != null) steps.push({ txt: t('captured', { v: nm(VIL[served[e.capturer]]) }), hp: 0, cls: 'ok', s: 'capture' });
-    else if (fell) steps.push({ txt: t('noCapturer'), hp: 0, cls: 'warn' });
-    else steps.push({ txt: t('freeH', { h: nm(h) }), hp, cls: 'warn' });
+    if (e.capturer != null) beats.push({ say: t('st.cap', { v: VN(e.capturer) }), hp: 0, vid: served[e.capturer], seat: e.capturer, pose: 'in', down: 1, bars: 1, s: 'capture' });
+    else if (fell) beats.push({ say: t('st.nocap'), hp: 0, down: 1 });
+    else beats.push({ say: t('st.free', { h: nm(h) }), hp });
     const g = q.gear || ['g', 0];
-    steps.push({ txt: g[0] === 'g' ? W[lang].gear[g[1]] : W[lang].gearSlot[g[1]], hp: steps[steps.length - 1].hp, cls: 'aside' });
-    main(`<h2>${t('sdH', { h: nm(h) })}</h2><div class="panel dark"><div class="hpbar"><i id="hpb" style="width:100%"></i></div><div id="hpn" style="font:15px var(--slab)">${H0} / ${H0}</div><ul class="log" id="sdl"></ul></div>`);
-    let i = 0;
-    const step = quiet => {
-      if (i >= steps.length) { clearInterval(ui.timer); $('act').textContent = t('next'); $('act').onclick = nextReveal; return; }
-      const s = steps[i++];
-      $('sdl').insertAdjacentHTML('beforeend', `<li class="${s.cls || ''}">${esc(s.txt)}</li>`);
-      $('hpb').style.width = (100 * s.hp / H0) + '%'; $('hpn').textContent = s.hp + ' / ' + H0;
-      if (s.s && quiet !== true) sfx(s.s);
-    };
-    foot(`<button class="btn go" id="act">${t('skip')}</button>`);
-    $('act').onclick = () => { while (i < steps.length) step(true); step(true); };
-    step(); ui.timer = setInterval(step, 1100);
+    beats.push({ say: g[0] === 'g' ? W[lang].gear[g[1]] : W[lang].gearSlot[g[1]], hp: beats[beats.length - 1].hp, down: beats[beats.length - 1].down, bars: beats[beats.length - 1].bars, aside: 1 });
+    main(`<div class="stage" id="stg"><div class="hero-f" id="hf">${sv(heroArt(h))}<div class="bars"></div><div class="pop" id="pop"></div><div class="tag strike" id="stk"></div></div>
+      <div class="hpw"><div class="hpl"><span>${esc(nm(h))}</span><span>${t('hp')} <b id="hpn">${H0}</b> / ${H0}</span></div><div class="hpb"><i id="hpi" style="width:100%"></i><s id="hpl"></s></div></div>
+      <div class="vil" id="vl"></div><div class="say" id="say"></div></div>`);
+    playBeats(beats, b => {
+      const hf = $('hf'), vl = $('vl');
+      hf.classList.toggle('flash', !!b.flash); hf.classList.toggle('down', !!b.down); hf.classList.toggle('barred', !!b.bars);
+      if (b.flash) { hf.classList.remove('flash'); void hf.offsetWidth; hf.classList.add('flash'); }
+      $('pop').textContent = b.pop ? '−' + b.pop : ''; $('pop').className = 'pop' + (b.pop ? ' on' : '');
+      $('stk').textContent = b.strike ? t('st.strikeTag', { n: b.strike }) : ''; $('stk').className = 'tag strike' + (b.strike ? ' on' : '');
+      $('hpi').style.width = (100 * b.hp / H0) + '%'; $('hpn').textContent = b.hp;
+      const lost = $('hpl'); lost.style.left = (100 * b.hp / H0) + '%'; lost.style.width = b.lost ? (100 * b.lost / H0) + '%' : '0';
+      if (b.vid) {
+        const same = vl.dataset.vid === b.vid;
+        vl.dataset.vid = b.vid;
+        vl.className = 'vil ' + b.pose + (same ? ' stay' : '');
+        vl.innerHTML = sv(ART[b.vid] || '') + (b.seat === 0 ? `<span class="yours">${t('st.yours')}</span>` : '') + (b.stamp ? `<span class="stamp">${t('st.jail')}</span>` : '') + (b.held ? `<span class="held">${t('st.held')}</span>` : '');
+      } else if (!b.aside) { vl.className = 'vil'; vl.innerHTML = ''; vl.dataset.vid = ''; }
+      const sy = $('say'); sy.className = 'say' + (b.aside ? ' aside' : ''); sy.textContent = b.say; sy.style.animation = 'none'; void sy.offsetWidth; sy.style.animation = '';
+    });
   }
 
+  // ---------- the Monologue stage ----------
+  const PIPS = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] };
+  const dieFace = n => n ? PIPS[n].map(([x, y]) => `<u style="left:${25 + x * 25}%;top:${25 + y * 25}%"></u>`).join('') : '<b>?</b>';
+  function monoHTML(o) {
+    // o: vid, item, heroId, line, escAt, roll, bad, overlay, total, used, glow, gained, lineFame
+    const faces = [1, 2, 3, 4, 5, 6].map(n => `<b class="${n <= o.escAt && n < 6 ? 'esc' : ''}${n === o.roll && !o.next ? ' cur' : ''}">${n}</b>`).join('');
+    const toks = Array.from({ length: o.total }, (_, i) => `<b class="${i < o.used ? 'used' : i === o.used && o.glow ? 'glow' : ''}">${lang === 'zh' ? '停' : 'P'}</b>`).join('');
+    return `<div class="mstage">${o.line ? `<div class="bubble">${esc(o.line)}</div>` : ''}
+      <div class="mv">${sv(ART[o.vid] || '')}</div>${o.item ? `<div class="mitem">${sv(ART[o.item.id] || '')}<span class="rz">${t('R')} +${o.item.r}</span></div>` : ''}
+      <div class="mh${o.free ? ' free' : ''}">${sv(heroArt(HER[o.heroId]))}<div class="bars"></div></div>${o.overlay || ''}</div>
+      <div class="minfo"><div class="dice"><div class="d6 ${o.roll ? (o.bad ? 'bad' : 'ok') + ' rolled' : ''}">${dieFace(o.roll)}</div><div class="faces">${faces}</div><p>${t(o.next ? 'st.nextFaces' : 'st.escFaces', { f: o.escAt <= 1 ? '1' : '1–' + Math.min(5, o.escAt) })}</p></div>
+      ${o.total ? `<div class="tok"><span>${t('st.pause')}</span>${toks}</div>` : ''}
+      <div class="fame">${t('st.monoFame')} <b>+${o.gained}</b>${o.lineFame ? `　${t(o.next ? 'st.nextLine' : 'st.thisLine')} <b>+${o.lineFame}</b>` : ''}</div></div>`;
+  }
+  const ovl = (cls, txt) => `<div class="ovl ${cls}">${esc(txt)}</div>`;
   function monoReveal(q) {
+    // a rival's monologue, replayed beat by beat
     const e = q.e, served = G.state.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
-    const heroE = HER[G.state.heroes[e.round - 1]], v = nm(VIL[served[e.seat]]);
-    // replay the rolls: a roll after a safe line is a new line, after an escape roll it's a reroll
-    const steps = []; let line = 0, prevBad = false;
+    const heroE = HER[G.state.heroes[e.round - 1]], vid = served[e.seat];
+    const sd = G.state.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), f = sd && sd.order.find(o => o.seat === e.seat), total = f ? f.r : 0;
+    const beats = [{ intro: 1, s: null }]; let line = 0, prevBad = false, gained = 0, used = 0;
     for (const r of e.rolls) {
-      if (!prevBad) line += 1;
+      if (prevBad) used++; else line += 1;
       const at = Math.min(5, heroE.escape + line - 1), bad = r !== 6 && r <= at;
-      steps.push({ html: `${prevBad ? '↻ ' : ''}${t('line', { n: line })}：${esc(W[lang].lines[line - 1])} <span class="die ${bad ? 'bad' : 'good'}" style="width:30px;height:30px;font-size:16px;vertical-align:middle">${r}</span>`, s: 'dice' });
+      if (!bad) gained += RULES.lineFame[line - 1];
+      beats.push({ line, at, roll: r, bad, gained, used, s: 'dice' });
       prevBad = bad;
     }
-    steps.push({ html: `<b class="${e.escaped ? 'warn' : 'ok'}">${e.escaped ? t('escaped') : t('banked', { n: e.gained })}</b>`, s: e.escaped ? 'escape' : 'capture' });
-    main(`<h2>${t('monoH')}</h2><div class="panel dark"><p>${esc(t('botMono', { v, who: shortName(e.seat) }))} → ${esc(nm(heroE))}</p><ul class="log" id="ml"></ul></div>`);
-    let i = 0;
-    const step = quiet => {
-      if (i >= steps.length) { clearInterval(ui.timer); $('act').textContent = t('next'); $('act').onclick = nextReveal; return; }
-      const s = steps[i++]; $('ml').insertAdjacentHTML('beforeend', `<li>${s.html}</li>`); if (quiet !== true) sfx(s.s);
-    };
-    foot(`<button class="btn go" id="act">${t('skip')}</button>`);
-    $('act').onclick = () => { while (i < steps.length) step(true); step(true); };
-    step(); ui.timer = setInterval(step, 1300);
+    beats.push({ end: 1, s: e.escaped ? 'escape' : 'capture' });
+    playBeats(beats, b => {
+      const L = b.line ? W[lang].lines[b.line - 1] : '';
+      if (b.intro) main(monoHTML({ vid, item: q.rz, heroId: heroE.id, line: '', escAt: heroE.escape, total, used: 0, gained: 0, overlay: `<div class="say mono">${esc(t('st.speaks', { v: nm(VIL[vid]) }))}</div>` }));
+      else if (b.end) main(monoHTML({ vid, item: q.rz, heroId: heroE.id, line: '', escAt: heroE.escape, total, used: e.rolls.length ? beats[beats.length - 2].used : 0, gained: e.escaped ? 0 : e.gained, free: e.escaped, overlay: e.escaped ? ovl('fled', t('st.fled')) : ovl('bank', t('st.bank')) }));
+      else main(monoHTML({ vid, item: q.rz, heroId: heroE.id, line: L, escAt: b.at, roll: b.roll, bad: b.bad, total, used: b.used, glow: b.bad && b.used < total, gained: b.gained, overlay: b.bad ? ovl('alarm', t('st.alarm')) : ovl('safe', t('st.safe', { n: RULES.lineFame[b.line - 1] })) }));
+    });
   }
 
   // ---------- best capture: a picture to keep or share ----------
