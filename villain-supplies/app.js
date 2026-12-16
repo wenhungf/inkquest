@@ -7,8 +7,10 @@
   const $ = id => document.getElementById(id);
   const VIL = Object.fromEntries(D.VILLAINS.map(v => [v.id, v]));
   const HER = Object.fromEntries(D.HEROES.map(h => [h.id, h]));
+  const ITM = Object.fromEntries(D.ITEMS.map(c => [c.id, c])), LEG = Object.fromEntries(D.LEGENDARIES.map(c => [c.id, c]));
+  const FL = window.VSFlavour || {};
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 4;
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 5;
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -22,7 +24,7 @@
       slot: { lair: '基地', weapon: '武器', gadget: '道具', henchmen: '嘍囉', swagger: '氣場' },
       style: { tech: '科技', brute: '蠻力', glam: '華麗', doom: '末日' },
       M: '威脅', G: '防禦', R: '魅力', budget: '預算', hp: '體力', strike: '反擊', escape: '脫逃',
-      weak: '怕', resist: '抗', legend: '傳奇', villain: 'VIP 客戶', hero: '本週英雄', regular: '回頭客', visits: '回頭客 ×{n}',
+      weak: '弱點', resist: '抗性', legend: '傳奇', villain: 'VIP 客戶', hero: '本週英雄', regular: '回頭客', visits: '回頭客 ×{n}',
       none: '沒有',
       draftH: '批貨：五張留一張', draftHint: '第 {p}/4 輪。剩下的牌往下傳，你會拿到上一家挑剩的。',
       truck: ['卡車上「掉」下來的，免錢。', '別問貨從哪裡來，反正免錢。', '碼頭今晚有一批貨「不見」了。', '司機說他什麼都沒看到。'],
@@ -41,7 +43,7 @@
       cost: '花費', menaceVs: '對英雄的威脅', guardVs: '防禦對反擊', pauses: '魅力（戲劇性停頓）', pay: '收入',
       guardOk: '英雄的反擊打不倒他。', guardBad: '他出手後英雄還站著的話，會被反擊打進監獄，也就抓不到英雄。',
       bait: '沒賣櫥窗那件，殺價 −2', styleBonus: '同風格加價', sell: '賣給他', overBudget: '超出預算了',
-      weakNote: '英雄怕{s}，+2', resistNote: '英雄抗{s}，−1',
+      weakNote: '英雄的弱點是{s}，+2', resistNote: '英雄的抗性是{s}，−1',
       sdH: '對決：{h}', sdStart: '{h}登場，體力 {n}。', attack: '{v}（{who}）出手，打掉 {d} 點體力。',
       strikeBack: '{h}反擊！{v}被打倒，送進監獄。', holds: '{v}擋住了反擊。', falls: '{h}倒下了！',
       captured: '傷害最高的是{v}，英雄歸他了！', noCapturer: '出手的反派全進了監獄，沒人能把英雄帶走。',
@@ -64,7 +66,10 @@
       endH: '最終結算', score: '總分', scoreHint: '總分是名聲，加上每 7 金幣換 1 分。', winner: '{who}贏了！', youWin: '你贏了！',
       again: '再開一家店', home: '回主選單', quit: '要離開嗎？店會存起來，下次可以繼續。', leave: '離開', stay: '繼續玩',
       newRound: '第 {n} 回合', heroArrives: '本週的英雄是{h}', go: '開始批貨',
-      peekTip: '長按卡片，可以看英文名字。',
+      peekTip: '長按卡片，可以看完整的卡。',
+      gallery: '卡片圖鑑', gTab: { item: '物品', legend: '傳奇', villain: '反派', hero: '英雄' }, gSort: '排序', gAll: '全部',
+      sorts: { slot: '欄位', style: '風格', price: '價錢', M: '威脅', G: '防禦', R: '魅力', budget: '預算', round: '回合', hp: '體力', strike: '反擊', escape: '脫逃', name: '名字' },
+      fcCat: '地下補給目錄 · 1966', fcVip: 'VIP 客戶檔案', fcMost: '本週頭號麻煩人物', fcAuc: '黑市拍賣 · 傳奇', anySlot: '任一欄位', tapClose: '點一下關閉',
       level: '電腦難度', lv: { easy: '小販', normal: '老闆', hard: '黑市大亨' },
       kingpin: '黑市大亨名聲在外：三家對手開局各有 4 點名聲。英雄也比較耐打，每位體力 +1。', musicT: '音樂', sfxT: '音效',
       rec: '戰績（{lv}）：第一名 {a} · 第二名 {b} · 第三名 {c} · 第四名 {d}', place: '你是第 {n} 名',
@@ -124,7 +129,10 @@
       endH: 'The final count', score: 'Score', scoreHint: 'Score is fame plus 1 for every 7 gold.', winner: '{who} wins!', youWin: 'You win!',
       again: 'Open another shop', home: 'Main menu', quit: 'Leave? Your shop is saved, and you can carry on later.', leave: 'Leave', stay: 'Keep playing',
       newRound: 'Round {n}', heroArrives: 'This week\'s hero is {h}', go: 'Start the wholesale',
-      peekTip: 'Press and hold a card to see its Chinese name.',
+      peekTip: 'Press and hold a card to see it full size.',
+      gallery: 'Card gallery', gTab: { item: 'Items', legend: 'Legendary', villain: 'Villains', hero: 'Heroes' }, gSort: 'Sort', gAll: 'All',
+      sorts: { slot: 'Slot', style: 'Style', price: 'Price', M: 'Menace', G: 'Guard', R: 'Rizz', budget: 'Budget', round: 'Round', hp: 'HP', strike: 'Strike', escape: 'Escape', name: 'Name' },
+      fcCat: 'UNDERGROUND SUPPLY CATALOG · 1966', fcVip: 'VIP CLIENT FILE', fcMost: 'MOST WANTED THIS WEEK', fcAuc: 'AUCTION · LEGENDARY', anySlot: 'Any slot', tapClose: 'Tap to close',
       level: 'Computer level', lv: { easy: 'Peddler', normal: 'Shopkeeper', hard: 'Kingpin' },
       kingpin: 'Kingpins\' reputations precede them: each rival shop starts with 4 fame. The heroes are tougher too, with 1 extra HP each.', musicT: 'Music', sfxT: 'Sound',
       rec: 'Record ({lv}): 1st {a} · 2nd {b} · 3rd {c} · 4th {d}', place: 'You finished {n}',
@@ -245,60 +253,84 @@
     opts = opts || {};
     const st = G.state, c = E.card(st, uid), leg = E.isLegend(st, uid);
     return cardHTML({ kind: leg ? 'legend' : 'item', id: c.id, head: leg ? t('legend') : t('slot.' + c.slot), head2: t('style.' + c.style), name: nm(c), style: c.style, price: c.price,
-      stats: [['M', c.m], ['G', c.g], ['R', c.r]], uid, cls: opts.cls,
-      peek: esc(nm(c, other())) + '<small>' + (leg ? t('legend', null, other()) : t('slot.' + c.slot, null, other())) + ' · ' + t('style.' + c.style, null, other()) + '</small>' });
+      stats: [['M', c.m], ['G', c.g], ['R', c.r]], uid, cls: opts.cls, full: (leg ? 'legend' : 'item') + ':' + c.id });
   }
   function villainCard(v, opts) {
     opts = opts || {};
     const d = VIL[v.id], s = E.villainStats(v);
     const head = opts.head || (v.visits ? t('visits', { n: v.visits }) : t('villain'));
     return cardHTML({ kind: 'villain', id: v.id, head, head2: t('style.' + d.style), name: nm(d), style: d.style, price: null,
-      stats: [['M', s.m], ['G', s.g], ['R', s.r], ['budget', s.budget]], cls: opts.cls,
-      peek: esc(nm(d, other())) + '<small>' + t('style.' + d.style, null, other()) + '</small>' });
+      stats: [['M', s.m], ['G', s.g], ['R', s.r], ['budget', s.budget]], cls: opts.cls, full: 'villain:' + v.id + ':' + [s.m, s.g, s.r, s.budget].join(',') });
   }
-  function statLabel(k) { return lang === 'zh' ? t(k).slice(0, 1) : { M: 'M', G: 'G', R: 'R', budget: '$' }[k]; }
+  function statLabel(k) { return t(k); }
   function cardHTML(o) {
     const art = ART[o.id];
     const pn = art
       ? `<div class="pn art-${o.kind === 'legend' ? 'item' : o.kind}"><svg viewBox="0 0 280 200" aria-hidden="true">${art}</svg></div>`
       : `<div class="pn s-${o.style}"><div class="glyph">${esc(o.head2)}</div></div>`;
     const stats = o.stats.map(([k, v]) => `<span>${statLabel(k)}<b>${v}</b></span>`).join('');
-    return `<div class="card ${o.kind} ${o.cls || ''}" data-lang="${lang}" data-wintag="${t('phase.window')}"${o.uid ? ` data-uid="${o.uid}"` : ''} data-peek="${esc(o.peek)}"><div class="hd"><span>${esc(o.head)}</span><span>${esc(o.head2)}</span></div>${pn}${o.price != null ? `<div class="price">${o.price}</div>` : ''}<div class="nm">${esc(o.name)}</div><div class="st">${stats}</div></div>`;
+    return `<div class="card ${o.kind} ${o.cls || ''}" data-lang="${lang}" data-wintag="${t('phase.window')}"${o.uid ? ` data-uid="${o.uid}"` : ''} data-full="${o.full}"><div class="hd"><span>${esc(o.head)}</span><span>${esc(o.head2)}</span></div>${pn}${o.price != null ? `<div class="price">${o.price}</div>` : ''}<div class="nm">${esc(o.name)}</div><div class="st">${stats}</div></div>`;
   }
-  function heroBig(h) {
-    return `<div class="bigcard hero" data-lang="${lang}" data-peek="${esc(nm(h, other()))}"><div class="hd"><span>${esc(t('hero'))}</span><span>${esc(t('round', { n: h.tier }))}</span></div><div class="pn" style="background:#14110f"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div class="nm" style="text-shadow:.9cqi .6cqi 0 #d9533b">${esc(nm(h))}</div><div class="sub">${t('weak')} <b>${t('style.' + h.weak)}</b> · ${t('resist')} <b>${t('style.' + h.resist)}</b></div><div class="ft"><div>${t('hp')}<b>${h.hp + ((G && G.state.heroBonus) || 0)}</b></div><div>${t('strike')}<b>${h.strike}</b></div><div>${t('escape')}<b>${h.escape}</b></div></div></div>`;
+  // ---------- full cards (the approved 320 x 480 catalog layout, one language) ----------
+  const SC = { tech: '#2a8c82', brute: '#d9533b', glam: '#e0a526', doom: '#2b2622' };
+  const speedMark = c => `<svg class="sm" viewBox="0 0 26 22" aria-hidden="true"><g stroke="${c}" stroke-width="3" stroke-linecap="round"><line x1="2" y1="5" x2="24" y2="5"/><line x1="8" y1="11" x2="24" y2="11"/><line x1="2" y1="17" x2="24" y2="17"/></g></svg>`;
+  const fcRows = rows => `<div class="fst">${rows.map(([k, v, hot]) => `<div><span>${t(k)}</span><b${hot ? ' class="hot"' : ''}>${v}</b></div>`).join('')}</div>`;
+  const fcTag = (txt, bg, fg) => `<span class="ftag" style="background:${bg}${fg ? ';color:' + fg : ''}">${esc(txt)}</span>`;
+  function fullCard(kind, id, st) {
+    const c = kind === 'item' ? ITM[id] : kind === 'legend' ? LEG[id] : kind === 'villain' ? VIL[id] : HER[id];
+    const name = nm(c), fl = (FL[id] || [])[lang === 'zh' ? 0 : 1] || '';
+    const accent = { item: '#d9533b', legend: '#e0a526', villain: '#2a8c82', hero: '#e0a526' }[kind], shadow = kind === 'hero' ? '#d9533b' : accent;
+    const head = { item: [t('fcCat'), 'No. ' + (D.ITEMS.indexOf(c) + 1)], legend: [t('fcAuc'), '★'], villain: [t('fcVip'), t('style.' + (c.style || ''))], hero: [t('fcMost'), t('round', { n: c.tier })] }[kind];
+    const pn = `<div class="pn ${kind === 'hero' ? 'art-hero' : kind === 'villain' ? 'art-villain' : 'art-item'}"><svg viewBox="0 0 280 200" aria-hidden="true">${kind === 'hero' ? heroArt(c) : ART[id] || ''}</svg></div>`;
+    const nmw = `<div class="nmw${lang === 'en' && name.length > 16 ? ' long' : ''}"><div class="nmz">${speedMark(accent)}<div class="fnm" style="text-shadow:.9cqi .6cqi 0 ${shadow}">${esc(name)}</div></div><div class="fl">${esc(fl)}</div></div>`;
+    let ft;
+    if (kind === 'item' || kind === 'legend') {
+      const s = st || [c.m, c.g, c.r];
+      ft = `<div class="tags">${kind === 'legend' ? fcTag(t('anySlot'), '#e0a526', '#2b2622') : fcTag(t('slot.' + c.slot), '#2a8c82')}${fcTag(t('style.' + c.style), SC[c.style], c.style === 'glam' ? '#2b2622' : '')}</div><div class="frow">${fcRows([['M', s[0]], ['G', s[1]], ['R', s[2]]])}<span class="fprice"${kind === 'legend' ? ' style="background:#e0a526;color:#2b2622"' : ''}>${c.price}G</span></div>`;
+    } else if (kind === 'villain') {
+      const s = st || [c.m, c.g, c.r, c.budget];
+      ft = fcRows([['M', s[0]], ['G', s[1]], ['R', s[2]], ['budget', s[3] + 'G', 1]]);
+    } else {
+      const hp = st ? st[0] : c.hp;
+      ft = `<div class="tags">${fcTag(t('weak') + ' ' + t('style.' + c.weak), SC[c.weak], c.weak === 'glam' ? '#2b2622' : '')}${fcTag(t('resist') + ' ' + t('style.' + c.resist), '#5c6066')}</div>` + fcRows([['hp', hp], ['strike', c.strike], ['escape', c.escape, 1]]);
+    }
+    return `<div class="fc ${kind}" data-lang="${lang}"><div class="hd"><span>${esc(head[0])}</span><span>${esc(head[1])}</span></div>${pn}${nmw}<div class="ft">${ft}</div></div>`;
+  }
+  function openFull(spec) {
+    const [kind, id, st] = spec.split(':');
+    openModal(`<div class="fcwrap" data-close="1">${fullCard(kind, id, st ? st.split(',') : null)}<p class="fchint">${t('tapClose')}</p></div>`);
+    sfx('tap');
   }
   function openModal(html) { const m = $('modal'); m.innerHTML = html; m.hidden = false; }
-  $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').hidden = true; });
+  // a full card closes with a tap anywhere; other panels close by tapping outside them
+  $('modal').addEventListener('click', e => { if (e.target === $('modal') || e.target.closest('[data-close]')) $('modal').hidden = true; });
 
-  // ---------- long press: the card's name in the other language ----------
+  // ---------- long press: the full card ----------
   // Touch events, not pointer events: iOS Safari cancels a held pointer before the timer fires.
-  let pressT = null, peekEl = null, px = 0, py = 0, peeked = null;
+  let pressT = null, px = 0, py = 0, pressed = null;
   function startPress(target, x, y) {
-    const c = target.closest && target.closest('[data-peek]'); if (!c) return;
+    const c = target.closest && target.closest('[data-full]'); if (!c || !c.dataset.full) return;
     px = x; py = y; clearTimeout(pressT);
     pressT = setTimeout(() => {
-      endPeek(); peekEl = document.createElement('div'); peekEl.className = 'peek'; peekEl.innerHTML = c.dataset.peek; document.body.appendChild(peekEl);
-      const r = peekEl.getBoundingClientRect();
-      peekEl.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2)) + 'px';
-      peekEl.style.top = Math.max(8, y - r.height - 28) + 'px';
-      peeked = c; if (navigator.vibrate) navigator.vibrate(10);
+      pressed = c; if (navigator.vibrate) navigator.vibrate(10);
       if (!S.peekSeen) { S.peekSeen = true; saveSet(); const tip = document.querySelector('.peektip'); if (tip) tip.remove(); }
-    }, 380);
+      openFull(c.dataset.full);
+    }, 420);
   }
-  function endPeek() { clearTimeout(pressT); if (peekEl) { peekEl.remove(); peekEl = null; } if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }
+  function endPress() { clearTimeout(pressT); if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }
   document.addEventListener('touchstart', e => { const p = e.touches[0]; startPress(e.target, p.clientX, p.clientY); }, { passive: true });
-  // once the peek is up, the finger no longer scrolls anything
-  document.addEventListener('touchmove', e => { if (peekEl) { e.preventDefault(); return; } const p = e.touches[0]; if (Math.hypot(p.clientX - px, p.clientY - py) > 10) endPeek(); }, { passive: false });
-  document.addEventListener('touchend', endPeek); document.addEventListener('touchcancel', endPeek);
+  document.addEventListener('touchmove', e => { const p = e.touches[0]; if (Math.hypot(p.clientX - px, p.clientY - py) > 10) endPress(); }, { passive: true });
+  // on touch, cancelling the touchend already stops the click, so the flag is cleared here; with a mouse the click handler below clears it
+  document.addEventListener('touchend', e => { endPress(); if (pressed) { e.preventDefault(); pressed = null; } }, { passive: false });
+  document.addEventListener('touchcancel', endPress);
   document.addEventListener('mousedown', e => startPress(e.target, e.clientX, e.clientY));
-  document.addEventListener('mouseup', endPeek);
-  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('[data-peek]')) e.preventDefault(); });
-  // a press that showed the peek doesn't also count as a tap
-  document.addEventListener('click', e => { if (peeked && peeked.contains(e.target)) { peeked = null; e.stopPropagation(); e.preventDefault(); } else peeked = null; }, true);
+  document.addEventListener('mouseup', endPress);
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('[data-full]')) e.preventDefault(); });
+  // the press that opened the full card doesn't also count as a tap (on the card, or on the card that just opened)
+  document.addEventListener('click', e => { if (pressed) { pressed = null; e.stopPropagation(); e.preventDefault(); } }, true);
 
   // ---------- frame ----------
-  function show(which) { ['home', 'game', 'how'].forEach(id => { $(id).hidden = id !== which; }); }
+  function show(which) { ['home', 'game', 'how', 'gal'].forEach(id => { $(id).hidden = id !== which; }); }
   function music() {
     if (!AU) return;
     if (!G) return AU.track('title');
@@ -315,7 +347,7 @@
     $('g-me').innerHTML = `${t('gold')} <b>${seats[0].gold}</b> · ${t('fame')} <b>${seats[0].fame}</b>`;
     $('b-lang2').textContent = lang === 'zh' ? 'EN' : '中';
     const h = E.hero(st);
-    $('g-hero').innerHTML = `<div class="thumb"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div><div class="hn">${esc(nm(h))}</div><div class="hs">${t('hp')} ${E.heroHp(st)} · ${t('strike')} ${h.strike} · ${t('escape')} ${h.escape} · ${t('weak')}${lang === 'en' ? ' ' : ''}${t('style.' + h.weak)} · ${t('resist')}${lang === 'en' ? ' ' : ''}${t('style.' + h.resist)}</div></div>`;
+    $('g-hero').innerHTML = `<div class="thumb"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div><div class="hn">${esc(nm(h))}</div><div class="hs">${t('hp')} ${E.heroHp(st)} · ${t('strike')} ${h.strike} · ${t('escape')} ${h.escape} · ${t('weak')} ${t('style.' + h.weak)} · ${t('resist')} ${t('style.' + h.resist)}</div></div>`;
     $('g-rivals').innerHTML = [1, 2, 3].map(s => {
       const seat = seats[s], reg = seat.regular;
       const marks = (seat.upgrades.neon ? `<span class="mk">${lang === 'zh' ? '霓虹' : 'Neon'}</span>` : '') + (seat.upgrades.rope ? `<span class="mk">${lang === 'zh' ? '圍繩' : 'Rope'}</span>` : '');
@@ -472,7 +504,7 @@
     const st = G.state;
     if (q.k === 'round') {
       const h = E.hero(st);
-      main(`<h2>${t('newRound', { n: st.round })}</h2><p class="hint">${t('heroArrives', { h: nm(h) })}</p>${st.round === 1 && st.heroBonus ? `<p class="hint"><b>${t('kingpin')}</b></p>` : ''}<div style="display:flex;justify-content:center;margin:12px 0">${heroBig(h)}</div>`);
+      main(`<h2>${t('newRound', { n: st.round })}</h2><p class="hint">${t('heroArrives', { h: nm(h) })}</p>${st.round === 1 && st.heroBonus ? `<p class="hint"><b>${t('kingpin')}</b></p>` : ''}<div class="fcin">${fullCard('hero', h.id, [h.hp + (st.heroBonus || 0)])}</div>`);
       foot(`<button class="btn go" id="act">${t('go')}</button>`); $('act').onclick = nextReveal; return;
     }
     if (q.k === 'auction') {
@@ -638,7 +670,7 @@
     show('home'); clearInterval(ui.timer);
     $('h-tag').textContent = t('tag'); $('h-logo').textContent = t('title'); $('h-sub').textContent = t('sub');
     $('h-art').innerHTML = `<svg viewBox="0 0 280 200">${ART['swivel-throne'] || ''}</svg>`;
-    $('b-new').textContent = t('newGame'); $('b-how').textContent = t('how'); $('b-lang').textContent = lang === 'zh' ? 'EN' : '中文'; $('b-set').textContent = t('settings');
+    $('b-new').textContent = t('newGame'); $('b-how').textContent = t('how'); $('b-gal').textContent = t('gallery'); $('b-lang').textContent = lang === 'zh' ? 'EN' : '中文'; $('b-set').textContent = t('settings');
     $('b-cont').textContent = t('cont'); $('b-cont').hidden = !load();
     $('h-lvl').innerHTML = `<span class="tag">${t('level')}</span><div class="seg">${Object.keys(B.LEVELS).map(k => `<button data-lv="${k}" class="${S.level === k ? 'on' : ''}">${t('lv.' + k)}</button>`).join('')}</div>`;
     $('h-lvl').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.level = b.dataset.lv; saveSet(); sfx('tap'); goHome(); });
@@ -669,6 +701,36 @@
 <p>A villain who captures leaves town with the hero to gloat. Every other villain who stays out of Prison comes back next round as your Regular, with 2 more gold to spend each visit. All gear is destroyed in the showdown; villain gear never survives the episode.</p>
 <p>Fame: 1 for each point of damage, 4 for a capture, plus the monologue. A villain who arrives too late earns half their Menace. At the end every 7 gold is worth 1 fame.</p>`,
   };
+  // ---------- card gallery ----------
+  const GAL = { tab: 'item', slot: 'all', sort: { item: 'slot', legend: 'style', villain: 'style', hero: 'round' } };
+  const SORTS = { item: ['slot', 'style', 'price', 'M', 'G', 'R', 'name'], legend: ['style', 'M', 'G', 'R', 'name'], villain: ['style', 'budget', 'M', 'G', 'R', 'name'], hero: ['round', 'hp', 'strike', 'escape', 'name'] };
+  function galList() {
+    const tab = GAL.tab, by = GAL.sort[tab];
+    let list = { item: D.ITEMS, legend: D.LEGENDARIES, villain: D.VILLAINS, hero: D.HEROES }[tab].slice();
+    if (tab === 'item' && GAL.slot !== 'all') list = list.filter(c => c.slot === GAL.slot);
+    const key = { M: 'm', G: 'g', R: 'r', budget: 'budget', price: 'price', hp: 'hp', strike: 'strike', escape: 'escape' }[by];
+    const nameCmp = (a, b) => nm(a).localeCompare(nm(b), lang === 'zh' ? 'zh-Hant-TW' : 'en');
+    if (by === 'name') list.sort(nameCmp);
+    else if (by === 'slot') list.sort((a, b) => D.SLOTS.indexOf(a.slot) - D.SLOTS.indexOf(b.slot) || a.price - b.price || nameCmp(a, b));
+    else if (by === 'style') list.sort((a, b) => D.STYLES.indexOf(a.style) - D.STYLES.indexOf(b.style) || (b.price || b.budget || 0) - (a.price || a.budget || 0) || nameCmp(a, b));
+    else if (by === 'round') list.sort((a, b) => a.tier - b.tier || a.hp - b.hp);
+    else list.sort((a, b) => b[key] - a[key] || nameCmp(a, b));
+    return list;
+  }
+  function openGallery() {
+    show('gal');
+    const tab = GAL.tab;
+    $('gal').innerHTML = `<div class="galtop"><button class="iconbtn" id="gal-x" aria-label="${t('home')}">✕</button><h2>${t('gallery')}</h2></div>
+      <div class="galbar"><div class="seg">${['item', 'legend', 'villain', 'hero'].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t('gTab.' + k)}</button>`).join('')}</div>
+      ${tab === 'item' ? `<div class="chips">${['all', ...D.SLOTS].map(k => `<button data-slot="${k}" class="chip${GAL.slot === k ? ' on' : ''}">${k === 'all' ? t('gAll') : t('slot.' + k)}</button>`).join('')}</div>` : ''}
+      <div class="chips"><span class="tag">${t('gSort')}</span>${SORTS[tab].map(k => `<button data-sort="${k}" class="chip${GAL.sort[tab] === k ? ' on' : ''}">${t('sorts.' + k)}</button>`).join('')}</div></div>
+      <div class="galgrid">${galList().map(c => `<button class="galcard" data-open="${tab}:${c.id}" aria-label="${esc(nm(c))}">${fullCard(tab, c.id)}</button>`).join('')}</div>`;
+    $('gal-x').onclick = () => { sfx('tap'); goHome(); };
+    $('gal').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { GAL.tab = b.dataset.tab; sfx('tap'); openGallery(); $('gal').scrollTop = 0; });
+    $('gal').querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { GAL.slot = b.dataset.slot; sfx('tap'); openGallery(); });
+    $('gal').querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { GAL.sort[tab] = b.dataset.sort; sfx('tap'); openGallery(); });
+    $('gal').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openFull(b.dataset.open));
+  }
   function goHow() { show('how'); $('how').innerHTML = `<div class="howto" style="padding-top:calc(var(--st) + 8px)">${HOW[lang]}<p><button class="btn" id="b-back">${t('home')}</button></p></div>`; $('b-back').onclick = () => (G ? (show('game'), render()) : goHome()); }
   function setLang(L) { lang = L; localStorage.setItem(LANGKEY, L); document.documentElement.lang = L === 'zh' ? 'zh-Hant-TW' : 'en'; }
 
@@ -706,6 +768,7 @@
   $('b-new').onclick = newGame;
   $('b-cont').onclick = () => { G = load(); if (!G) return goHome(); show('game'); render(); };
   $('b-how').onclick = goHow;
+  $('b-gal').onclick = () => { sfx('tap'); openGallery(); };
   $('b-set').onclick = openSettings;
   $('b-set2').onclick = openSettings;
   $('b-lang').onclick = () => { setLang(other()); goHome(); };
@@ -715,7 +778,7 @@
     $('q-stay').onclick = () => { $('modal').hidden = true; };
     $('q-leave').onclick = () => { $('modal').hidden = true; save(); clearInterval(ui.timer); G = null; goHome(); };
   };
-  $('g-hero').onclick = () => { if (G) openModal(heroBig(E.hero(G.state))); };
+  $('g-hero').onclick = () => { if (G) { const h = E.hero(G.state); openFull('hero:' + h.id + ':' + E.heroHp(G.state)); } };
 
   setLang(lang); goHome();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

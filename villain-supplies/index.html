@@ -22,7 +22,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;600&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;600&family=Noto+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f4ecd8;--desk:#e6dcc4;--ink:#2b2622;--soft:#4a423b;--tom:#d9533b;--teal:#2a8c82;--mus:#e0a526;--pale:#f9e7b8;--night:#14110f;
   --zh:'Noto Sans TC','Noto Sans CJK TC','PingFang TC',sans-serif;--slab:'Alfa Slab One',Georgia,serif;--osw:Oswald,'Arial Narrow',sans-serif;
@@ -185,6 +185,57 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
 .tip{background:var(--pale);border:1.5px dashed var(--ink);border-radius:8px;padding:8px 10px;font-size:13.5px}
 @media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.card .pn{height:78px}.card .nm{font-size:17px}}
 .howto p,.howto li{font-size:15px}
+
+/* English text: a Latin font first (Noto Sans TC sets "…" mid-line, Chinese style) */
+html[lang=en]{--zh:'Noto Sans','Noto Sans TC','Noto Sans CJK TC','PingFang TC',sans-serif}
+/* mini cards: stats written out, one per line */
+.card .st{margin-top:auto;padding:4px 7px 6px;display:flex;flex-direction:column;align-items:stretch;gap:0;font:700 11.5px/1.5 var(--zh)}
+.card .st span{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dotted rgba(43,38,34,.3)}
+.card.hero .st span{border-color:rgba(244,236,216,.3)}
+.card .st span:last-child{border-bottom:0}
+.card .st span b{font:13px var(--slab)}
+.card .nm{padding-bottom:4px}
+/* full card: the approved 320 x 480 catalog layout, scaled with the container */
+.fc{width:100%;aspect-ratio:320/480;box-sizing:border-box;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:6px 6px 0 var(--ink);container-type:inline-size;text-align:left}
+.fc.hero{background:var(--ink);color:var(--paper);box-shadow:6px 6px 0 var(--tom)}
+.fc .hd{background:var(--ink);color:var(--paper);padding:2.5cqi 4.4cqi;display:flex;justify-content:space-between;gap:2cqi;font:500 4cqi/1.2 var(--osw);letter-spacing:.3cqi}
+.fc.villain .hd{background:var(--teal)}.fc.hero .hd{background:var(--tom)}.fc.legend .hd{background:var(--mus);color:var(--ink)}
+.fc .pn{position:relative;flex:none;margin:3.8cqi 5cqi 0;height:61cqi;border:2.5px solid var(--ink);transform:rotate(-3deg)}
+.fc.villain .pn,.fc.legend .pn{transform:rotate(2deg)}
+.fc.hero .pn{border-color:var(--paper);overflow:hidden;transform:rotate(-2deg)}
+.fc .pn svg{position:absolute;inset:0;width:100%;height:100%}
+.fc .nmw{padding:3.1cqi 5.6cqi 0}
+.fc .nmz{display:flex;align-items:center;gap:1.9cqi}
+.fc .sm{width:8cqi;height:6.9cqi;flex:none}
+.fc .fnm{font:900 8.75cqi/1.12 var(--zh);transform:skewX(-12deg);transform-origin:left}
+.fc[data-lang=en] .fnm{font:7.5cqi/1.15 var(--slab);transform:none}
+.fc[data-lang=en] .long .fnm{font-size:6cqi}
+.fc .fl{font:500 4.4cqi/1.45 var(--zh);color:#4a423b;margin-top:1.2cqi}
+.fc.hero .fl{color:#d8ccb4}
+.fc .ft{margin-top:auto;padding:2.5cqi 5.6cqi 3.8cqi;border-top:2px dashed currentColor;display:flex;flex-direction:column;gap:1.9cqi}
+.fc .tags{display:flex;gap:1.9cqi;flex-wrap:wrap}
+.fc .ftag{color:var(--paper);padding:.6cqi 2.5cqi;border-radius:1.2cqi;font:700 3.9cqi/1.35 var(--zh)}
+.fc .frow{display:flex;align-items:flex-end;gap:3cqi}
+.fc .fst{flex:1;display:flex;flex-direction:column}
+.fc .fst div{display:flex;justify-content:space-between;align-items:baseline;font:700 4.2cqi/1.5 var(--zh);border-bottom:1px dotted rgba(43,38,34,.35)}
+.fc.hero .fst div{border-color:rgba(244,236,216,.3)}
+.fc .fst b{font:5.3cqi var(--slab)}.fc .fst b.hot{color:var(--tom)}.fc.hero .fst b.hot{color:var(--mus)}
+.fc .fprice{flex:none;width:17cqi;height:17cqi;border-radius:50%;background:var(--tom);color:var(--paper);display:flex;align-items:center;justify-content:center;font:6.25cqi var(--slab);transform:rotate(-12deg);border:2px solid var(--ink);margin-bottom:1.2cqi}
+.fcwrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,86vw,calc((100dvh - 120px) * 2 / 3));cursor:pointer}
+.fchint{margin:0;color:var(--paper);font:500 13px var(--zh);opacity:.75}
+.fcin{width:min(300px,78vw,calc((100dvh - 260px) * 2 / 3));margin:12px auto}
+/* card gallery */
+#gal{padding-top:calc(var(--st) + 8px)}
+.galtop{display:flex;align-items:center;gap:8px}.galtop h2{margin:0}
+.galtop .iconbtn{color:var(--ink);font-size:18px}
+.galbar{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.galbar .seg{align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{appearance:none;border:2px solid var(--ink);border-radius:999px;background:var(--paper);min-height:32px;padding:2px 12px;font:700 13.5px var(--zh);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--paper)}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 14px;padding-bottom:calc(var(--sb) + 24px)}
+.galcard{appearance:none;border:0;background:none;padding:0 6px 6px 0;cursor:pointer;font:inherit;color:inherit}
+@media (min-width:700px){.galgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 </style>
 </head>
 <body>
@@ -197,7 +248,8 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
     <div class="home-btns">
       <button class="btn alt" id="b-cont" hidden></button>
       <div class="lvl" id="h-lvl"></div>
-      <div class="two"><button class="btn go" id="b-new"></button><button class="btn" id="b-how"></button></div>
+      <button class="btn go" id="b-new"></button>
+      <div class="two"><button class="btn" id="b-how"></button><button class="btn" id="b-gal"></button></div>
     </div>
     <div class="row"><button class="pill" id="b-lang"></button><button class="pill" id="tMusic"></button><button class="pill" id="tSfx"></button><button class="pill" id="b-set"></button></div>
     <div class="rec" id="h-rec"></div>
@@ -216,12 +268,14 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
     <div class="foot" id="g-foot"></div>
   </section>
   <section id="how" class="main" hidden></section>
+  <section id="gal" class="main" hidden></section>
 </div>
 <div id="modal" hidden></div>
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="bots.js"></script>
 <script src="art.js"></script>
+<script src="flavour.js"></script>
 <script src="audio.js"></script>
 <script src="app.js"></script>
 </body>
