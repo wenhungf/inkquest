@@ -16,19 +16,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="反派補給站">
-<link rel="manifest" href="manifest.webmanifest">
 <script>
-// The Home Screen name follows the phone's language: iPhone reads apple-mobile-web-app-title when you tap Add to
-// Home Screen, Android reads the manifest. Anything but Chinese gets the English name.
+// The Home Screen name follows the phone's language. These tags are written once, already in the right language,
+// while the page is parsed: Safari reads the manifest as soon as it sees the tag, so changing it afterwards (build 10)
+// came too late, and an English iPad got the Chinese name. Anything but Chinese gets the English name.
 (function () {
-  var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'zh';
-  if (/^zh/i.test(l)) return;
-  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'Villain Shop';
-  document.querySelector('link[rel="manifest"]').href = 'manifest-en.webmanifest';
-  document.title = 'Villain Supplies 反派補給站';
+  var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'zh', zh = /^zh/i.test(l);
+  document.write('<meta name="apple-mobile-web-app-title" content="' + (zh ? '反派補給站' : 'Villain Shop') + '">' +
+    '<link rel="manifest" href="' + (zh ? 'manifest.webmanifest' : 'manifest-en.webmanifest') + '">');
+  if (!zh) document.title = 'Villain Supplies 反派補給站';
 })();
 </script>
+<noscript><meta name="apple-mobile-web-app-title" content="反派補給站"><link rel="manifest" href="manifest.webmanifest"></noscript>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
