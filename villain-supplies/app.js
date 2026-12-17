@@ -1,4 +1,4 @@
-// Villain Supplies: solo game screens (you against three computer shops).
+// Villain Supplies: game screens, solo (you against three computer shops) and network (2-4 phones, computer shops in the empty seats).
 // The rules live in engine.js, the computer shops in bots.js and the sound in audio.js; this file draws and asks.
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   const ITM = Object.fromEntries(D.ITEMS.map(c => [c.id, c])), LEG = Object.fromEntries(D.LEGENDARIES.map(c => [c.id, c]));
   const FL = window.VSFlavour || {};
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 7;
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 8, NETKEY = 'vs-net', GIDKEY = 'vs-gid';
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -18,7 +18,14 @@
   const W = {
     zh: {
       title: '反派補給站', sub: 'Villain Supplies', tag: '地下補給目錄 · 1966 秋季號',
-      newGame: '開新店', cont: '繼續上次的店', how: '怎麼玩', settings: '設定', langBtn: 'English',
+      newGame: '開新店', cont: '繼續上次的店', netBtn: '多人連線',
+      net: { title: '多人連線', sub: '2 到 4 人，每人一支手機。空位由電腦店家補上。', name: '你的名字', create: '開房間', join: '加入房間', code: '房間號碼', codeHint: '輸入房主畫面上的 4 位數號碼',
+        go: '加入', waitJoin: '請朋友打開「多人連線」，選「加入房間」，輸入這組號碼。', players: '店家', bot: '電腦', start: '開始', needOne: '至少要有一位朋友加入', waitHost: '等房主開始…',
+        connecting: '連線中…', noRoom: '找不到這個房間。請確認號碼，或請房主重新開房間。', fail: '連不上配對伺服器。請確認網路，再試一次。', direct: '找到房間了，但兩支手機無法直接連線。這個網路可能擋住了，換個網路試試，例如兩支手機連同一個 Wi-Fi。',
+        stepServer: '1/3　連上配對伺服器…', stepFind: '2/3　伺服器連上了，正在找房間…', stepRoom: '3/3　找到房間，正在和房主的手機直接連線…',
+        lost: '連線中斷', retrying: '重新連線中…', hostGone: '等房主回來…', menu: '回主選單', leave: '離開', cancel: '取消', full: '這個房間滿了，或遊戲已經開始。',
+        away: '{p}斷線了，先由電腦代打。', back: '{p}回來了！', left: '{p}離開了，由電腦接手。', hostLeft: '房主離開了這場遊戲。',
+        waiting: '等{p}決定…', waitAll: '等其他店家…', monoOther: '{p}正在獨白…', pn: '玩家{n}', youMark: '（你）', quitHost: '要離開嗎？這場連線對戰會結束，大家都回到主選單。', quitGuest: '要離開嗎？你的店會交給電腦，你不能再回到這一場。' }, how: '怎麼玩', settings: '設定', langBtn: 'English',
       you: '你的店', gold: '金幣', fame: '名聲', round: '第 {n} 回合',
       phase: { draft: '批貨', auction: '黑市拍賣', window: '櫥窗', outfit: '配裝', showdown: '對決', monologue: '反派獨白', payday: '結帳', upgrade: '升級', end: '結算' },
       slot: { lair: '基地', weapon: '武器', gadget: '道具', henchmen: '嘍囉', swagger: '氣場' },
@@ -57,7 +64,7 @@
       pauseLeft: '還有 {n} 次戲劇性停頓', escaped: '英雄逃走了！', safe: '安全！', escapeNow: '骰到 {r}，英雄要逃了！',
       banked: '收工。抓到英雄 +4，獨白 +{n}。', fled: '英雄逃走了，抓捕和獨白的名聲都沒了。', botMono: '{v}（{who}）開始獨白',
       payH: '結帳', fate: { cap: '抓到英雄', esc: '英雄逃走', def: '進監獄', late: '來晚了', ok: '全身而退' },
-      leaves: '帶著英雄回基地炫耀，不會再來', comesBack: '下回合再來，預算 +{n}', haggled: '被殺價',
+      leaves: '帶著英雄回基地炫耀，不會再來', gloats: '帶著英雄回基地炫耀', comesBack: '下回合再來，預算 +{n}', haggled: '被殺價',
       fameRound: '名聲', goldRound: '金幣', villainCol: '反派', shopCol: '店',
       prisonBreak: '反派名單用完了，監獄裡和出城的反派全都回到街上。',
       upgH: '升級你的店', upgHint: '每種升級每家店只能買一次。', fenceH: '銷贓：點一件庫存賣回去（價錢 −1）',
@@ -82,7 +89,14 @@
     },
     en: {
       title: 'Villain Supplies', sub: '反派補給站', tag: 'UNDERGROUND SUPPLY CATALOG · FALL 1966',
-      newGame: 'Open a new shop', cont: 'Continue your shop', how: 'How to play', settings: 'Settings', langBtn: '中文',
+      newGame: 'Open a new shop', cont: 'Continue your shop', netBtn: 'Play online',
+      net: { title: 'Play online', sub: '2 to 4 players, one phone each. Computer shops fill the empty seats.', name: 'Your name', create: 'Create a room', join: 'Join a room', code: 'Room code', codeHint: "Enter the 4-digit code on the host's screen",
+        go: 'Join', waitJoin: 'Ask your friends to open Play online, choose Join a room and enter this code.', players: 'Shops', bot: 'Computer', start: 'Start', needOne: 'At least one friend has to join', waitHost: 'Waiting for the host to start…',
+        connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the host to create a new room.", fail: "Can't reach the matchmaking server. Check the internet connection and try again.", direct: "Found the room, but the phones couldn't connect directly. This network may be blocking it. Try another network, such as the same Wi-Fi on both.",
+        stepServer: '1/3  Reaching the matchmaking server…', stepFind: '2/3  Server reached. Looking for the room…', stepRoom: "3/3  Room found. Connecting to the host's phone…",
+        lost: 'Connection lost', retrying: 'Reconnecting…', hostGone: 'Waiting for the host to come back…', menu: 'Main menu', leave: 'Leave', cancel: 'Cancel', full: 'This room is full, or its game has already started.',
+        away: '{p} dropped out. The computer plays their shop for now.', back: '{p} is back!', left: '{p} left. The computer takes over their shop.', hostLeft: 'The host left the game.',
+        waiting: 'Waiting for {p}…', waitAll: 'Waiting for the other shops…', monoOther: '{p} is monologuing…', pn: 'Player {n}', youMark: ' (you)', quitHost: 'Leave? This online game ends, and everyone goes back to the main menu.', quitGuest: "Leave? The computer takes over your shop, and you can't come back to this game." }, how: 'How to play', settings: 'Settings', langBtn: '中文',
       you: 'Your shop', gold: 'Gold', fame: 'Fame', round: 'Round {n}',
       phase: { draft: 'Wholesale', auction: 'Auction', window: 'Shop Window', outfit: 'Outfit', showdown: 'Showdown', monologue: 'Monologue', payday: 'Payday', upgrade: 'Upgrades', end: 'Final count' },
       slot: { lair: 'Lair', weapon: 'Weapon', gadget: 'Gadget', henchmen: 'Henchmen', swagger: 'Swagger' },
@@ -121,7 +135,7 @@
       pauseLeft: '{n} Dramatic Pauses left', escaped: 'The hero escaped!', safe: 'Safe!', escapeNow: 'Rolled {r}. The hero is breaking free!',
       banked: 'Banked. Capture +4, monologue +{n}.', fled: 'The hero escaped: no capture or monologue fame.', botMono: '{v} ({who}) begins to monologue',
       payH: 'Payday', fate: { cap: 'captured', esc: 'hero escaped', def: 'to Prison', late: 'too late', ok: 'walked away' },
-      leaves: 'leaves town with the hero to gloat', comesBack: 'back next round, budget +{n}', haggled: 'haggled',
+      leaves: 'leaves town with the hero to gloat', gloats: 'takes the hero home to gloat', comesBack: 'back next round, budget +{n}', haggled: 'haggled',
       fameRound: 'Fame', goldRound: 'Gold', villainCol: 'Villain', shopCol: 'Shop',
       prisonBreak: 'The villain list ran out, so everyone in Prison or off gloating is back on the street.',
       upgH: 'Upgrade your shop', upgHint: 'Each upgrade can be bought once per shop.', fenceH: 'Fence: tap a stock item to sell it back (price −1)',
@@ -174,18 +188,22 @@
   // your place: shops still tied after every tie-break share the better place
   function myPlace(res) {
     const sc = s => res.scores[s], same = (a, b) => sc(a).score === sc(b).score && sc(a).gold === sc(b).gold && sc(a).prisons === sc(b).prisons;
-    let i = res.ranking.indexOf(0);
-    while (i > 0 && same(res.ranking[i - 1], 0)) i--;
+    let i = res.ranking.indexOf(ME());
+    while (i > 0 && same(res.ranking[i - 1], ME())) i--;
     return i;
   }
 
   // ---------- game holder ----------
   let G = null;
+  // the seat this device plays: 0 in solo games and for the network host, the host's seat number for a guest
+  const ME = () => (G && G.me) || 0;
+  const others = () => G.state.seats.map((_, s) => s).filter(s => s !== ME());
   const ui = { sel: null, sel2: null, bid: 0, outfit: [], buy: [], fence: null, timer: null };
 
-  function shopName(s, L) { return s === 0 ? t('you', null, L) : B.PERSONALITIES[G.bots[s]][L || lang]; }
-  function shortName(s) { if (s === 0) return t('you'); const n = B.PERSONALITIES[G.bots[s]][lang]; return lang === 'zh' ? n : n.replace(/'s .*/, ''); }
-  function save() { try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) { /* storage full or private */ } }
+  const human = s => G.humans && G.humans[s];
+  function shopName(s, L) { return s === ME() ? t('you', null, L) : human(s) ? human(s).name : B.PERSONALITIES[G.bots[s]][L || lang]; }
+  function shortName(s) { if (s === ME()) return t('you'); if (human(s)) return human(s).name; const n = B.PERSONALITIES[G.bots[s]][lang]; return lang === 'zh' ? n : n.replace(/'s .*/, ''); }
+  function save() { if (G && G.role === 'join') return; try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) { /* storage full or private */ } }
   function load() { try { const g = JSON.parse(localStorage.getItem(SAVE)); if (g && g.state && g.state.v === 1 && g.state.phase !== 'end') return g; } catch (e) { /* bad save */ } return null; }
   const seatSnap = () => G.state.seats.map(s => ({ fame: s.fame, gold: s.gold, regular: s.regular, upgrades: { ...s.upgrades } }));
 
@@ -197,7 +215,8 @@
     const L = B.LEVELS[S.level] || {};
     if (L.heroBonus) state.heroBonus = L.heroBonus;
     if (L.headFame) for (let i = 1; i < 4; i++) state.seats[i].fame += L.headFame;
-    G = { state, bots, level: S.level, logAt: state.log.length, startFame: state.seats.map(s => s.fame), queue: [{ k: 'round' }], truck: Math.floor(Math.random() * 4), snap: null, best: null };
+    localStorage.removeItem(NETKEY);
+    G = { state, bots, level: S.level, t: Date.now(), logAt: state.log.length, startFame: state.seats.map(s => s.fame), queue: [{ k: 'round' }], truck: Math.floor(Math.random() * 4), snap: null, best: null };
     runBots(); save(); show('game'); render();
   }
 
@@ -205,18 +224,31 @@
   function runBots() {
     const st = G.state;
     for (let guard = 0; guard < 500 && st.phase !== 'end'; guard++) {
-      const bot = E.requests(st).find(r => r.seat !== 0);
+      const bot = E.requests(st).find(r => r.seat !== ME() && (!human(r.seat) || human(r.seat).away));
       if (!bot) break;
-      E.submit(st, bot.seat, B.decideAt(st, bot, G.bots[bot.seat], G.level || 'normal'));
+      E.submit(st, bot.seat, B.decideAt(st, bot, human(bot.seat) ? 'ledger' : G.bots[bot.seat], G.level || 'normal'));
     }
   }
 
   // After you choose: record it, let the bots finish, and queue what happened for you to watch.
   function choose(choice) {
-    const st = G.state, wasMono = st.phase === 'monologue';
+    const st = G.state;
+    if (G.role === 'join') { // a guest sends the choice; the host's next state shows what happened
+      G.sent = reqKey(st, E.requests(st).find(r => r.seat === ME())); G.sentMono = st.phase === 'monologue';
+      NET.send({ t: 'choice', c: choice, key: G.sent });
+      ui.sel = null; ui.sel2 = null; ui.outfit = []; ui.buy = []; ui.fence = null; sfx('tap'); render(); return;
+    }
+    const wasMono = st.phase === 'monologue';
     if (!G.snap) G.snap = seatSnap(); // the rival strip keeps the numbers from before this step until payday
-    E.submit(st, 0, choice);
-    runBots();
+    E.submit(st, ME(), choice);
+    afterSubmit(wasMono);
+    ui.sel = null; ui.sel2 = null; ui.outfit = []; ui.buy = []; ui.fence = null;
+    save(); render();
+  }
+  // host and solo: let the computer (and dropped-out players' stand-ins) answer, queue what happened, tell the guests
+  function afterSubmit(wasMono) { runBots(); digest(wasMono); if (G.role === 'host') broadcast(); }
+  function digest(wasMono) {
+    const st = G.state;
     const fresh = st.log.slice(G.logAt); G.logAt = st.log.length;
     for (const e of fresh) {
       if (e.t === 'auction') G.queue.push({ k: 'auction', e });
@@ -228,12 +260,12 @@
         G.queue.push({ k: 'showdown', e, gear: pickOne(lines), rz: st.seats.map((_, sx) => rizzItem(st, sx)) });
       } else if (e.t === 'monologue') {
         const sdq = G.queue.find(x => x.k === 'showdown' && x.e.round === e.round);
-        G.queue.push({ k: wasMono && e.seat === 0 ? 'monoDone' : 'mono', e, rz: sdq ? sdq.rz[e.seat] : rizzItem(st, e.seat) });
-        if (e.seat === 0 && !e.escaped) {
-          const sd = st.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), dmg = sd ? sd.results[0].damage : 0;
+        G.queue.push({ k: wasMono && e.seat === ME() ? 'monoDone' : 'mono', e, rz: sdq ? sdq.rz[e.seat] : rizzItem(st, e.seat) });
+        if (e.seat === ME() && !e.escaped) {
+          const sd = st.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), dmg = sd ? sd.results[ME()].damage : 0;
           const lines = RULES.lineFame.reduce((n, f, i) => (RULES.lineFame.slice(0, i + 1).reduce((a, b) => a + b, 0) <= e.gained ? i + 1 : n), 0);
           const fame = dmg + RULES.captureFame + e.gained, served = st.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
-          if (!G.best || fame > G.best.fame) G.best = { round: e.round, villain: served[0], hero: st.heroes[e.round - 1], fame, lines };
+          if (!G.best || fame > G.best.fame) G.best = { round: e.round, villain: served[ME()], hero: st.heroes[e.round - 1], fame, lines };
         }
       }
       else if (e.t === 'payday') G.queue.push({ k: 'payday', e, fame: st.seats.map((s, i) => s.fame - G.startFame[i]),
@@ -241,13 +273,12 @@
         mono: st.log.filter(x => x.t === 'monologue' && x.round === e.round).pop() || null, sd: st.log.filter(x => x.t === 'showdown' && x.round === e.round).pop() });
       else if (e.t === 'round') { G.queue.push({ k: 'round' }); G.startFame = st.seats.map(s => s.fame); G.truck = Math.floor(Math.random() * 4); }
     }
-    if (st.phase === 'end') {
-      G.queue.push({ k: 'end' });
-      const lv = G.level || 'normal'; REC[lv] = REC[lv] || [0, 0, 0, 0]; REC[lv][myPlace(st.result)]++; saveRec();
+    if (st.phase === 'end' && !G.ended) {
+      G.queue.push({ k: 'end' }); G.ended = true;
+      const lv = G.mode === 'net' ? 'net' : (G.level || 'normal'); REC[lv] = REC[lv] || [0, 0, 0, 0]; REC[lv][myPlace(st.result)]++; saveRec();
+      if (G.role === 'join') localStorage.removeItem(NETKEY);
     }
     if (!G.queue.length) G.snap = null;
-    ui.sel = null; ui.sel2 = null; ui.outfit = []; ui.buy = []; ui.fence = null;
-    save(); render();
   }
 
   // ---------- cards ----------
@@ -348,11 +379,11 @@
     const rn = Math.min(st.round, RULES.rounds);
     $('g-ph').textContent = (lang === 'zh' ? '第' + rn + '回合' : 'R' + rn + '/' + RULES.rounds) + ' · ' + t('phase.' + ph);
     const seats = (G.snap && G.queue.length) ? G.snap : st.seats;
-    $('g-me').innerHTML = `${t('fame')} <b>${seats[0].fame}</b> · ${t('gold')} <b>${seats[0].gold}</b>`;
+    $('g-me').innerHTML = `${t('fame')} <b>${seats[ME()].fame}</b> · ${t('gold')} <b>${seats[ME()].gold}</b>`;
     $('b-lang2').textContent = lang === 'zh' ? 'EN' : '中';
     const h = E.hero(st);
     $('g-hero').innerHTML = `<div class="thumb"><svg viewBox="0 0 280 200">${heroArt(h)}</svg></div><div><div class="hn">${esc(nm(h))}</div><div class="hs">${t('hp')} ${E.heroHp(st)} · ${t('strike')} ${h.strike} · ${t('escape')} ${h.escape} · ${t('weak')} ${t('style.' + h.weak)} · ${t('resist')} ${t('style.' + h.resist)}</div></div>`;
-    $('g-rivals').innerHTML = [1, 2, 3].map(s => {
+    $('g-rivals').innerHTML = others().map(s => {
       const seat = seats[s], reg = seat.regular;
       const marks = (seat.upgrades.neon ? `<span class="mk">${lang === 'zh' ? '霓虹' : 'Neon'}</span>` : '') + (seat.upgrades.rope ? `<span class="mk">${lang === 'zh' ? '圍繩' : 'Rope'}</span>` : '');
       return `<div class="rival"><div class="rn">${esc(shortName(s))}${marks}</div><div class="rr">${t('fame')} <b>${seat.fame}</b> · ${t('gold')} <b>${seat.gold}</b></div><div class="rr">${reg ? esc(nm(VIL[reg.id])) : '—'}</div></div>`;
@@ -369,16 +400,17 @@
     renderTop(); music();
     $('g-main').scrollTop = 0;
     const q = G.queue[0];
-    if (q) return renderReveal(q);
-    const req = E.requests(st).find(r => r.seat === 0);
-    if (!req) return;
+    if (q) { ui.shown = 'q'; return renderReveal(q); }
+    const req = E.requests(st).find(r => r.seat === ME());
+    if (!req || (G.role === 'join' && G.sent && G.sent === reqKey(st, req))) return viewWait();
+    ui.shown = reqKey(st, req);
     ({ draft: viewDraft, bid: viewBid, window: viewWindow, outfit: viewOutfit, speak: viewMono, reroll: viewMono, upgrade: viewUpgrade })[req.type](req);
   }
   function nextReveal() { G.queue.shift(); if (!G.queue.length) G.snap = null; save(); render(); }
 
   // ---------- your choices ----------
   function stockRow(cls) {
-    const s = G.state.seats[0], lim = E.stockLimit(s);
+    const s = G.state.seats[ME()], lim = E.stockLimit(s);
     return `<h3>${t('stock')} (${s.stock.length}/${lim})</h3>${s.stock.length > lim ? `<p class="hint">${t('stockOver')}</p>` : ''}<div class="grid">${s.stock.map(u => itemCard(u, { cls })).join('') || `<p class="hint">${t('none')}</p>`}</div>`;
   }
   function tapCards(uids, fn) { $('g-main').querySelectorAll('.card[data-uid]').forEach(el => { if (uids.includes(el.dataset.uid)) el.onclick = () => fn(el.dataset.uid); }); }
@@ -405,7 +437,7 @@
   }
 
   function viewWindow(req) {
-    const st = G.state, me = st.seats[0];
+    const st = G.state, me = st.seats[ME()];
     const regs = st.seats.map((s, i) => (s.regular ? { s: i, v: s.regular } : null)).filter(Boolean);
     let tip = '';
     if (me.regular) tip = me.upgrades.rope ? t('roped') : t('regularHint', { v: nm(VIL[me.regular.id]), b: E.villainStats(me.regular).budget });
@@ -458,9 +490,9 @@
   }
 
   function viewMono(req) {
-    const st = G.state, m = st.mono, h = E.hero(st), vid = st.served[0].id;
+    const st = G.state, m = st.mono, h = E.hero(st), vid = st.served[ME()].id;
     $('game').classList.add('staged');
-    const sdq = st.log.filter(x => x.t === 'showdown' && x.round === st.round).pop(), total = sdq ? (sdq.order.find(o => o.seat === 0) || {}).r || 0 : m.pauses;
+    const sdq = st.log.filter(x => x.t === 'showdown' && x.round === st.round).pop(), total = sdq ? (sdq.order.find(o => o.seat === ME()) || {}).r || 0 : m.pauses;
     const last = m.rolls[m.rolls.length - 1], bad = req.type === 'reroll';
     const lineNo = req.type === 'speak' ? m.line + 1 : m.line;
     const showLine = W[lang].lines[(last != null ? m.line : lineNo) - 1];
@@ -479,7 +511,7 @@
   }
 
   function viewUpgrade(req) {
-    const st = G.state, me = st.seats[0], last = st.round >= RULES.rounds;
+    const st = G.state, me = st.seats[ME()], last = st.round >= RULES.rounds;
     const gold = me.gold - ui.buy.reduce((a, k) => a + D.UPGRADES[k].cost, 0);
     const rows = Object.entries(D.UPGRADES).map(([k, u]) => {
       const owned = !!me.upgrades[k], on = ui.buy.includes(k), useless = last && k !== 'fence' && !owned;
@@ -514,8 +546,8 @@
     }
     if (q.k === 'auction') {
       const e = q.e, card = D.LEGENDARIES.find(c => c.id === e.card);
-      const rows = e.bids.map((b, s) => `<tr class="${s === 0 ? 'you' : ''}"><td>${esc(shopName(s))}</td><td class="n">${b}</td></tr>`).join('');
-      const res = e.winner == null ? (e.noBids ? t('noBids') : t('noWin')) : e.winner === 0 ? t('winYou', { n: e.price }) : t('winOther', { who: shopName(e.winner), n: e.price });
+      const rows = e.bids.map((b, s) => `<tr class="${s === ME() ? 'you' : ''}"><td>${esc(shopName(s))}</td><td class="n">${b}</td></tr>`).join('');
+      const res = e.winner == null ? (e.noBids ? t('noBids') : t('noWin')) : e.winner === ME() ? t('winYou', { n: e.price }) : t('winOther', { who: shopName(e.winner), n: e.price });
       main(`<h2>${t('aucH')}</h2><div class="panel"><table>${rows}</table></div><p class="quote">${esc(res)}${card ? ' · ' + esc(nm(card)) : ''}</p>`);
       sfx('gavel'); nextBtn(); return;
     }
@@ -524,7 +556,7 @@
       const e = q.e;
       const rows = e.served.map((vid, s) => {
         const w = e.windows[s], wc = w ? (D.ITEMS.find(c => c.id === w) || D.LEGENDARIES.find(c => c.id === w)) : null;
-        return `<tr class="${s === 0 ? 'you' : ''}"><td>${esc(shortName(s))}</td><td>${wc ? esc(nm(wc)) + ` <span class="badge s-${wc.style}">${t('style.' + wc.style)}</span>` : '—'}</td><td><b>${esc(nm(VIL[vid]))}</b> <span class="badge s-${VIL[vid].style}">${t('style.' + VIL[vid].style)}</span></td></tr>`;
+        return `<tr class="${s === ME() ? 'you' : ''}"><td>${esc(shortName(s))}</td><td>${wc ? esc(nm(wc)) + ` <span class="badge s-${wc.style}">${t('style.' + wc.style)}</span>` : '—'}</td><td><b>${esc(nm(VIL[vid]))}</b> <span class="badge s-${VIL[vid].style}">${t('style.' + VIL[vid].style)}</span></td></tr>`;
       }).join('');
       const po = q.poaches.map(p => `<p class="quote warn">${esc(t('poached', { to: shopName(p.to), v: nm(VIL[p.villain]), from: shopName(p.from) }))}</p>`).join('');
       main(`<h2>${t('winRevealH')}</h2>${po}<div class="panel"><table><tr><th>${t('shopCol')}</th><th>${t('phase.window')}</th><th>${t('villainCol')}</th></tr>${rows}</table></div>`);
@@ -535,7 +567,7 @@
     if (q.k === 'monoDone') {
       // your monologue is over. If it ended on a roll (an escape, or a safe fifth line), that roll lands first, then the stamp.
       const e = q.e, heroE = HER[G.state.heroes[e.round - 1]], served = G.state.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
-      const sd = G.state.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), total = sd ? (sd.order.find(o => o.seat === 0) || {}).r || 0 : 0;
+      const sd = G.state.log.filter(x => x.t === 'showdown' && x.round === e.round).pop(), total = sd ? (sd.order.find(o => o.seat === ME()) || {}).r || 0 : 0;
       const item = ui.rz && ui.rz.round === e.round ? ui.rz.item : q.rz, used = total - e.pausesLeft;
       const last = e.rolls[e.rolls.length - 1], at = Math.min(5, heroE.escape + e.lines - 1);
       let before = 0, ln = 0, pb = false; for (const r of e.rolls) { if (!pb) ln++; const bad = r !== 6 && r <= Math.min(5, heroE.escape + ln - 1); if (!bad) before += RULES.lineFame[ln - 1]; pb = bad; }
@@ -544,9 +576,9 @@
       if (endedOnRoll) beats.push({ roll: 1, s: 'dice' });
       beats.push({ end: 1, s: e.escaped ? 'escape' : 'capture' });
       playBeats(beats, b => {
-        if (b.roll) main(monoHTML({ vid: served[0], item, heroId: heroE.id, line: W[lang].lines[e.lines - 1], escAt: at, roll: last, bad: e.escaped, total, used, gained: e.escaped ? before : e.gained,
+        if (b.roll) main(monoHTML({ vid: served[ME()], item, heroId: heroE.id, line: W[lang].lines[e.lines - 1], escAt: at, roll: last, bad: e.escaped, total, used, gained: e.escaped ? before : e.gained,
           overlay: e.escaped ? ovl('alarm', t('st.alarm')) : ovl('safe', t('st.safe', { n: RULES.lineFame[e.lines - 1] })) }));
-        else main(monoHTML({ vid: served[0], item, heroId: heroE.id, line: '', escAt: endedOnRoll ? at : heroE.escape, roll: endedOnRoll ? last : 0, bad: e.escaped, total, used, gained: e.escaped ? 0 : e.gained, free: e.escaped,
+        else main(monoHTML({ vid: served[ME()], item, heroId: heroE.id, line: '', escAt: endedOnRoll ? at : heroE.escape, roll: endedOnRoll ? last : 0, bad: e.escaped, total, used, gained: e.escaped ? 0 : e.gained, free: e.escaped,
           overlay: (e.escaped ? ovl('fled', t('st.fled')) : ovl('bank', t('st.bank'))) + `<div class="say mono">${esc(e.escaped ? t('fled') : t('banked', { n: e.gained }))}</div>` }));
       });
       return;
@@ -557,8 +589,10 @@
         const r = sd.results[s];
         let fate = r.captured ? 'cap' : r.defeated ? 'def' : r.late ? 'late' : 'ok';
         if (mono && mono.seat === s && mono.escaped) fate = 'esc';
-        const nxt = fate === 'def' ? '' : fate === 'cap' ? t('leaves') : t('comesBack', { n: RULES.loyalBudget });
-        return `<tr class="${s === 0 ? 'you' : ''}"><td>${esc(shortName(s))}</td><td>${esc(nm(VIL[q.served[s]]))}<br><small class="${fate === 'def' || fate === 'esc' ? 'warn' : fate === 'cap' ? 'ok' : ''}">${t('fate.' + fate)}</small>${nxt ? `<br><small>${nxt}</small>` : ''}</td><td class="n">+${q.fame[s]}</td><td class="n">+${q.e.paid[s]}${q.e.haggled[s] ? `<br><small class="warn">${t('haggled')}</small>` : ''}</td></tr>`;
+        // after the last round nobody comes back: only the capture is worth a line
+        const last = q.e.round >= RULES.rounds;
+        const nxt = fate === 'def' ? '' : fate === 'cap' ? t(last ? 'gloats' : 'leaves') : last ? '' : t('comesBack', { n: RULES.loyalBudget });
+        return `<tr class="${s === ME() ? 'you' : ''}"><td>${esc(shortName(s))}</td><td>${esc(nm(VIL[q.served[s]]))}<br><small class="${fate === 'def' || fate === 'esc' ? 'warn' : fate === 'cap' ? 'ok' : ''}">${t('fate.' + fate)}</small>${nxt ? `<br><small>${nxt}</small>` : ''}</td><td class="n">+${q.fame[s]}</td><td class="n">+${q.e.paid[s]}${q.e.haggled[s] ? `<br><small class="warn">${t('haggled')}</small>` : ''}</td></tr>`;
       }).join('');
       main(`<h2>${t('payH')}</h2><div class="panel"><table><tr><th>${t('shopCol')}</th><th>${t('villainCol')}</th><th style="text-align:right">${t('fameRound')}</th><th style="text-align:right">${t('goldRound')}</th></tr>${rows}</table></div>`);
       sfx('sale'); foot(`<button class="btn go" id="act">${t('next')}</button>`);
@@ -566,15 +600,15 @@
     }
     if (q.k === 'end') {
       const r = st.result;
-      const rows = r.ranking.map((s, i) => { const sc = r.scores[s]; return `<tr class="${s === 0 ? 'you' : ''}"><td>${i + 1}</td><td>${esc(shopName(s))}</td><td class="n">${sc.fame}</td><td class="n">${sc.gold}</td><td class="n"><b>${sc.score}</b></td></tr>`; }).join('');
+      const rows = r.ranking.map((s, i) => { const sc = r.scores[s]; return `<tr class="${s === ME() ? 'you' : ''}"><td>${i + 1}</td><td>${esc(shopName(s))}</td><td class="n">${sc.fame}</td><td class="n">${sc.gold}</td><td class="n"><b>${sc.score}</b></td></tr>`; }).join('');
       const pl = myPlace(r);
-      main(`<h2>${t('endH')}</h2><p class="quote">${r.winner === 0 ? t('youWin') : esc(t('winner', { who: shopName(r.winner) }))} ${t('place', { n: lang === 'zh' ? pl + 1 : ORD[pl] })}</p>${G.best ? `<div class="bestwrap"><img id="bestimg" alt="${esc(t('best'))}"><button class="btn alt small" id="b-best">${t('bestSave')}</button></div>` : ''}<div class="panel"><table><tr><th></th><th>${t('shopCol')}</th><th style="text-align:right">${t('fame')}</th><th style="text-align:right">${t('gold')}</th><th style="text-align:right">${t('score')}</th></tr>${rows}</table><p class="hint">${t('scoreHint')}</p></div>`);
-      foot(`<button class="btn" id="b-endhome">${t('home')}</button><button class="btn go" id="act">${t('again')}</button>`);
-      if (!q.played) { q.played = true; sfx(r.winner === 0 ? 'win' : 'lose'); }
-      localStorage.removeItem(SAVE);
+      main(`<h2>${t('endH')}</h2><p class="quote">${r.winner === ME() ? t('youWin') : esc(t('winner', { who: shopName(r.winner) }))} ${t('place', { n: lang === 'zh' ? pl + 1 : ORD[pl] })}</p>${G.best ? `<div class="bestwrap"><img id="bestimg" alt="${esc(t('best'))}"><button class="btn alt small" id="b-best">${t('bestSave')}</button></div>` : ''}<div class="panel"><table><tr><th></th><th>${t('shopCol')}</th><th style="text-align:right">${t('fame')}</th><th style="text-align:right">${t('gold')}</th><th style="text-align:right">${t('score')}</th></tr>${rows}</table><p class="hint">${t('scoreHint')}</p></div>`);
+      foot(`<button class="btn" id="b-endhome">${t('home')}</button>${G.mode === 'net' ? '' : `<button class="btn go" id="act">${t('again')}</button>`}`);
+      if (!q.played) { q.played = true; sfx(r.winner === ME() ? 'win' : 'lose'); }
+      if (G.role !== 'join') localStorage.removeItem(SAVE);
       if (G.best) { bestCard().then(cv => { if ($('bestimg')) $('bestimg').src = cv.toDataURL('image/jpeg', 0.85); }); $('b-best').onclick = saveBest; }
-      $('b-endhome').onclick = () => { G = null; goHome(); };
-      $('act').onclick = newGame; return;
+      $('b-endhome').onclick = () => { if (G.mode === 'net' && NET) NET.teardown(); G = null; goHome(); };
+      if ($('act')) $('act').onclick = newGame; return;
     }
   }
 
@@ -641,7 +675,7 @@
         const same = vl.dataset.vid === b.vid;
         vl.dataset.vid = b.vid;
         vl.className = 'vil ' + b.pose + (same ? ' stay' : '');
-        vl.innerHTML = sv(ART[b.vid] || '') + (b.seat === 0 ? `<span class="yours">${t('st.yours')}</span>` : '') + (b.stamp ? `<span class="stamp">${t('st.jail')}</span>` : '') + (b.held ? `<span class="held">${t('st.held')}</span>` : '');
+        vl.innerHTML = sv(ART[b.vid] || '') + (b.seat === ME() ? `<span class="yours">${t('st.yours')}</span>` : '') + (b.stamp ? `<span class="stamp">${t('st.jail')}</span>` : '') + (b.held ? `<span class="held">${t('st.held')}</span>` : '');
       } else if (!b.aside) { vl.className = 'vil'; vl.innerHTML = ''; vl.dataset.vid = ''; }
       const sy = $('say'); sy.className = 'say' + (b.aside ? ' aside' : ''); sy.textContent = b.say; sy.style.animation = 'none'; void sy.offsetWidth; sy.style.animation = '';
     });
@@ -735,13 +769,241 @@
     if (!shared) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
   }
 
+  // ---------- network play: 2-4 phones, the host's phone runs the game ----------
+  // The host holds the real state, answers for the computer shops (and for any player who dropped out, as Doctor
+  // Ledger), and after every change sends each guest a copy with everything that guest shouldn't see taken out.
+  // Every phone plays the reveals at its own pace. Method: tools/versus/WORKFLOW.md (hub mode).
+  const NAMEKEY = 'vs-name';
+  const gid = (() => { let g = localStorage.getItem(GIDKEY); if (!g) { g = Math.random().toString(36).slice(2, 10); try { localStorage.setItem(GIDKEY, g); } catch (e) {} } return g; })();
+  const LOBBY = { on: false, players: [] }; // host: [{gid, name}] in join order; guest: names from the host
+  const myName = () => (localStorage.getItem(NAMEKEY) || '').trim();
+  const reqKey = (st, req) => req ? [st.round, st.phase, st.pick, JSON.stringify(req)].join('|') : '';
+  const myReq = () => E.requests(G.state).find(r => r.seat === ME());
+  const humanSeats = () => G.humans ? Object.keys(G.humans).map(Number) : [];
+  // the human players still to choose (the computer answers at once, so only people are ever waited for)
+  const waitingFor = st => E.requests(st).map(r => r.seat).filter(s => s !== ME() && human(s) && !human(s).away);
+  function broadcast() {
+    if (G.role !== 'host') return;
+    for (const s of humanSeats()) { const h = G.humans[s]; if (!h.away) NET.send({ t: 'state', id: G.id, s: E.redact(G.state, s) }, h.gid); }
+  }
+  function viewWait() {
+    const st = G.state, w = waitingFor(st);
+    ui.shown = 'wait:' + w.join(',');
+    const names = w.map(s => esc(shopName(s))).join(lang === 'zh' ? '、' : ', ');
+    const line = st.phase === 'monologue' && w.length ? t('net.monoOther', { p: names }) : w.length ? t('net.waiting', { p: names }) : t('net.waitAll');
+    main(`<div class="netwait"><div class="dots"><i></i><i></i><i></i></div><p>${line}</p></div>`);
+    foot('');
+  }
+  // after the state changed under this phone (a guest's choice on the host, a new copy on a guest): queue what
+  // happened, and redraw only if the screen would change, so a half-made choice or a playing reveal isn't cut off
+  function refresh(wasMono) {
+    const before = G.queue.length;
+    digest(wasMono);
+    if (before) { save(); return; } // reveals are playing; they reach the new state when they finish
+    const key = G.queue.length ? 'q' : myReq() && !(G.role === 'join' && G.sent === reqKey(G.state, myReq())) ? reqKey(G.state, myReq()) : 'wait:' + waitingFor(G.state).join(',');
+    save();
+    if (key !== ui.shown && !$('game').hidden) render();
+  }
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3500);
+  }
+  function netModal(html) { openModal(`<div class="panel setp netp" data-net>${html}</div>`); }
+  const netOpen = () => !$('modal').hidden && $('modal').querySelector('[data-net]');
+  function netClose() { if (netOpen()) $('modal').hidden = true; }
+
+  const NET = window.Versus ? Versus({
+    prefix: 'villainsupplies-tw-',
+    hub: true,
+    guestId: () => gid,
+    inGame: () => LOBBY.on || !!(G && G.mode === 'net' && !G.ended),
+    ended: () => !!(G && G.ended),
+    onStep: step => { const el = $('n-step'); if (!el) return;
+      const m = { server: 'stepServer', find: 'stepFind', room: 'stepRoom', 'direct-failed': 'direct', 'server-failed': 'fail' }[step];
+      if (m) el.textContent = t('net.' + m); },
+    onConnect: (role, g) => {
+      if (role === 'join') { NET.send({ t: 'join', name: myName() }); return; }
+      if (G && G.mode === 'net' && G.role === 'host') { // a player came back, or a phone in the game joined again
+        const s = humanSeats().find(x => G.humans[x].gid === g);
+        if (s == null) return NET.send({ t: 'full' }, g);
+        clearTimeout(G.humans[s].timer);
+        if (G.humans[s].away) { G.humans[s].away = false; toast(t('net.back', { p: G.humans[s].name })); }
+        sendGame(s); save(); return;
+      }
+    },
+    onLost: (role, g) => {
+      if (role === 'join') { if (G && G.mode === 'net') netModal(`<h3>${t('net.lost')}</h3><p class="hint">${t('net.hostGone')}</p><div class="dots"><i></i><i></i><i></i></div><div class="row"><button class="btn" id="n-quit">${t('net.menu')}</button></div>`), $('n-quit').onclick = guestQuit; return; }
+      if (LOBBY.on) { LOBBY.players = LOBBY.players.filter(p => p.gid !== g); hostLobby(); return; }
+      if (G && G.mode === 'net') { const s = humanSeats().find(x => G.humans[x].gid === g); if (s != null) setAway(s, 'away'); }
+    },
+    onMessage: (m, g) => (NET.role === 'host' ? hostMsg(m, g) : guestMsg(m)),
+  }) : null;
+
+  // ----- host -----
+  async function openHost() {
+    if (!NET) return;
+    LOBBY.players = []; LOBBY.on = true;
+    netModal(`<h3>${t('net.create')}</h3><p class="hint" id="n-step">${t('net.connecting')}</p><div class="row"><button class="btn" id="n-cancel">${t('net.cancel')}</button></div>`);
+    $('n-cancel').onclick = cancelNet;
+    const r = await NET.host();
+    if (!LOBBY.on) return;
+    if (r !== 'ok') { $('n-step').textContent = t('net.fail'); return; }
+    hostLobby();
+  }
+  function hostLobby() {
+    if (!LOBBY.on || NET.role !== 'host') return;
+    const seats = [{ name: myName() || t('net.pn', { n: 1 }), me: true }, ...LOBBY.players.map(p => ({ name: p.name }))];
+    while (seats.length < 4) seats.push(null);
+    netModal(`<h3>${t('net.title')}</h3><p class="hint">${t('net.waitJoin')}</p><div class="code">${NET.code}</div>
+      <h4>${t('net.players')}</h4><ol class="seatlist">${seats.map(p => `<li class="${p ? '' : 'bot'}">${p ? esc(p.name) + (p.me ? t('net.youMark') : '') : t('net.bot')}</li>`).join('')}</ol>
+      <div class="row"><button class="btn" id="n-cancel">${t('net.cancel')}</button><button class="btn go" id="n-start" ${LOBBY.players.length ? '' : 'disabled'}>${t('net.start')}</button></div>
+      ${LOBBY.players.length ? '' : `<p class="hint">${t('net.needOne')}</p>`}`);
+    $('n-cancel').onclick = cancelNet;
+    $('n-start').onclick = hostStart;
+    NET.send({ t: 'lobby', names: seats.map(p => p && p.name) });
+  }
+  function hostMsg(m, g) {
+    if (m.t === 'join') {
+      if (LOBBY.on) {
+        const p = LOBBY.players.find(x => x.gid === g);
+        if (p) p.name = m.name || p.name;
+        else if (LOBBY.players.length < 3) LOBBY.players.push({ gid: g, name: m.name || t('net.pn', { n: LOBBY.players.length + 2 }) });
+        else return NET.send({ t: 'full' }, g);
+        sfx('tap'); return hostLobby();
+      }
+      return; // in a game, onConnect has already sent the game to a returning player
+    }
+    if (m.t === 'leave' && LOBBY.on) { LOBBY.players = LOBBY.players.filter(p => p.gid !== g); return hostLobby(); }
+    if (!G || G.mode !== 'net') return;
+    const s = humanSeats().find(x => G.humans[x].gid === g);
+    if (s == null) return;
+    if (m.t === 'choice') {
+      const st = G.state, req = E.requests(st).find(r => r.seat === s);
+      if (!req || reqKey(st, req) !== m.key) return sendGame(s); // stale: the guest gets the current state
+      const wasMono = st.phase === 'monologue';
+      if (!G.snap && !G.queue.length) G.snap = seatSnap();
+      try { E.submit(st, s, m.c); } catch (e) { return sendGame(s); }
+      runBots(); broadcast(); refresh(wasMono);
+    } else if (m.t === 'leave') setAway(s, 'left');
+  }
+  function hostStart() {
+    if (!LOBBY.players.length) return;
+    const pool = BOT_POOL.filter(b => b !== 'ledger');
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const humans = { 0: { name: myName() || t('net.pn', { n: 1 }), gid: 'host' } };
+    LOBBY.players.forEach((p, i) => { humans[i + 1] = { name: p.name, gid: p.gid, away: false }; });
+    const bots = [0, 1, 2, 3].map(s => humans[s] ? null : pool.shift());
+    const state = E.newGame({ seed: (Math.random() * 4294967295) >>> 0, names: [0, 1, 2, 3].map(s => humans[s] ? humans[s].name : bots[s]) });
+    const L = B.LEVELS[S.level] || {};
+    if (L.heroBonus) state.heroBonus = L.heroBonus;
+    if (L.headFame) for (let i = 0; i < 4; i++) if (!humans[i]) state.seats[i].fame += L.headFame;
+    LOBBY.on = false;
+    G = { mode: 'net', role: 'host', me: 0, code: NET.code, id: Math.random().toString(36).slice(2, 10), humans, state, bots, level: S.level,
+      logAt: state.log.length, startFame: state.seats.map(s => s.fame), queue: [{ k: 'round' }], truck: Math.floor(Math.random() * 4), snap: null, best: null, t: Date.now() };
+    runBots();
+    for (const s of humanSeats()) if (s !== 0) sendGame(s, true);
+    $('modal').hidden = true; save(); show('game'); render();
+  }
+  function sendGame(s, fresh) {
+    const h = G.humans[s], pub = {};
+    for (const x of humanSeats()) pub[x] = { name: G.humans[x].name, away: !!G.humans[x].away };
+    NET.send({ t: 'game', id: G.id, fresh: !!fresh, seat: s, humans: pub, bots: G.bots, level: G.level, s: E.redact(G.state, s) }, h.gid);
+  }
+  // a player dropped out ('away': the computer plays until they come back) or left ('left': for the rest of the game)
+  function setAway(s, how) {
+    const h = G.humans[s]; if (!h || s === 0) return;
+    clearTimeout(h.timer);
+    if (h.away && how === 'away') return;
+    h.away = true; if (how === 'left') h.left = true;
+    toast(t(how === 'left' ? 'net.left' : 'net.away', { p: h.name }));
+    const st = G.state, wasMono = st.phase === 'monologue';
+    if (!G.snap && !G.queue.length) G.snap = seatSnap();
+    runBots(); broadcast(); refresh(wasMono);
+  }
+  // the host's phone reopened a saved network game: give everyone 15 seconds to find the room again
+  async function hostResume() {
+    for (const s of humanSeats()) if (s !== 0 && !G.humans[s].left) { const h = G.humans[s]; h.away = false; h.timer = setTimeout(() => { if (!NET.guests.has(h.gid)) setAway(s, 'away'); }, 15000); }
+    show('game'); render();
+    await NET.host(G.code);
+  }
+  function hostQuit() {
+    NET.send({ t: 'bye' }); setTimeout(() => NET.teardown(), 300);
+  }
+
+  // ----- guest -----
+  function openJoin() {
+    if (!NET) return;
+    netModal(`<h3>${t('net.join')}</h3><p class="hint">${t('net.codeHint')}</p>
+      <input id="n-code" class="codein" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+      <p class="hint" id="n-step"></p>
+      <div class="row"><button class="btn" id="n-cancel">${t('net.cancel')}</button><button class="btn go" id="n-go">${t('net.go')}</button></div>`);
+    $('n-cancel').onclick = cancelNet;
+    $('n-code').oninput = () => { $('n-code').value = $('n-code').value.replace(/\D/g, '').slice(0, 4); };
+    $('n-go').onclick = () => { const c = $('n-code').value; if (c.length === 4) guestJoin(c); };
+    setTimeout(() => $('n-code').focus(), 50);
+  }
+  async function guestJoin(code, fromSave) {
+    LOBBY.on = true; LOBBY.players = [];
+    if ($('n-go')) $('n-go').disabled = true;
+    if ($('n-step')) $('n-step').textContent = t('net.connecting');
+    // from Continue: a room that is gone won't come back, so forget it
+    await NET.join(code, () => { if (fromSave) { localStorage.removeItem(NETKEY); NET.teardown(); LOBBY.on = false; } if ($('n-step')) { $('n-step').textContent = t('net.noRoom'); if ($('n-go')) $('n-go').disabled = false; } });
+  }
+  function guestMsg(m) {
+    if (m.t === 'lobby') {
+      if (!LOBBY.on || (G && G.mode === 'net')) return; // left the lobby already, or the game has begun
+      netModal(`<h3>${t('net.title')}</h3><div class="code">${NET.code}</div><h4>${t('net.players')}</h4>
+        <ol class="seatlist">${m.names.map(n => `<li class="${n ? '' : 'bot'}">${n ? esc(n) : t('net.bot')}</li>`).join('')}</ol>
+        <p class="hint">${t('net.waitHost')}</p><div class="row"><button class="btn" id="n-cancel">${t('net.leave')}</button></div>`);
+      $('n-cancel').onclick = cancelNet; return;
+    }
+    if (m.t === 'full') { if (!G || G.mode !== 'net') { LOBBY.on = false; NET.teardown(); netModal(`<p>${t('net.full')}</p><div class="row"><button class="btn" data-close>OK</button></div>`); } return; }
+    if (m.t === 'bye') { const was = G; NET.teardown(); localStorage.removeItem(NETKEY); if (was && !was.ended) { netModal(`<p>${t('net.hostLeft')}</p><div class="row"><button class="btn" id="n-quit">${t('net.menu')}</button></div>`); $('n-quit').onclick = () => { $('modal').hidden = true; G = null; goHome(); }; } return; }
+    if (m.t === 'game') {
+      if (!LOBBY.on && !(G && G.id === m.id)) return; // this phone left before the game began
+      LOBBY.on = false;
+      if (!G || G.id !== m.id) { // a new game, or this phone reopened one it was in
+        G = { mode: 'net', role: 'join', me: m.seat, code: NET.code, id: m.id, humans: m.humans, bots: m.bots, level: m.level, state: m.s,
+          logAt: m.s.log.length, startFame: m.s.seats.map(s => s.fame), queue: m.fresh ? [{ k: 'round' }] : [], truck: Math.floor(Math.random() * 4), snap: null, best: null };
+        try { localStorage.setItem(NETKEY, JSON.stringify({ code: NET.code, id: m.id, t: Date.now() })); } catch (e) {}
+        netClose(); show('game'); render(); return;
+      }
+      G.humans = m.humans; G.sent = null; netClose(); NET.back(); // a choice sent while the link was down never arrived: choose again
+      gotState(m.s); return;
+    }
+    if (m.t === 'state' && G && G.id === m.id) gotState(m.s);
+  }
+  function gotState(s) {
+    const grew = s.log.length > G.logAt, wasMono = G.sentMono && grew;
+    if (!G.snap && !G.queue.length && grew) G.snap = seatSnap();
+    G.state = s;
+    if (G.sent && G.sent !== reqKey(s, myReq())) G.sent = null; // the host took our choice
+    if (grew) G.sentMono = false;
+    refresh(wasMono);
+  }
+  function guestQuit() { NET.send({ t: 'leave' }); setTimeout(() => NET.teardown(), 300); localStorage.removeItem(NETKEY); $('modal').hidden = true; G = null; goHome(); }
+  function cancelNet() { if (NET.role === 'join') NET.send({ t: 'leave' }); LOBBY.on = false; setTimeout(() => NET.teardown(), 200); $('modal').hidden = true; }
+  function openNet() {
+    if (!NET) return;
+    sfx('tap');
+    netModal(`<h3>${t('net.title')}</h3><p class="hint">${t('net.sub')}</p>
+      <label class="namein"><span>${t('net.name')}</span><input id="n-name" maxlength="8" autocomplete="nickname" value="${esc(myName())}"></label>
+      <div class="two"><button class="btn go" id="n-host">${t('net.create')}</button><button class="btn" id="n-join">${t('net.join')}</button></div>
+      <div class="row"><button class="btn" data-close>${t('net.cancel')}</button></div>`);
+    const keep = () => { try { localStorage.setItem(NAMEKEY, $('n-name').value.trim()); } catch (e) {} };
+    $('n-host').onclick = () => { keep(); openHost(); };
+    $('n-join').onclick = () => { keep(); openJoin(); };
+  }
+  // the guest's saved network game, if it is newer than the saved solo or hosted one
+  const netSave = () => { try { return JSON.parse(localStorage.getItem(NETKEY)); } catch (e) { return null; } };
+
   // ---------- home, how to play, settings ----------
   function goHome() {
     show('home'); clearInterval(ui.timer);
     $('h-tag').textContent = t('tag'); $('h-logo').textContent = t('title'); $('h-sub').textContent = t('sub');
     $('h-art').innerHTML = `<svg viewBox="0 0 280 200">${ART['swivel-throne'] || ''}</svg>`;
-    $('b-new').textContent = t('newGame'); $('b-how').textContent = t('how'); $('b-gal').textContent = t('gallery'); $('b-lang').textContent = lang === 'zh' ? 'EN' : '中文'; $('b-set').textContent = t('settings');
-    $('b-cont').textContent = t('cont'); $('b-cont').hidden = !load();
+    $('b-new').textContent = t('newGame'); $('b-net').textContent = t('netBtn'); $('b-net').hidden = !NET; $('b-how').textContent = t('how'); $('b-gal').textContent = t('gallery'); $('b-lang').textContent = lang === 'zh' ? 'EN' : '中文'; $('b-set').textContent = t('settings');
+    $('b-cont').textContent = t('cont'); $('b-cont').hidden = !contTarget();
     $('h-lvl').innerHTML = `<span class="tag">${t('level')}</span><div class="seg">${Object.keys(B.LEVELS).map(k => `<button data-lv="${k}" class="${S.level === k ? 'on' : ''}">${t('lv.' + k)}</button>`).join('')}</div>`;
     $('h-lvl').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { S.level = b.dataset.lv; saveSet(); sfx('tap'); goHome(); });
     $('h-rec').innerHTML = recHTML(S.level); $('h-rec').setAttribute('aria-label', recLine(S.level));
@@ -836,7 +1098,19 @@
   $('tMusic').onclick = () => { S.music = !S.music; saveSet(); if (AU) { AU.unlock(); AU.set({ music: S.music }); AU.track(null); AU.track('title'); } goHome(); };
   $('tSfx').onclick = () => { S.sfx = !S.sfx; saveSet(); if (AU) AU.set({ sfx: S.sfx }); sfx('tap'); goHome(); };
   $('b-new').onclick = newGame;
-  $('b-cont').onclick = () => { G = load(); if (!G) return goHome(); show('game'); render(); };
+  // Continue goes to whichever saved game is newer: this phone's own (solo or hosted) or a network game it joined
+  function contTarget() {
+    const g = load(), n = NET && netSave();
+    if (n && (!g || (n.t || 0) > (g.t || 0))) return { net: n };
+    return g ? { g } : null;
+  }
+  $('b-cont').onclick = () => {
+    const c = contTarget(); if (!c) return goHome();
+    if (c.net) { netModal(`<h3>${t('net.title')}</h3><p class="hint" id="n-step">${t('net.connecting')}</p><div class="row"><button class="btn" id="n-cancel">${t('net.cancel')}</button></div>`); $('n-cancel').onclick = () => { cancelNet(); goHome(); }; guestJoin(c.net.code, true); return; }
+    G = c.g; if (G.mode === 'net') return hostResume();
+    show('game'); render();
+  };
+  $('b-net').onclick = openNet;
   $('b-how').onclick = goHow;
   $('b-gal').onclick = () => { sfx('tap'); openGallery(); };
   $('b-set').onclick = openSettings;
@@ -844,13 +1118,18 @@
   $('b-lang').onclick = () => { setLang(other()); goHome(); };
   $('b-lang2').onclick = () => { setLang(other()); render(); };
   $('b-menu').onclick = () => {
-    openModal(`<div class="panel" style="max-width:320px"><p>${t('quit')}</p><div class="row"><button class="btn" id="q-stay">${t('stay')}</button><button class="btn go" id="q-leave">${t('leave')}</button></div></div>`);
+    openModal(`<div class="panel" style="max-width:320px"><p>${t(G && G.role === 'host' ? 'net.quitHost' : G && G.role === 'join' ? 'net.quitGuest' : 'quit')}</p><div class="row"><button class="btn" id="q-stay">${t('stay')}</button><button class="btn go" id="q-leave">${t('leave')}</button></div></div>`);
     $('q-stay').onclick = () => { $('modal').hidden = true; };
-    $('q-leave').onclick = () => { $('modal').hidden = true; save(); clearInterval(ui.timer); G = null; goHome(); };
+    $('q-leave').onclick = () => {
+      $('modal').hidden = true; clearInterval(ui.timer);
+      if (G.role === 'join') return guestQuit();
+      if (G.mode === 'net') { hostQuit(); localStorage.removeItem(SAVE); } else save();
+      G = null; goHome();
+    };
   };
   $('g-hero').onclick = () => { if (G) { const h = E.hero(G.state); openFull('hero:' + h.id + ':' + E.heroHp(G.state)); } };
 
   setLang(lang); goHome();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
-  window.VSApp = { get G() { return G; }, choose, render };
+  window.VSApp = { get G() { return G; }, choose, render, next: nextReveal, get NET() { return NET; }, myReq: () => G && myReq() };
 })();

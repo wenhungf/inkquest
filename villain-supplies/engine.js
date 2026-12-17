@@ -447,7 +447,19 @@
     state.result = { scores, ranking: ranked.map(r => r.seat), winner: ranked[0].seat };
   }
 
-  const api = { newGame, requests, submit, outfitError, villainStats, escapeAt, menaceVs, heroHp, card, price, isLegend, hero, stockLimit, rand, d6, data: D };
+  // ---------- network copies ----------
+  // A copy of the state for one seat: no decks, no dice, no rival hands or stock, no future heroes, no rival choices.
+  function redact(st, seat) {
+    const c = JSON.parse(JSON.stringify(st));
+    for (const k of ['itemDeck', 'legendDeck', 'villainDeck', 'itemDiscard']) if (Array.isArray(c[k])) c[k] = c[k].map(() => null);
+    c.rng = 0; c.seed = 0;
+    c.hands = (c.hands || []).map((h, s) => s === seat ? h : []);
+    c.seats.forEach((p, s) => { if (s !== seat) p.stock = []; });
+    c.choices = seat in c.choices ? { [seat]: c.choices[seat] } : {};
+    c.heroes = c.heroes.map((h, i) => i < c.round ? h : null);
+    return c;
+  }
+  const api = { newGame, requests, submit, redact, outfitError, villainStats, escapeAt, menaceVs, heroHp, card, price, isLegend, hero, stockLimit, rand, d6, data: D };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VSEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

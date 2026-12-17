@@ -169,6 +169,19 @@ td.n{font:15px var(--slab);text-align:right;white-space:nowrap}
 .lvl .seg button{padding:0 11px;font-size:14px}
 .two .btn{font-size:16px;padding:8px 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two.big .btn{font-size:18px;padding:11px 8px}
+html[lang=en] .two.big .btn{font-size:16px;padding:11px 4px}
+#toast{position:fixed;left:50%;top:calc(var(--st,0px) + 54px);transform:translateX(-50%);z-index:50;background:var(--night);color:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:8px 14px;font-size:15px;max-width:88vw;text-align:center;box-shadow:0 3px 0 var(--ink)}
+.netp h3{margin:0 0 6px}.netp h4{margin:12px 0 4px;font-size:15px}
+.netp .code{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:.18em;text-align:center;margin:6px 0;color:var(--tom)}
+.seatlist{margin:0 0 10px;padding-left:24px;font-size:16px}.seatlist li{padding:3px 0}.seatlist li.bot{color:var(--soft)}
+.codein{display:block;width:5.4em;margin:8px auto;font-family:inherit;font-size:34px;font-weight:700;line-height:1.2;letter-spacing:.2em;text-align:center;border:2px solid var(--ink);border-radius:8px;padding:4px 6px;background:#fff}
+.namein{display:flex;align-items:center;gap:8px;margin:10px 0 12px;font-size:15px}.namein input{flex:1;min-width:0;font:inherit;font-size:17px;border:2px solid var(--ink);border-radius:8px;padding:6px 8px;background:#fff}
+.netp .two{margin-bottom:10px}
+.netwait{text-align:center;padding:48px 16px;font-size:17px}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px 0}.dots i{width:10px;height:10px;border-radius:50%;background:var(--tom);animation:dot 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 .pill{appearance:none;min-height:38px;padding:6px 14px;border-radius:999px;border:2px solid var(--soft);background:transparent;color:var(--soft);font:700 15px var(--zh);cursor:pointer;white-space:nowrap}
 .pill.on{border-color:var(--teal);color:var(--teal);background:#2a8c8214}
 #home .row{flex-wrap:nowrap;gap:6px}
@@ -316,7 +329,7 @@ html[lang=en]{--zh:'Noto Sans','Noto Sans TC','Noto Sans CJK TC','PingFang TC',s
     <div class="home-btns">
       <button class="btn alt" id="b-cont" hidden></button>
       <div class="lvl" id="h-lvl"></div>
-      <button class="btn go" id="b-new"></button>
+      <div class="two big"><button class="btn go" id="b-new"></button><button class="btn go" id="b-net"></button></div>
       <div class="two"><button class="btn" id="b-how"></button><button class="btn" id="b-gal"></button></div>
     </div>
     <div class="row"><button class="pill" id="b-lang"></button><button class="pill" id="tMusic"></button><button class="pill" id="tSfx"></button><button class="pill" id="b-set"></button></div>
@@ -336,9 +349,11 @@ html[lang=en]{--zh:'Noto Sans','Noto Sans TC','Noto Sans CJK TC','PingFang TC',s
     <div class="foot" id="g-foot"></div>
   </section>
   <section id="how" class="main" hidden></section>
+  <div id="toast" role="status" hidden></div>
   <section id="gal" class="main" hidden></section>
 </div>
 <div id="modal" hidden></div>
+<script src="../tools/versus/versus.js"></script>
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="bots.js"></script>

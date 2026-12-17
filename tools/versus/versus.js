@@ -29,6 +29,12 @@
 // NET.role 'host' | 'join', NET.code, NET.lost, NET.pending (a game message held until the player is ready),
 // NET.route after a link: 'host' (same local network), 'srflx'/'prflx' (through the internet) or 'relay' (relay server).
 // NET.deaf (tests only: true acts like a frozen page). Test server: open the game with ?peer=127.0.0.1:9000.
+//
+// Hub mode (Versus({ hub: true, guestId: () => id, ... })) for 3-4 player games: the host keeps one link per guest.
+// A guest sends {t:'id', gid} as soon as it finds the host; the host then calls onConnect('host', gid), passes each
+// message as onMessage(m, gid) and calls onLost('host', gid) after 7 s of silence from that guest. NET.send(m, gid)
+// sends to one guest, NET.send(m) to all of them; NET.guests is a Map of gid -> connection. The guest side and
+// everything else work as in two-device mode, and games without hub: true are unchanged.
 (function () {
   const here = (document.currentScript && document.currentScript.src) || '';
   const PEERJS = here ? new URL('peerjs.min.js', here).href : 'peerjs.min.js';
@@ -55,7 +61,8 @@
     const onConnect = opt.onConnect || nop, onMessage = opt.onMessage || nop, onLost = opt.onLost || nop, onStep = opt.onStep || nop;
     const hostId = (code, s) => `${opt.prefix}${code}-h${s}`;
     const N = { role: 'host', peer: null, conn: null, dials: [], code: '', pending: null, last: 0, hb: null,
-      loopT: null, lobbyT: null, gen: 0, lost: false, deaf: false, registering: null };
+      loopT: null, lobbyT: null, gen: 0, lost: false, deaf: false, registering: null, guests: new Map() };
+    const hub = !!opt.hub, hubHost = () => hub && N.role === 'host';
 
     // Watch one connection's WebRTC link: when the other side has answered through the server, and whether the
     // direct link then fails. A link to a host address that nobody holds never gets an answer and is ignored.
@@ -92,11 +99,27 @@
         if (local) N.route = local.candidateType;
       } catch (e) {}
     }
-    function send(m) { if (N.deaf) return; try { if (N.conn && N.conn.open) N.conn.send(m); } catch (e) {} }
+    function send(m, gid) {
+      if (N.deaf) return;
+      if (hubHost()) { for (const [g, c] of N.guests) if (gid == null || g === gid) { try { if (c.open) c.send(m); } catch (e) {} } return; }
+      try { if (N.conn && N.conn.open) N.conn.send(m); } catch (e) {}
+    }
+    // Hub host: one heartbeat for every guest link; a guest silent for 7 s is dropped and reported by its gid.
+    function hubBeat() {
+      clearInterval(N.hb);
+      N.hb = setInterval(() => {
+        send({ t: 'ping' });
+        for (const [g, c] of [...N.guests]) if (Date.now() - (c._last || 0) > 7000) hubDrop(g, c);
+      }, 2000);
+    }
+    function hubDrop(g, c) {
+      if (N.guests.get(g) !== c) return;
+      N.guests.delete(g); dropConn(c); onLost('host', g);
+    }
     function teardown() {
       N.gen++; clearInterval(N.hb); clearTimeout(N.loopT); clearTimeout(N.lobbyT);
       N.hb = N.loopT = N.lobbyT = null;
-      const old = [N.conn, ...N.dials]; N.conn = null; N.dials = [];
+      const old = [N.conn, ...N.dials, ...N.guests.values()]; N.conn = null; N.dials = []; N.guests = new Map();
       old.forEach(dropConn);
       try { N.peer && N.peer.destroy(); } catch (e) {}
       N.peer = null; N.pending = null; N.lost = false;
@@ -141,6 +164,7 @@
         watchLink(c, 'host');
         c.on('open', () => {
           if (N.peer !== p) return dropConn(c);
+          if (hub) { c._last = Date.now(); try { c.send(Object.assign({ t: 'hi' }, opt.hiData ? opt.hiData() : {})); } catch (e) {} if (!N.hb) hubBeat(); return; } // waits for the guest's {t:'id'}
           if (N.conn && N.conn !== c) dropConn(N.conn); // the guest came back on a new connection
           N.conn = c; startHeartbeat();
           send(Object.assign({ t: 'hi' }, opt.hiData ? opt.hiData() : {}));
@@ -152,17 +176,29 @@
       p.on('error', e => {
         if (N.peer !== p) return;
         // Lost our address while reconnecting to the server: take a free one again.
-        if (e.type === 'unavailable-id' || e.type === 'server-error') { try { p.destroy(); } catch (x) {} N.peer = null; if (inGame()) hostRegister(N.gen); }
+        if (e.type === 'unavailable-id' || e.type === 'server-error') { try { p.destroy(); } catch (x) {} N.peer = null; if (inGame() || hub) hostRegister(N.gen); }
       });
     }
     function wireData(c) {
       c.on('data', m => {
         if (N.deaf) return;
+        if (hubHost()) {
+          c._last = Date.now();
+          if (!m || typeof m !== 'object' || m.t === 'ping') return;
+          if (m.t === 'id') { // a guest names itself; a returning guest replaces its old link
+            const old = N.guests.get(m.gid); c._gid = m.gid;
+            if (old && old !== c) dropConn(old);
+            N.guests.set(m.gid, c); onConnect('host', m.gid); return;
+          }
+          if (c._gid && N.guests.get(c._gid) === c) onMessage(m, c._gid);
+          return;
+        }
         // The guest's first sign of the host is 'hi' (or a game message sent straight after it).
         if (N.role === 'join' && c !== N.conn && m && typeof m === 'object' && m.t !== 'ping') adoptHost(c);
         if (c === N.conn) receive(m);
       });
       c.on('close', () => {
+        if (hubHost()) { if (c._gid && N.guests.get(c._gid) === c) { N.guests.delete(c._gid); c._dead = true; onLost('host', c._gid); } return; }
         c._dead = true;
         if (c === N.conn) { N.conn = null; if (inGame() && !ended()) linkLost(); }
       });
@@ -230,6 +266,7 @@
       N.dials.forEach(d => { if (d !== c) dropConn(d); });
       N.dials = [c];
       startHeartbeat();
+      if (hub) send({ t: 'id', gid: opt.guestId() });
       onConnect('join');
     }
     function linkLost() {
@@ -243,7 +280,14 @@
       } else dialLoop(N.gen);
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden || !inGame()) return;
+      if (document.hidden) return;
+      if (hubHost()) { // after a lock: retake an address if needed, then give each guest 3 seconds to answer a ping
+        if (!N.peer || N.peer.destroyed) { if (N.code) hostRegister(N.gen); return; }
+        if (N.peer.disconnected) { try { N.peer.reconnect(); } catch (e) {} }
+        const probe = Date.now(); for (const c of N.guests.values()) c._last = Math.min(c._last || 0, probe - 4500);
+        send({ t: 'ping' }); return;
+      }
+      if (!inGame()) return;
       N.last = Date.now();
       if (N.role === 'host' && (!N.peer || N.peer.destroyed)) { hostRegister(N.gen); return linkLost(); }
       if (N.peer && N.peer.disconnected && !N.peer.destroyed) { try { N.peer.reconnect(); } catch (e) {} }
