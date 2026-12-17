@@ -31,7 +31,7 @@
 // NET.deaf (tests only: true acts like a frozen page). Test server: open the game with ?peer=127.0.0.1:9000.
 //
 // Hub mode (Versus({ hub: true, guestId: () => id, ... })) for 3-4 player games: the host keeps one link per guest.
-// A guest sends {t:'id', gid} as soon as it finds the host; the host then calls onConnect('host', gid), passes each
+// A guest sends {t:'id', gid} as soon as it finds the host, and its gid in every ping; the host then calls onConnect('host', gid), passes each
 // message as onMessage(m, gid) and calls onLost('host', gid) after 7 s of silence from that guest. NET.send(m, gid)
 // sends to one guest, NET.send(m) to all of them; NET.guests is a Map of gid -> connection. The guest side and
 // everything else work as in two-device mode, and games without hub: true are unchanged.
@@ -127,7 +127,7 @@
     function startHeartbeat() {
       clearInterval(N.hb); N.last = Date.now();
       N.hb = setInterval(() => {
-        send({ t: 'ping' });
+        send(hub ? { t: 'ping', gid: opt.guestId() } : { t: 'ping' });
         if (inGame() && !N.lost && N.conn && Date.now() - N.last > 7000) linkLost();
       }, 2000);
     }
@@ -184,12 +184,15 @@
         if (N.deaf) return;
         if (hubHost()) {
           c._last = Date.now();
-          if (!m || typeof m !== 'object' || m.t === 'ping') return;
-          if (m.t === 'id') { // a guest names itself; a returning guest replaces its old link
+          if (!m || typeof m !== 'object') return;
+          // A guest names itself with {t:'id'}, and again in every ping, so a lost 'id' (sent while this page was
+          // frozen) can't leave a link the host never adopts. A returning guest replaces its old link.
+          if ((m.t === 'id' || m.t === 'ping') && m.gid && N.guests.get(m.gid) !== c && !c._dead) {
             const old = N.guests.get(m.gid); c._gid = m.gid;
             if (old && old !== c) dropConn(old);
             N.guests.set(m.gid, c); onConnect('host', m.gid); return;
           }
+          if (m.t === 'ping' || m.t === 'id') return;
           if (c._gid && N.guests.get(c._gid) === c) onMessage(m, c._gid);
           return;
         }

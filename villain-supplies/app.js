@@ -10,7 +10,7 @@
   const ITM = Object.fromEntries(D.ITEMS.map(c => [c.id, c])), LEG = Object.fromEntries(D.LEGENDARIES.map(c => [c.id, c]));
   const FL = window.VSFlavour || {};
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 8, NETKEY = 'vs-net', GIDKEY = 'vs-gid';
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 9, NETKEY = 'vs-net', GIDKEY = 'vs-gid';
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -24,7 +24,7 @@
         connecting: '連線中…', noRoom: '找不到這個房間。請確認號碼，或請房主重新開房間。', fail: '連不上配對伺服器。請確認網路，再試一次。', direct: '找到房間了，但兩支手機無法直接連線。這個網路可能擋住了，換個網路試試，例如兩支手機連同一個 Wi-Fi。',
         stepServer: '1/3　連上配對伺服器…', stepFind: '2/3　伺服器連上了，正在找房間…', stepRoom: '3/3　找到房間，正在和房主的手機直接連線…',
         lost: '連線中斷', retrying: '重新連線中…', hostGone: '等房主回來…', menu: '回主選單', leave: '離開', cancel: '取消', full: '這個房間滿了，或遊戲已經開始。',
-        away: '{p}斷線了，先由電腦代打。', back: '{p}回來了！', left: '{p}離開了，由電腦接手。', hostLeft: '房主離開了這場遊戲。',
+        dropped: '{p}斷線了，等他回來…', away: '{p}還沒回來，先由電腦代打。', old: '版本不同：這支手機是第 {a} 版，對方是第 {b} 版。請兩支手機都把 App 完全關掉再打開，更新到最新版。', offline: '斷線中', back: '{p}回來了！', left: '{p}離開了，由電腦接手。', hostLeft: '房主離開了這場遊戲。',
         waiting: '等{p}決定…', waitAll: '等其他店家…', monoOther: '{p}正在獨白…', pn: '玩家{n}', youMark: '（你）', quitHost: '要離開嗎？這場連線對戰會結束，大家都回到主選單。', quitGuest: '要離開嗎？你的店會交給電腦，你不能再回到這一場。' }, how: '怎麼玩', settings: '設定', langBtn: 'English',
       you: '你的店', gold: '金幣', fame: '名聲', round: '第 {n} 回合',
       phase: { draft: '批貨', auction: '黑市拍賣', window: '櫥窗', outfit: '配裝', showdown: '對決', monologue: '反派獨白', payday: '結帳', upgrade: '升級', end: '結算' },
@@ -95,7 +95,7 @@
         connecting: 'Connecting…', noRoom: "Couldn't find that room. Check the code, or ask the host to create a new room.", fail: "Can't reach the matchmaking server. Check the internet connection and try again.", direct: "Found the room, but the phones couldn't connect directly. This network may be blocking it. Try another network, such as the same Wi-Fi on both.",
         stepServer: '1/3  Reaching the matchmaking server…', stepFind: '2/3  Server reached. Looking for the room…', stepRoom: "3/3  Room found. Connecting to the host's phone…",
         lost: 'Connection lost', retrying: 'Reconnecting…', hostGone: 'Waiting for the host to come back…', menu: 'Main menu', leave: 'Leave', cancel: 'Cancel', full: 'This room is full, or its game has already started.',
-        away: '{p} dropped out. The computer plays their shop for now.', back: '{p} is back!', left: '{p} left. The computer takes over their shop.', hostLeft: 'The host left the game.',
+        dropped: '{p} lost the connection. Waiting for them…', away: "{p} isn't back yet. The computer plays their shop for now.", old: 'Different versions: this phone has build {a}, the other has build {b}. Close the app fully on both phones and reopen it to update.', offline: 'offline', back: '{p} is back!', left: '{p} left. The computer takes over their shop.', hostLeft: 'The host left the game.',
         waiting: 'Waiting for {p}…', waitAll: 'Waiting for the other shops…', monoOther: '{p} is monologuing…', pn: 'Player {n}', youMark: ' (you)', quitHost: 'Leave? This online game ends, and everyone goes back to the main menu.', quitGuest: "Leave? The computer takes over your shop, and you can't come back to this game." }, how: 'How to play', settings: 'Settings', langBtn: '中文',
       you: 'Your shop', gold: 'Gold', fame: 'Fame', round: 'Round {n}',
       phase: { draft: 'Wholesale', auction: 'Auction', window: 'Shop Window', outfit: 'Outfit', showdown: 'Showdown', monologue: 'Monologue', payday: 'Payday', upgrade: 'Upgrades', end: 'Final count' },
@@ -203,7 +203,7 @@
   const human = s => G.humans && G.humans[s];
   function shopName(s, L) { return s === ME() ? t('you', null, L) : human(s) ? human(s).name : B.PERSONALITIES[G.bots[s]][L || lang]; }
   function shortName(s) { if (s === ME()) return t('you'); if (human(s)) return human(s).name; const n = B.PERSONALITIES[G.bots[s]][lang]; return lang === 'zh' ? n : n.replace(/'s .*/, ''); }
-  function save() { if (G && G.role === 'join') return; try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) { /* storage full or private */ } }
+  function save() { if (G && G.role === 'join') return; try { localStorage.setItem(SAVE, JSON.stringify(G, (k, v) => k === 'timer' ? undefined : v)); } catch (e) { /* storage full or private */ } }
   function load() { try { const g = JSON.parse(localStorage.getItem(SAVE)); if (g && g.state && g.state.v === 1 && g.state.phase !== 'end') return g; } catch (e) { /* bad save */ } return null; }
   const seatSnap = () => G.state.seats.map(s => ({ fame: s.fame, gold: s.gold, regular: s.regular, upgrades: { ...s.upgrades } }));
 
@@ -234,6 +234,7 @@
   function choose(choice) {
     const st = G.state;
     if (G.role === 'join') { // a guest sends the choice; the host's next state shows what happened
+      if (G.sent && G.sent === reqKey(st, E.requests(st).find(r => r.seat === ME()))) return; // a second tap
       G.sent = reqKey(st, E.requests(st).find(r => r.seat === ME())); G.sentMono = st.phase === 'monologue';
       NET.send({ t: 'choice', c: choice, key: G.sent });
       ui.sel = null; ui.sel2 = null; ui.outfit = []; ui.buy = []; ui.fence = null; sfx('tap'); render(); return;
@@ -456,7 +457,7 @@
     const st = G.state, v = req.villain, vs = E.villainStats(v), h = E.hero(st);
     let m = vs.m, g = vs.g, r = vs.r, cost = 0, pay = 0, bonus = 0;
     for (const u of items) { const c = E.card(st, u); m += c.m; g += c.g; r += c.r; cost += c.price; pay += c.price; if (c.style === vs.style) { pay += RULES.styleBonus; bonus += RULES.styleBonus; } }
-    const win = st.windows[0], bait = !v.regular && win != null && !items.includes(win);
+    const win = st.windows[ME()], bait = !v.regular && win != null && !items.includes(win);
     if (bait) pay = Math.max(0, pay - RULES.baitSwitch);
     return { m: E.menaceVs(h, vs.style, m), g, r, cost, pay, bonus, bait, budget: vs.budget, style: vs.style, h };
   }
@@ -464,7 +465,7 @@
     const st = G.state, v = req.villain, d = VIL[v.id];
     const s = outfitStats(req, ui.outfit), h = s.h;
     const note = s.style === h.weak ? ' (' + t('weakNote', { s: t('style.' + h.weak) }) + ')' : s.style === h.resist ? ' (' + t('resistNote', { s: t('style.' + h.resist) }) + ')' : '';
-    const win = st.windows[0];
+    const win = st.windows[ME()];
     main(`<h2>${t('outH', { v: nm(d) })}</h2><p class="hint">${t('outHint')} ${t('capRule')}</p>
       <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:120px;flex:none">${villainCard(v)}</div>
       <div class="panel" style="flex:1;margin:0"><div class="kv">
@@ -480,11 +481,11 @@
       else {
         if (!E.isLegend(st, u)) { const sl = E.card(st, u).slot; ui.outfit = ui.outfit.filter(x => E.isLegend(st, x) || E.card(st, x).slot !== sl); }
         ui.outfit.push(u);
-        const err = E.outfitError(st, 0, ui.outfit); if (err && /slots/.test(err)) ui.outfit = ui.outfit.filter(x => x !== u);
+        const err = E.outfitError(st, ME(), ui.outfit); if (err && /slots/.test(err)) ui.outfit = ui.outfit.filter(x => x !== u);
       }
       sfx('tap'); viewOutfit(req);
     });
-    const err = E.outfitError(st, 0, ui.outfit);
+    const err = E.outfitError(st, ME(), ui.outfit);
     foot(`<div class="note">${err ? t('overBudget') : ''}</div><button class="btn go" id="act" ${err ? 'disabled' : ''}>${t('sell')}</button>`);
     $('act').onclick = () => { sfx('sale'); choose({ items: ui.outfit.slice() }); };
   }
@@ -502,7 +503,7 @@
     if (last != null) overlay = bad ? ovl('paused', t('st.paused')) : ovl('safe', t('st.safe', { n: RULES.lineFame[m.line - 1] }));
     const fTxt = escAt <= 1 ? '1' : '1–' + escAt;
     const stake = bad ? (m.pauses > 0 ? t(m.pauses === 1 ? 'st.stakeLeft1' : 'st.stakeLeft', { n: m.pauses }) : t('st.stakeNone', { f: fTxt })) : '';
-    main(monoHTML({ vid, item: ui.rz && ui.rz.round === st.round ? ui.rz.item : (ui.rz = { round: st.round, item: rizzItem(st, 0) }).item, heroId: h.id,
+    main(monoHTML({ vid, item: ui.rz && ui.rz.round === st.round ? ui.rz.item : (ui.rz = { round: st.round, item: rizzItem(st, ME()) }).item, heroId: h.id,
       line: showLine, escAt, roll: last != null ? last : 0, bad, next: last != null && !bad, total, used, just: bad, stake, stakeBad: bad && m.pauses === 0, gained: m.gained, lineFame: req.type === 'speak' ? RULES.lineFame[lineNo - 1] : RULES.lineFame[m.line - 1], overlay }));
     const go = act => { sfx('dice'); choose({ act }); const s2 = G.state; if (s2.phase === 'monologue' && E.requests(s2).some(q => q.type === 'reroll')) setTimeout(() => sfx('escape'), 380); };
     if (req.type === 'speak') { foot(`<button class="btn" id="stop">${t('stop')}</button><button class="btn go" id="go">${t('speak')}</button>`); $('go').onclick = () => go('speak'); }
@@ -643,7 +644,7 @@
   function showdownReveal(q) {
     const e = q.e, h = HER[e.hero], served = G.state.log.filter(x => x.t === 'window' && x.round === e.round).pop().served;
     const H0 = h.hp + (G.state.heroBonus || 0), VN = seat => nm(VIL[served[seat]]);
-    ui.rz = { round: e.round, item: q.rz ? q.rz[0] : null };
+    ui.rz = { round: e.round, item: q.rz ? q.rz[ME()] : null };
     let hp = H0, fell = false; const beats = [];
     beats.push({ say: t('st.start', { h: nm(h) }), hp });
     for (const f of e.order) {
@@ -789,7 +790,7 @@
   function viewWait() {
     const st = G.state, w = waitingFor(st);
     ui.shown = 'wait:' + w.join(',');
-    const names = w.map(s => esc(shopName(s))).join(lang === 'zh' ? '、' : ', ');
+    const names = w.map(s => esc(shopName(s)) + (human(s).off ? `<small class="warn">（${t('net.offline')}）</small>` : '')).join(lang === 'zh' ? '、' : ', ');
     const line = st.phase === 'monologue' && w.length ? t('net.monoOther', { p: names }) : w.length ? t('net.waiting', { p: names }) : t('net.waitAll');
     main(`<div class="netwait"><div class="dots"><i></i><i></i><i></i></div><p>${line}</p></div>`);
     foot('');
@@ -822,11 +823,11 @@
       const m = { server: 'stepServer', find: 'stepFind', room: 'stepRoom', 'direct-failed': 'direct', 'server-failed': 'fail' }[step];
       if (m) el.textContent = t('net.' + m); },
     onConnect: (role, g) => {
-      if (role === 'join') { NET.send({ t: 'join', name: myName() }); return; }
+      if (role === 'join') { NET.send({ t: 'join', name: myName(), build: BUILD }); return; }
       if (G && G.mode === 'net' && G.role === 'host') { // a player came back, or a phone in the game joined again
         const s = humanSeats().find(x => G.humans[x].gid === g);
         if (s == null) return NET.send({ t: 'full' }, g);
-        clearTimeout(G.humans[s].timer);
+        clearTimeout(G.humans[s].timer); G.humans[s].timer = null; G.humans[s].off = false;
         if (G.humans[s].away) { G.humans[s].away = false; toast(t('net.back', { p: G.humans[s].name })); }
         sendGame(s); save(); return;
       }
@@ -834,7 +835,7 @@
     onLost: (role, g) => {
       if (role === 'join') { if (G && G.mode === 'net') netModal(`<h3>${t('net.lost')}</h3><p class="hint">${t('net.hostGone')}</p><div class="dots"><i></i><i></i><i></i></div><div class="row"><button class="btn" id="n-quit">${t('net.menu')}</button></div>`), $('n-quit').onclick = guestQuit; return; }
       if (LOBBY.on) { LOBBY.players = LOBBY.players.filter(p => p.gid !== g); hostLobby(); return; }
-      if (G && G.mode === 'net') { const s = humanSeats().find(x => G.humans[x].gid === g); if (s != null) setAway(s, 'away'); }
+      if (G && G.mode === 'net') { const s = humanSeats().find(x => G.humans[x].gid === g); if (s != null) dropped(s); }
     },
     onMessage: (m, g) => (NET.role === 'host' ? hostMsg(m, g) : guestMsg(m)),
   }) : null;
@@ -864,10 +865,14 @@
   }
   function hostMsg(m, g) {
     if (m.t === 'join') {
+      if (m.build !== BUILD) { NET.send({ t: 'old', build: BUILD }, g); toast(t('net.old', { a: BUILD, b: m.build || '?' })); return; }
       if (LOBBY.on) {
         const p = LOBBY.players.find(x => x.gid === g);
-        if (p) p.name = m.name || p.name;
-        else if (LOBBY.players.length < 3) LOBBY.players.push({ gid: g, name: m.name || t('net.pn', { n: LOBBY.players.length + 2 }) });
+        const taken = n => n === (myName() || t('net.pn', { n: 1 })) || LOBBY.players.some(x => x.gid !== g && x.name === n);
+        let name = m.name || t('net.pn', { n: LOBBY.players.length + 2 });
+        for (let k = 2; taken(name); k++) name = (m.name || t('net.pn', { n: LOBBY.players.length + 2 })) + k;
+        if (p) p.name = name;
+        else if (LOBBY.players.length < 3) LOBBY.players.push({ gid: g, name });
         else return NET.send({ t: 'full' }, g);
         sfx('tap'); return hostLobby();
       }
@@ -909,10 +914,19 @@
     for (const x of humanSeats()) pub[x] = { name: G.humans[x].name, away: !!G.humans[x].away };
     NET.send({ t: 'game', id: G.id, fresh: !!fresh, seat: s, humans: pub, bots: G.bots, level: G.level, s: E.redact(G.state, s) }, h.gid);
   }
+  // A link dropped. A phone that was locked for a moment or lost signal usually comes back within seconds, and the
+  // host's own phone may have been the one asleep, so the computer waits before playing that shop.
+  const GRACE = 15000;
+  function dropped(s) {
+    const h = G.humans[s]; if (!h || h.away || h.timer) return;
+    h.off = true; toast(t('net.dropped', { p: h.name }));
+    h.timer = setTimeout(() => { h.timer = null; if (!NET.guests.has(h.gid)) setAway(s, 'away'); }, GRACE);
+    if (!$('game').hidden && !G.queue.length && String(ui.shown).startsWith('wait')) render(); // mark them on the waiting screen
+  }
   // a player dropped out ('away': the computer plays until they come back) or left ('left': for the rest of the game)
   function setAway(s, how) {
     const h = G.humans[s]; if (!h || s === 0) return;
-    clearTimeout(h.timer);
+    clearTimeout(h.timer); h.timer = null;
     if (h.away && how === 'away') return;
     h.away = true; if (how === 'left') h.left = true;
     toast(t(how === 'left' ? 'net.left' : 'net.away', { p: h.name }));
@@ -922,7 +936,7 @@
   }
   // the host's phone reopened a saved network game: give everyone 15 seconds to find the room again
   async function hostResume() {
-    for (const s of humanSeats()) if (s !== 0 && !G.humans[s].left) { const h = G.humans[s]; h.away = false; h.timer = setTimeout(() => { if (!NET.guests.has(h.gid)) setAway(s, 'away'); }, 15000); }
+    for (const s of humanSeats()) if (s !== 0 && !G.humans[s].left) { const h = G.humans[s]; h.away = false; h.timer = null; h.off = false; dropped(s); }
     show('game'); render();
     await NET.host(G.code);
   }
@@ -957,8 +971,9 @@
         <p class="hint">${t('net.waitHost')}</p><div class="row"><button class="btn" id="n-cancel">${t('net.leave')}</button></div>`);
       $('n-cancel').onclick = cancelNet; return;
     }
+    if (m.t === 'old') { LOBBY.on = false; NET.teardown(); localStorage.removeItem(NETKEY); netModal(`<p>${t('net.old', { a: BUILD, b: m.build })}</p><div class="row"><button class="btn" id="n-quit">${t('net.menu')}</button></div>`); $('n-quit').onclick = () => { $('modal').hidden = true; G = null; goHome(); }; return; }
     if (m.t === 'full') { if (!G || G.mode !== 'net') { LOBBY.on = false; NET.teardown(); netModal(`<p>${t('net.full')}</p><div class="row"><button class="btn" data-close>OK</button></div>`); } return; }
-    if (m.t === 'bye') { const was = G; NET.teardown(); localStorage.removeItem(NETKEY); if (was && !was.ended) { netModal(`<p>${t('net.hostLeft')}</p><div class="row"><button class="btn" id="n-quit">${t('net.menu')}</button></div>`); $('n-quit').onclick = () => { $('modal').hidden = true; G = null; goHome(); }; } return; }
+    if (m.t === 'bye') { const was = G; NET.teardown(); localStorage.removeItem(NETKEY); if ((was && was.mode === 'net' && !was.ended) || LOBBY.on) { LOBBY.on = false; netModal(`<p>${t('net.hostLeft')}</p><div class="row"><button class="btn" id="n-quit">${t('net.menu')}</button></div>`); $('n-quit').onclick = () => { $('modal').hidden = true; G = null; goHome(); }; } return; }
     if (m.t === 'game') {
       if (!LOBBY.on && !(G && G.id === m.id)) return; // this phone left before the game began
       LOBBY.on = false;
@@ -969,6 +984,10 @@
         netClose(); show('game'); render(); return;
       }
       G.humans = m.humans; G.sent = null; netClose(); NET.back(); // a choice sent while the link was down never arrived: choose again
+      const r0 = m.s.log.map(e => e.t).lastIndexOf('round');
+      if (r0 >= G.logAt && m.s.round > G.state.round) { // whole rounds went by: replaying them would show today's gear in old fights
+        G.queue = []; G.snap = null; G.state = m.s; G.logAt = r0; G.startFame = m.s.seats.map(x => x.fame);
+      }
       gotState(m.s); return;
     }
     if (m.t === 'state' && G && G.id === m.id) gotState(m.s);
@@ -982,7 +1001,7 @@
     refresh(wasMono);
   }
   function guestQuit() { NET.send({ t: 'leave' }); setTimeout(() => NET.teardown(), 300); localStorage.removeItem(NETKEY); $('modal').hidden = true; G = null; goHome(); }
-  function cancelNet() { if (NET.role === 'join') NET.send({ t: 'leave' }); LOBBY.on = false; setTimeout(() => NET.teardown(), 200); $('modal').hidden = true; }
+  function cancelNet() { NET.send({ t: NET.role === 'join' ? 'leave' : 'bye' }); LOBBY.on = false; setTimeout(() => NET.teardown(), 200); $('modal').hidden = true; }
   function openNet() {
     if (!NET) return;
     sfx('tap');
