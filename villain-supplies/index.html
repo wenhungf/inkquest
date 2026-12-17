@@ -18,6 +18,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="反派補給站">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// The Home Screen name follows the phone's language: iPhone reads apple-mobile-web-app-title when you tap Add to
+// Home Screen, Android reads the manifest. Anything but Chinese gets the English name.
+(function () {
+  var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'zh';
+  if (/^zh/i.test(l)) return;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'Villain Shop';
+  document.querySelector('link[rel="manifest"]').href = 'manifest-en.webmanifest';
+  document.title = 'Villain Supplies 反派補給站';
+})();
+</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">

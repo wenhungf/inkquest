@@ -10,7 +10,7 @@
   const ITM = Object.fromEntries(D.ITEMS.map(c => [c.id, c])), LEG = Object.fromEntries(D.LEGENDARIES.map(c => [c.id, c]));
   const FL = window.VSFlavour || {};
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 9, NETKEY = 'vs-net', GIDKEY = 'vs-gid';
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 10, NETKEY = 'vs-net', GIDKEY = 'vs-gid';
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -159,7 +159,9 @@
       lines: ['"Well, well, well. Look who finally dropped in."', '"Comfortable? You won\'t be for long."', '"Before you go, allow me to explain my brilliant plan."', '"We\'re not so different, you and I."', '"Join me, and together we will rule this city!"'],
     },
   };
-  let lang = localStorage.getItem(LANGKEY) || 'zh';
+  // first launch (nothing saved): the phone's language; Chinese of any kind plays in Chinese, anything else in English
+  const sysLang = () => (/^zh/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'zh') ? 'zh' : 'en');
+  let lang = localStorage.getItem(LANGKEY) || sysLang();
   const other = () => (lang === 'zh' ? 'en' : 'zh');
   const t = (k, vars, L) => {
     let s = k.split('.').reduce((o, p) => o && o[p], W[L || lang]);
