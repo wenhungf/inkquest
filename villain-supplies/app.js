@@ -10,7 +10,7 @@
   const ITM = Object.fromEntries(D.ITEMS.map(c => [c.id, c])), LEG = Object.fromEntries(D.LEGENDARIES.map(c => [c.id, c]));
   const FL = window.VSFlavour || {};
   const BOT_POOL = ['tony', 'ledger', 'glitz', 'lou', 'dossier', 'vinnie'];
-  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 11, NETKEY = 'vs-net', GIDKEY = 'vs-gid';
+  const SAVE = 'vs-save-v2', LANGKEY = 'vs-lang', SETKEY = 'vs-settings', RECKEY = 'vs-record', BUILD = 12, NETKEY = 'vs-net', GIDKEY = 'vs-gid';
   const ORD = ['1st', '2nd', '3rd', '4th'];
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
 
@@ -77,7 +77,7 @@
       peekTip: '長按卡片，可以看完整的卡。',
       gallery: '卡片圖鑑', gTab: { item: '物品', legend: '傳奇', villain: '反派', hero: '英雄' }, gSort: '排序', gAll: '全部',
       sorts: { slot: '欄位', style: '風格', price: '價錢', M: '威脅', G: '防禦', R: '魅力', budget: '預算', round: '回合', hp: '體力', strike: '反擊', escape: '脫逃', name: '名字' },
-      fcCat: '地下補給目錄 · 1966', fcVip: 'VIP 客戶檔案', fcMost: '本週頭號麻煩人物', fcAuc: '黑市拍賣 · 傳奇', anySlot: '任一欄位', tapClose: '點一下關閉',
+      fcCat: '地下補給目錄 · 1966', fcVip: 'VIP 客戶檔案', fcMost: '本週頭號麻煩人物', fcAuc: '黑市拍賣 · 傳奇', anySlot: '任一欄位', tapClose: '點一下關閉', tapCloseSave: '點一下關閉・長按存成圖片',
       level: '電腦難度', lv: { easy: '小販', normal: '老闆', hard: '黑市大亨' },
       kingpin: '黑市大亨名聲在外：三家對手開局各有 4 點名聲。英雄也比較耐打，每位體力 +1。', musicT: '音樂', sfxT: '音效',
       rec: '戰績（{lv}）：第一名 {a} · 第二名 {b} · 第三名 {c} · 第四名 {d}', place: '你是第 {n} 名',
@@ -148,7 +148,7 @@
       peekTip: 'Press and hold a card to see it full size.',
       gallery: 'Card gallery', gTab: { item: 'Items', legend: 'Legendary', villain: 'Villains', hero: 'Heroes' }, gSort: 'Sort', gAll: 'All',
       sorts: { slot: 'Slot', style: 'Style', price: 'Price', M: 'Menace', G: 'Guard', R: 'Rizz', budget: 'Budget', round: 'Round', hp: 'HP', strike: 'Strike', escape: 'Escape', name: 'Name' },
-      fcCat: 'UNDERGROUND SUPPLY CATALOG · 1966', fcVip: 'VIP CLIENT FILE', fcMost: 'MOST WANTED THIS WEEK', fcAuc: 'AUCTION · LEGENDARY', anySlot: 'Any slot', tapClose: 'Tap to close',
+      fcCat: 'UNDERGROUND SUPPLY CATALOG · 1966', fcVip: 'VIP CLIENT FILE', fcMost: 'MOST WANTED THIS WEEK', fcAuc: 'AUCTION · LEGENDARY', anySlot: 'Any slot', tapClose: 'Tap to close', tapCloseSave: 'Tap to close · Hold to save a picture',
       level: 'Computer level', lv: { easy: 'Peddler', normal: 'Shopkeeper', hard: 'Kingpin' },
       kingpin: 'Kingpins\' reputations precede them: each rival shop starts with 4 fame. The heroes are tougher too, with 1 extra HP each.', musicT: 'Music', sfxT: 'Sound',
       rec: 'Record ({lv}): 1st {a} · 2nd {b} · 3rd {c} · 4th {d}', place: 'You finished {n}',
@@ -333,9 +333,9 @@
     }
     return `<div class="fc ${kind}" data-lang="${lang}"><div class="hd"><span>${esc(head[0])}</span><span>${esc(head[1])}</span></div>${pn}${nmw}<div class="ft">${ft}</div></div>`;
   }
-  function openFull(spec) {
+  function openFull(spec, fromGallery) {
     const [kind, id, st] = spec.split(':');
-    openModal(`<div class="fcwrap" data-close="1">${fullCard(kind, id, st ? st.split(',') : null)}<p class="fchint">${t('tapClose')}</p></div>`);
+    openModal(`<div class="fcwrap" data-close="1"${fromGallery ? ` data-save="${kind}:${id}"` : ''}>${fullCard(kind, id, st ? st.split(',') : null)}<p class="fchint">${t(fromGallery ? 'tapCloseSave' : 'tapClose')}</p></div>`);
     sfx('tap');
   }
   function openModal(html) { const m = $('modal'); m.innerHTML = html; m.hidden = false; }
@@ -346,12 +346,12 @@
   // Touch events, not pointer events: iOS Safari cancels a held pointer before the timer fires.
   let pressT = null, px = 0, py = 0, pressed = null;
   function startPress(target, x, y) {
-    const c = target.closest && target.closest('[data-full]'); if (!c || !c.dataset.full) return;
+    const c = target.closest && (target.closest('[data-save]') || target.closest('[data-full]')); if (!c || !(c.dataset.save || c.dataset.full)) return;
     px = x; py = y; clearTimeout(pressT);
     pressT = setTimeout(() => {
       pressed = c; if (navigator.vibrate) navigator.vibrate(10);
       if (!S.peekSeen) { S.peekSeen = true; saveSet(); const tip = document.querySelector('.peektip'); if (tip) tip.remove(); }
-      openFull(c.dataset.full);
+      if (c.dataset.save) openCardPicture(c.dataset.save); else openFull(c.dataset.full);
     }, 420);
   }
   function endPress() { clearTimeout(pressT); if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0); }
@@ -363,7 +363,7 @@
   document.addEventListener('touchcancel', endPress);
   document.addEventListener('mousedown', e => startPress(e.target, e.clientX, e.clientY));
   document.addEventListener('mouseup', endPress);
-  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('[data-full]')) e.preventDefault(); });
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('[data-full],[data-save]')) e.preventDefault(); });
   // the press that opened the full card doesn't also count as a tap (on the card, or on the card that just opened)
   document.addEventListener('click', e => { if (pressed) { pressed = null; e.stopPropagation(); e.preventDefault(); } }, true);
 
@@ -765,11 +765,164 @@
     return cv;
   }
   async function saveBest() {
-    const cv = await bestCard(); const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    const fname = 'villain-supplies-best-capture.png', file = new File([blob], fname, { type: 'image/png' });
+    shareCanvas(await bestCard(), 'villain-supplies-best-capture.png', t('best'));
+  }
+
+  // ---------- catalog: a card as a picture to keep (long press in the card gallery) ----------
+  // The full card redrawn on a canvas at 3x (Safari won't turn page layout into an image), on the best-capture
+  // picture's dotted paper, with the same dark strip at the bottom. Sizes follow the .fc styles: 1 cqi is 1% of
+  // the card's inner width.
+  function wrapText(c, text, maxW) {
+    const toks = String(text).match(/[\u2e80-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]|[^\s\u2e80-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]+|\s+/g) || [];
+    const close = /^[，。、；：！？」』）〉》…,.;:!?)\]]/;
+    const lines = []; let cur = '';
+    for (const tk of toks) {
+      const next = cur + tk;
+      if (cur && c.measureText(next.trimEnd()).width > maxW && !/^\s+$/.test(tk) && !close.test(tk)) { lines.push(cur.trimEnd()); cur = tk.trimStart(); }
+      else cur = next;
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    return lines;
+  }
+  async function cardImage(kind, id) {
+    const c0 = kind === 'item' ? ITM[id] : kind === 'legend' ? LEG[id] : kind === 'villain' ? VIL[id] : HER[id];
+    const zh = lang === 'zh', name = nm(c0), fl = (FL[id] || [])[zh ? 0 : 1] || '';
+    const ZH = zh ? '"Noto Sans TC", "PingFang TC", sans-serif' : '"Noto Sans", "Noto Sans TC", "PingFang TC", sans-serif';
+    const OSW = 'Oswald, "Arial Narrow", sans-serif', SLAB = '"Alfa Slab One", Georgia, serif';
+    try { await Promise.all([`500 20px ${OSW}`, `20px ${SLAB}`, `900 20px ${ZH}`, `700 20px ${ZH}`, `500 20px ${ZH}`].map(f => document.fonts.load(f, name + fl + '0123456789'))); await document.fonts.ready; } catch (e) { /* no font API */ }
+    const K = 3, CW = 320 * K, CH = 480 * K, BW = 3 * K, Q = (CW - 2 * BW) / 100;   // Q = 1 cqi
+    const PAD = 60, STRIP = 110, W2 = CW + 2 * PAD, H2 = CH + 2 * PAD + 18 + STRIP;
+    const cv = document.createElement('canvas'); cv.width = W2; cv.height = H2;
+    const c = cv.getContext('2d');
+    const INK = '#2b2622', PAPER = '#f4ecd8', TOM = '#d9533b', TEAL = '#2a8c82', MUS = '#e0a526', NIGHT = '#14110f', PALE = '#f9e7b8';
+    const hero = kind === 'hero', accent = { item: TOM, legend: MUS, villain: TEAL, hero: MUS }[kind], shadowC = hero ? TOM : accent;
+    const fg = hero ? PAPER : INK;
+    // the paper behind, as on the best-capture picture
+    c.fillStyle = PAPER; c.fillRect(0, 0, W2, H2);
+    c.fillStyle = 'rgba(224,165,38,.35)'; for (let y = 14; y < H2; y += 28) for (let x = 14; x < W2; x += 28) { c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }
+    const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
+    const X0 = PAD, Y0 = PAD;
+    // card body, offset shadow, border
+    c.fillStyle = hero ? TOM : INK; rr(X0 + 18, Y0 + 18, CW, CH, 30); c.fill();
+    c.fillStyle = hero ? INK : PAPER; rr(X0, Y0, CW, CH, 30); c.fill();
+    c.save(); rr(X0 + BW, Y0 + BW, CW - 2 * BW, CH - 2 * BW, 22); c.clip();
+    const L = X0 + BW, T = Y0 + BW, IW = CW - 2 * BW, IB = Y0 + CH - BW;
+    // header strip
+    const hdBg = { item: INK, legend: MUS, villain: TEAL, hero: TOM }[kind], hdFg = kind === 'legend' ? INK : PAPER;
+    const head = { item: [t('fcCat'), 'No. ' + (D.ITEMS.indexOf(c0) + 1)], legend: [t('fcAuc'), '★'], villain: [t('fcVip'), t('style.' + (c0.style || ''))], hero: [t('fcMost'), t('round', { n: c0.tier })] }[kind];
+    const hdH = 4 * Q * 1.2 + 5 * Q;
+    c.fillStyle = hdBg; c.fillRect(L, T, IW, hdH);
+    c.fillStyle = hdFg; c.textBaseline = 'middle'; c.font = `500 ${4 * Q}px ${OSW}`;
+    if ('letterSpacing' in c) c.letterSpacing = (0.3 * Q) + 'px';
+    c.textAlign = 'left'; c.fillText(head[0], L + 4.4 * Q, T + hdH / 2 + Q * 0.2);
+    c.textAlign = 'right'; c.fillText(head[1], L + IW - 4.4 * Q, T + hdH / 2 + Q * 0.2);
+    if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.textAlign = 'left';
+    // art panel, tilted
+    const pw = 90 * Q, ph = 61 * Q, px0 = L + 5 * Q, py0 = T + hdH + 3.8 * Q, pb = 2.5 * K;
+    const rot = (hero ? -2 : kind === 'villain' || kind === 'legend' ? 2 : -3) * Math.PI / 180;
+    const img = await svgImage(hero ? heroArt(c0) : ART[id] || '', 280 * 3, 200 * 3);
+    c.save(); c.translate(px0 + pw / 2, py0 + ph / 2); c.rotate(rot);
+    c.fillStyle = hero ? PAPER : INK; c.fillRect(-pw / 2, -ph / 2, pw, ph);
+    const ix = -pw / 2 + pb, iy = -ph / 2 + pb, iw = pw - 2 * pb, ih = ph - 2 * pb;
+    c.save(); c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
+    c.fillStyle = hero ? NIGHT : kind === 'villain' ? PAPER : PALE; c.fillRect(ix, iy, iw, ih);
+    if (!hero) {
+      c.fillStyle = kind === 'villain' ? 'rgba(224,165,38,.7)' : 'rgba(42,140,130,.55)';
+      const g = 9 * K, r = (kind === 'villain' ? 2 : 1.9) * K;
+      for (let y = iy + g / 2; y < iy + ih + g; y += g) for (let x = ix + g / 2; x < ix + iw + g; x += g) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    }
+    if (img) { const s = Math.min(iw / 280, ih / 200), dw = 280 * s, dh = 200 * s; c.drawImage(img, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh); }
+    c.restore(); c.restore();
+    // name with the speed mark, then the flavour line
+    let y = py0 + ph + 3.1 * Q;
+    const nx = L + 5.6 * Q, nmMax = IW - 11.2 * Q - 8 * Q - 1.9 * Q;
+    const nSize = zh ? 8.75 * Q : (name.length > 16 ? 6 : 7.5) * Q, nLH = nSize * (zh ? 1.12 : 1.15);
+    c.font = zh ? `900 ${nSize}px ${ZH}` : `${nSize}px ${SLAB}`;
+    const nLines = wrapText(c, name, nmMax), nH = nLines.length * nLH, smH = 6.9 * Q;
+    const nTop = y + Math.max(0, (smH - nH) / 2), smTop = y + Math.max(0, (nH - smH) / 2);
+    c.strokeStyle = accent; c.lineWidth = 3 * (8 * Q / 26); c.lineCap = 'round';
+    const sx = 8 * Q / 26, sy = smH / 22;
+    for (const [a, b2, yy] of [[2, 24, 5], [8, 24, 11], [2, 24, 17]]) { c.beginPath(); c.moveTo(nx + a * sx, smTop + yy * sy); c.lineTo(nx + b2 * sx, smTop + yy * sy); c.stroke(); }
+    const tx = nx + 8 * Q + 1.9 * Q;
+    nLines.forEach((ln, i) => {
+      const by = nTop + i * nLH + nLH / 2;
+      c.save(); c.translate(tx, by); if (zh) c.transform(1, 0, -Math.tan(12 * Math.PI / 180), 1, 0, 0);
+      c.fillStyle = shadowC; c.fillText(ln, 0.9 * Q, 0.6 * Q); c.fillStyle = fg; c.fillText(ln, 0, 0); c.restore();
+    });
+    y += Math.max(nH, smH) + 1.2 * Q;
+    c.font = `500 ${4.4 * Q}px ${ZH}`; c.fillStyle = hero ? '#d8ccb4' : '#4a423b';
+    const flLH = 4.4 * Q * 1.45;
+    wrapText(c, fl, IW - 11.2 * Q).forEach((ln, i) => c.fillText(ln, nx, y + i * flLH + flLH / 2));
+    // footer, laid out from the bottom up
+    const rows = [], tags = [];
+    let price = null;
+    if (kind === 'item' || kind === 'legend') {
+      if (kind === 'legend') tags.push([t('anySlot'), MUS, INK]); else tags.push([t('slot.' + c0.slot), TEAL, PAPER]);
+      tags.push([t('style.' + c0.style), SC[c0.style], c0.style === 'glam' ? INK : PAPER]);
+      rows.push(['M', c0.m], ['G', c0.g], ['R', c0.r]); price = c0.price + 'G';
+    } else if (kind === 'villain') rows.push(['M', c0.m], ['G', c0.g], ['R', c0.r], ['budget', c0.budget + 'G', 1]);
+    else {
+      tags.push([t('weak') + ' ' + t('style.' + c0.weak), SC[c0.weak], c0.weak === 'glam' ? INK : PAPER], [t('resist') + ' ' + t('style.' + c0.resist), '#5c6066', PAPER]);
+      rows.push(['hp', c0.hp], ['strike', c0.strike], ['escape', c0.escape, 1]);
+    }
+    const rowH = 4.2 * Q * 1.5, gap = 1.9 * Q, tagH = 3.9 * Q * 1.35 + 1.2 * Q;
+    const stH = rows.length * rowH, ftH = 2.5 * Q + (tags.length ? tagH + gap : 0) + stH + 3.8 * Q;
+    const ftTop = IB - ftH;
+    c.strokeStyle = fg; c.lineWidth = 2 * K; c.setLineDash([3 * K, 3 * K]); c.beginPath(); c.moveTo(L, ftTop + K); c.lineTo(L + IW, ftTop + K); c.stroke(); c.setLineDash([]);
+    let fy = ftTop + 2.5 * Q;
+    if (tags.length) {
+      let tx2 = nx; c.font = `700 ${3.9 * Q}px ${ZH}`;
+      for (const [txt, bg, col] of tags) {
+        const w = c.measureText(txt).width + 5 * Q; c.fillStyle = bg; rr(tx2, fy, w, tagH, 1.2 * Q); c.fill();
+        c.fillStyle = col; c.fillText(txt, tx2 + 2.5 * Q, fy + tagH / 2 + Q * 0.1); tx2 += w + 1.9 * Q;
+      }
+      fy += tagH + gap;
+    }
+    const pd = 17 * Q, stW = IW - 11.2 * Q - (price ? pd + 3 * Q : 0);
+    rows.forEach(([k, v, hot], i) => {
+      const ry = fy + i * rowH;
+      c.font = `700 ${4.2 * Q}px ${ZH}`; c.fillStyle = fg; c.fillText(t(k), nx, ry + rowH / 2);
+      c.font = `${5.3 * Q}px ${SLAB}`; c.fillStyle = hot ? (hero ? MUS : TOM) : fg; c.textAlign = 'right'; c.fillText(String(v), nx + stW, ry + rowH / 2); c.textAlign = 'left';
+      c.strokeStyle = hero ? 'rgba(244,236,216,.3)' : 'rgba(43,38,34,.35)'; c.lineWidth = K; c.setLineDash([K, 2 * K]);
+      c.beginPath(); c.moveTo(nx, ry + rowH - K / 2); c.lineTo(nx + stW, ry + rowH - K / 2); c.stroke(); c.setLineDash([]);
+    });
+    if (price) {
+      const cx = nx + stW + 3 * Q + pd / 2, cy = fy + stH - 1.2 * Q - pd / 2;
+      c.save(); c.translate(cx, cy); c.rotate(-12 * Math.PI / 180);
+      c.fillStyle = kind === 'legend' ? MUS : TOM; c.beginPath(); c.arc(0, 0, pd / 2, 0, 7); c.fill();
+      c.strokeStyle = INK; c.lineWidth = 2 * K; c.stroke();
+      c.fillStyle = kind === 'legend' ? INK : PAPER; c.font = `${6.25 * Q}px ${SLAB}`; c.textAlign = 'center'; c.fillText(price, 0, Q * 0.3); c.restore(); c.textAlign = 'left';
+    }
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = BW; rr(X0 + BW / 2, Y0 + BW / 2, CW - BW, CH - BW, 30 - BW / 2); c.stroke();
+    // the dark strip, name of the game centred
+    c.fillStyle = INK; c.fillRect(0, H2 - STRIP, W2, STRIP);
+    c.fillStyle = PAPER; c.font = `600 40px ${OSW}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if ('letterSpacing' in c) c.letterSpacing = '1px';
+    c.fillText(t('bestFoot'), W2 / 2, H2 - STRIP / 2 + 2);
+    if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.textAlign = 'left';
+    return cv;
+  }
+  async function shareCanvas(cv, fname, title) {
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const file = new File([blob], fname, { type: 'image/png' });
     let shared = false;
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: t('best') }); shared = true; } } catch (e) { if (e && e.name === 'AbortError') shared = true; }
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); shared = true; } } catch (e) { if (e && e.name === 'AbortError') shared = true; }
     if (!shared) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+  }
+  // Long press in the gallery: the picture, then a tap on Save (iOS opens the share sheet only from a tap).
+  // Holding the picture itself also brings up the phone's own Save to Photos menu.
+  async function openCardPicture(spec) {
+    const [kind, id] = spec.split(':');
+    openModal(`<div class="picwrap"><p class="fchint">…</p></div>`);
+    const cv = await cardImage(kind, id), url = cv.toDataURL('image/png');
+    if ($('modal').hidden || !$('modal').querySelector('.picwrap')) return;
+    openModal(`<div class="picwrap"><img class="cardpic" src="${url}" alt="${esc(nm({ item: ITM, legend: LEG, villain: VIL, hero: HER }[kind][id]))}">
+      <div class="row"><button class="btn" id="pic-x">${t('set.close')}</button><button class="btn go" id="pic-save">${t('bestSave')}</button></div></div>`);
+    $('pic-x').onclick = () => { sfx('tap'); $('modal').hidden = true; };
+    $('pic-save').onclick = () => { sfx('tap'); shareCanvas(cv, `villain-supplies-${kind}-${id}.png`, nm({ item: ITM, legend: LEG, villain: VIL, hero: HER }[kind][id])); };
   }
 
   // ---------- network play: 2-4 phones, the host's phone runs the game ----------
@@ -1077,12 +1230,12 @@
       <div class="galbar"><div class="seg">${['item', 'legend', 'villain', 'hero'].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t('gTab.' + k)}</button>`).join('')}</div>
       ${tab === 'item' ? `<div class="chips">${['all', ...D.SLOTS].map(k => `<button data-slot="${k}" class="chip${GAL.slot === k ? ' on' : ''}">${k === 'all' ? t('gAll') : t('slot.' + k)}</button>`).join('')}</div>` : ''}
       <div class="chips"><span class="tag">${t('gSort')}</span>${SORTS[tab].map(k => `<button data-sort="${k}" class="chip${GAL.sort[tab] === k ? ' on' : ''}">${t('sorts.' + k)}</button>`).join('')}</div></div>
-      <div class="galgrid">${galList().map(c => `<button class="galcard" data-open="${tab}:${c.id}" aria-label="${esc(nm(c))}">${fullCard(tab, c.id)}</button>`).join('')}</div>`;
+      <div class="galgrid">${galList().map(c => `<button class="galcard" data-open="${tab}:${c.id}" data-save="${tab}:${c.id}" aria-label="${esc(nm(c))}">${fullCard(tab, c.id)}</button>`).join('')}</div>`;
     $('gal-x').onclick = () => { sfx('tap'); goHome(); };
     $('gal').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { GAL.tab = b.dataset.tab; sfx('tap'); openGallery(); $('gal').scrollTop = 0; });
     $('gal').querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { GAL.slot = b.dataset.slot; sfx('tap'); openGallery(); });
     $('gal').querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { GAL.sort[tab] = b.dataset.sort; sfx('tap'); openGallery(); });
-    $('gal').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openFull(b.dataset.open));
+    $('gal').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openFull(b.dataset.open, true));
   }
   function goHow() { show('how'); $('how').innerHTML = `<div class="howto" style="padding-top:calc(var(--st) + 8px)">${HOW[lang]}<p><button class="btn" id="b-back">${t('home')}</button></p></div>`; $('b-back').onclick = () => (G ? (show('game'), render()) : goHome()); }
   function setLang(L) { lang = L; localStorage.setItem(LANGKEY, L); document.documentElement.lang = L === 'zh' ? 'zh-Hant-TW' : 'en'; }

@@ -1,5 +1,5 @@
 // Villain Supplies service worker: app shell cache for offline play
-const V = 'vs-shell-v11', FONT = 'vs-font-v1';
+const V = 'vs-shell-v12', FONT = 'vs-font-v1';
 const SHELL = ['./', 'index.html', 'app.js', 'data.js', 'engine.js', 'bots.js', 'art.js', 'flavour.js', 'audio.js', 'manifest.webmanifest', 'manifest-en.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   '../tools/versus/versus.js', '../tools/versus/peerjs.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
