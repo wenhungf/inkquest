@@ -202,6 +202,7 @@ footer{background:var(--ink);color:#ddd3c8;padding:34px 0 44px;font-size:16px}fo
     <div><label for="f-level" data-t="w.level"></label><select id="f-level" name="level"></select></div>
     <div><label for="f-place" data-t="w.place"></label><select id="f-place" name="place"></select></div>
     <fieldset class="f"><legend data-t="w.want"></legend><div class="chips" id="want"></div></fieldset>
+    <div class="f"><label for="f-source" data-t="w.source"></label><select id="f-source" name="source"></select></div>
     <div class="f"><label for="f-note" data-t="w.note"></label><textarea id="f-note" name="note"></textarea></div>
     <button class="btn" data-t="w.send"></button><p id="msg" role="status"></p>
   </form>
@@ -301,7 +302,7 @@ const VIDEOS = [
 const VERB = {read:['Read','閱讀'], play:['Play','玩玩看'], listen:['Listen','聽聽看'], open:['Open','打開'], try:['Try','試用']};
 
 /* ===== Google Form: paste what make-google-form.gs prints ===== */
-const GFORM = {"action":"https://docs.google.com/forms/d/e/1FAIpQLSeEf9TrebQIcXxNWDnod8jcsMDikFfmR0UyOt6XEmBZXD4L8g/formResponse","name":"entry.281533178","contact":"entry.1355648087","level":"entry.487462159","place":"entry.1481367707","want":"entry.135440591","note":"entry.406038993"};
+const GFORM = {"action":"https://docs.google.com/forms/d/e/1FAIpQLSeEf9TrebQIcXxNWDnod8jcsMDikFfmR0UyOt6XEmBZXD4L8g/formResponse","name":"entry.281533178","contact":"entry.1355648087","level":"entry.487462159","place":"entry.1481367707","want":"entry.135440591","note":"entry.406038993","source":""};
 
 const T = {
   'nav.shelf':['Books','書架'], 'nav.games':['Games','遊戲'], 'nav.story':['About','關於我'], 'nav.groups':['Groups','聚會'], 'nav.videos':['Videos','影片'], 'nav.write':['Write to me','聯絡我'],
@@ -319,7 +320,7 @@ const T = {
   'gr.h':['Groups I’d like to start','想揪的團'], 'gr.p':['None of these has a date yet. Tap the ones you’d come to, and I’ll write when there are enough of you.','都還沒訂日期。點一下妳想參加的，人數夠了我就通知妳。'], 'gr.b0':['Suggest a group','我有別的想法'], 'gr.b':['Tell Hikaru ({n} picked)','告訴方老師（選了{n}個）'],
   'v.h':['After class','下課後'], 'v.p':['I go camping, picnic in parks and take long walks. Some of it ends up on YouTube.','我喜歡露營、野餐，也常散步，有時候會拍成影片。'], 'v.a':['Hikaru on YouTube','Hikaru的YouTube頻道'],
   'w.h':['Tell me what you need English for','跟我說說\u200b妳想用英文\u200b做什麼'], 'w.p':['A few lines are enough, in English or Chinese. I read every message myself and reply within two days.','寫幾句就好，中文英文都可以。每一則我都會自己看，兩天內回覆。'],
-  'w.name':['Your name','怎麼稱呼妳'], 'w.contact':['Email or LINE ID','Email或LINE ID'], 'w.level':['Your English now','目前的程度'], 'w.place':['Where we’d meet','想在哪裡上課'], 'w.want':['I’m interested in','我想了解'], 'w.note':['Anything else','還想說的話'], 'w.send':['Send to Hikaru','寄給方老師'],
+  'w.name':['Your name','怎麼稱呼妳'], 'w.contact':['Email or LINE ID','Email或LINE ID'], 'w.level':['Your English now','目前的程度'], 'w.place':['Where we’d meet','想在哪裡上課'], 'w.want':['I’m interested in','我想了解'], 'w.source':['How did you find me?','妳是從哪裡知道我的？'], 'w.note':['Anything else','還想說的話'], 'w.send':['Send to Hikaru','寄給方老師'],
   'm.need':['Please add your name and an email or LINE ID so I can reply.','請留下稱呼，還有Email或LINE ID，我才能回覆妳。'], 'm.ok':['Sent. I’ll write back within two days.','寄出了，我兩天內回覆妳。'], 'm.bad':['That didn’t send. Check your connection and press Send again.','沒有寄出去。請確認網路，再按一次。'], 'm.off':['This form isn’t connected yet, so nothing was sent.','表單還沒有接上，所以沒有寄出。'],
   'ft.a':['is English coaching for adults, in Kaohsiung and online.','成人英文課，高雄面授、線上都可以。'], 'ft.old':['Older shelves','舊書架'], 'ft.c1':['InkQuest bookcase: gamebooks and serial stories','InkQuest舊書櫃：遊戲書和連載故事'], 'ft.c2':['Reading Room: articles, book reviews, word guides','Reading Room：文章、書評和用字指南'],
 };
@@ -335,6 +336,7 @@ const CREDS = [['BA in Communication, Purdue University','美國普渡大學傳�
 const HOUR = [[1.1,'#a9d6d2',['Talk','聊天'],['How was your week?','這禮拜過得怎麼樣？']],[1.1,'#f7b56e',['Read aloud','朗讀'],['We fix sounds and rhythm.','調整發音和節奏。']],[1.7,'#f9bfa4',['Discuss','討論'],['The story, the article, your move in the game.','聊故事、文章，或妳在遊戲裡選了什麼。']],[1.1,'#bcd9a2',['Fix','修正'],['Grammar and word roots, from what you said.','從妳剛剛說的話講文法和字根。']],[.9,'#ffe07a',['Review','複習'],['What to keep.','把學到的記下來。']]];
 const WAYS = [[['One-on-one','一對一'],['60 minutes, online or face to face in Kaohsiung. Adults and older teens, A1 to C2.','60分鐘，線上或高雄面授。成人和高中以上，A1到C2。']],[['Small groups','小團體'],['Four to six people around one game or one magazine.','四到六個人，一起玩一款遊戲或讀一本雜誌。']]];
 const LVOPT = [['A1–A2, starting out','A1–A2，剛開始'],['B1–B2, getting by','B1–B2，可以溝通'],['C1–C2, going deep','C1–C2，進階專業'],['Not sure','不確定']];
+const SROPT = [['','Choose one, if you like','可以不選'],['Threads','Threads'],['Instagram','Instagram'],['Facebook','Facebook'],['YouTube','YouTube'],['Google search','Google搜尋'],['A friend','朋友介紹'],['Other','其他']];
 const PLOPT = [['Online','線上'],['Kaohsiung, face to face','高雄面授'],['Either','都可以']];
 const ART = {
   tea:'<path d="M8 20h24v8a10 10 0 0 1-10 10h-4A10 10 0 0 1 8 28z"/><path d="M32 22h4a5 5 0 0 1 0 10h-4"/><path d="M15 14c-3-4 3-5 0-9M24 14c-3-4 3-5 0-9"/><path d="M6 42h30"/>',
@@ -399,12 +401,12 @@ function want() {
   const opts = [{id:'one', t:WAYS[0][0]}, ...GROUPS];
   $('#want').innerHTML = opts.map(o => `<label><input type="checkbox" id="w-${o.id}" value="${esc(o.t[0])}" data-w="${o.id}"${picked.has(o.id) ? ' checked' : ''}><span>${L(o.t)}</span></label>`).join('');
 }
-function opts(id, list) { const e = $(id), i = Math.max(0, e.selectedIndex); e.innerHTML = list.map(o => `<option value="${esc(o[0])}">${L(o)}</option>`).join(''); e.selectedIndex = i; }
+function opts(id, list) { const e = $(id), i = Math.max(0, e.selectedIndex); e.innerHTML = list.map(o => `<option value="${esc(o[0])}">${L(o.slice(-2))}</option>`).join(''); e.selectedIndex = i; }
 function draw() {
   document.documentElement.lang = LANG === 'zh' ? 'zh-Hant-TW' : 'en';
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG));
-  fit(); tiles(); groups(); want(); opts('#f-level', LVOPT); opts('#f-place', PLOPT);
+  fit(); tiles(); groups(); want(); opts('#f-level', LVOPT); opts('#f-place', PLOPT); opts('#f-source', SROPT);
   const n = new Set(SECTIONS.flatMap(s => s.items)).size;
   $('#life').innerHTML = LIFE.map(([h, p]) => `<li><h3>${L(h)}</h3><p>${L(p).replace('{n}', n)}</p></li>`).join('');
   $('#creds').innerHTML = CREDS.map(c => `<li>${L(c)}</li>`).join('');
@@ -432,7 +434,8 @@ $('#form').addEventListener('submit', async e => {
   const q = new URLSearchParams();
   for (const k of ['name','contact','level','place']) q.append(GFORM[k], v(k));
   q.append(GFORM.want, [...document.querySelectorAll('#want :checked')].map(x => x.value).join(', '));
-  q.append(GFORM.note, v('note') + (goal ? `\n[From page ${goal.pg}: ${goal.goal}]` : ''));
+  q.append(GFORM.note, v('note') + (goal ? `\n[From page ${goal.pg}: ${goal.goal}]` : '') + (!GFORM.source && v('source') ? `\n[Found me through: ${v('source')}]` : ''));
+  if (GFORM.source) q.append(GFORM.source, v('source'));   /* until the form has its own question, the answer rides along in the message */
   try { await fetch(GFORM.action, {method:'POST', mode:'no-cors', body:q}); f.reset(); picked.clear(); goal = null; draw(); m.textContent = t('m.ok'); } catch (_) { m.textContent = t('m.bad'); }
 });
 function route() { const id = location.hash.slice(1); if (SECTIONS.some(s => s.id === id)) openSec(id, 1); }
