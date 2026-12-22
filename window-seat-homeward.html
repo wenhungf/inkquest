@@ -2893,6 +2893,24 @@ const PTR = (()=>{
     for(let k = f.k; k <= f.ws.length - w.length; k++) if(w.every((x, i)=>ok(f.ws[k+i].n, x))) return k;
     return Math.min(f.k, f.ws.length - 1);
   }
+  /* ---------- how fast a voice speaks ----------
+     Text is weighed in letters; digits count more (7:15 is "seven fifteen") and commas are short rests. Every sentence read to
+     its end teaches the pace: length of time = a fixed silence + weight x ms, fitted over the last 24 sentences and kept per voice. */
+  const LEAD = 60, PACE0 = {ms:56, gap:220};
+  function weigh(text, at){   /* fills at[] with where each word starts; returns the total */
+    let u = 0, last = 0; for(const m of text.matchAll(WRX)){ if(/[,;:\u2014\u2013]/.test(text.slice(last, m.index))) u += 4;
+      at.push(u); u += (m[0].match(/[A-Za-z\u00c0-\u024f]/g) || []).length + 4*(m[0].match(/\d/g) || []).length + 1.2; last = m.index + m[0].length; }
+    return u; }
+  const paces = store.get("pace", {}) || {}, voiceKey = x => (x.voice && (x.voice.voiceURI || x.voice.name)) || "default";
+  function pace(x){ const s = paces[voiceKey(x)]; if(!s || !s.length) return PACE0;
+    /* least squares, leaning on the starting guess while there are few sentences */
+    let n = 2, U = 2*30, D = 2*(PACE0.gap + 30*PACE0.ms), UU = 2*30*30, UD = 30*D; s.forEach(([u, d])=>{ n++; U += u; D += d; UU += u*u; UD += u*d; });
+    const v = n*UU - U*U; let ms = v > 400 ? (n*UD - U*D)/v : (D - n*PACE0.gap)/U; ms = Math.max(28, Math.min(120, ms));
+    let gap = (D - ms*U)/n; if(gap < 0 || gap > 700){ gap = Math.max(0, Math.min(700, gap)); ms = Math.max(28, Math.min(120, (D - n*gap)/U)); }
+    return {ms, gap, quiet:s.length > 2}; }
+  function learn(x, u, d){ if(u < 6 || d < 150 || d/u < 25 || d/u > 260) return;
+    const k = voiceKey(x), s = paces[k] = (paces[k] || []).slice(-23); s.push([+u.toFixed(1), Math.round(d)]); store.set("pace", paces); }
+
   /* a spoken part starts: follow it with word-boundary events, or with a word clock when the voice sends none */
   function speak(x, u){
     if(!on || !x.el) return;
@@ -2909,18 +2927,28 @@ const PTR = (()=>{
     /* each sentence is placed on the page once; after that, a word's position in the sentence says where to point,
        so a repeated word ("I jump…", "I am late") can never send the hand to the wrong one */
     const words = String(x.text).match(WRX) || [], base = sentenceStart(words);
-    let got = false, clock = 0, n = 0;
-    const step = ()=>{ if(got || n >= words.length || !follow || follow.el !== el) return; goTo(base + n++); clock = setTimeout(step, 330 / (x.rate || 1)); };
+    let got = false, clock = 0, n = 0, t0 = 0, ended = false;
+    /* the word clock, for voices that don't say which word they are on: each word gets its own moment, by its length, at the
+       pace learned for this voice. A late timer catches up instead of falling behind. */
+    const r = x.rate || 1, pc = pace(x), at = [], end = weigh(String(x.text), at), t = k => LEAD + at[k] * pc.ms / r - 70;   /* a touch early: the hand needs a moment to glide */
+    const step = ()=>{ if(got || ended || !follow || follow.el !== el) return;
+      const now = performance.now() - t0; while(n < words.length && t(n) <= now + 8) goTo(base + n++);
+      if(n < words.length) clock = setTimeout(step, Math.max(10, t(n) - now)); };
+    const run = late => { clearTimeout(clock); clock = setTimeout(()=>{ if(!got) step(); }, late); };
     if(u){
       u.addEventListener("boundary", e=>{ if(e.name && e.name !== "word") return;
         if(!got){ got = true; clearTimeout(clock); }
         if(!follow || follow.el !== el) return;
         let before = 0; for(const m of String(x.text).matchAll(WRX)){ if(m.index + m[0].length <= e.charIndex) before++; else break; }   /* whole words before this one */
         goTo(base + before); });
-      u.addEventListener("start", ()=>{ clearTimeout(clock); clock = setTimeout(()=>{ if(!got) step(); }, 650); });
-      clock = setTimeout(()=>{ if(!got && !n) step(); }, 1400);   /* iPhone sometimes sends neither start nor word events: keep time anyway */
-      u.addEventListener("end", ()=>{ clearTimeout(clock); if(follow && follow.el === el) follow.k = Math.max(follow.k, base + words.length); if(!IOS) actx(); });
-    } else step();
+      /* a voice from the network (Chrome's Google voices) never sends word events: start its clock at once; give others time to report */
+      const mute = x.voice && x.voice.localService === false, id = qid;
+      u.addEventListener("start", ()=>{ t0 = performance.now(); run(mute || pc.quiet ? 0 : 650); });
+      t0 = performance.now(); clock = setTimeout(()=>{ if(!got && !n){ t0 = performance.now(); step(); } }, mute ? 4000 : 1400);   /* iPhone sometimes sends neither start nor word events: keep time anyway */
+      u.addEventListener("end", ()=>{ ended = true; clearTimeout(clock);
+        if(id === qid && !got) learn(x, end / r, performance.now() - t0);   /* read to the end, not stopped */
+        if(follow && follow.el === el) follow.k = Math.max(follow.k, base + words.length); if(!IOS) actx(); });
+    } else { t0 = performance.now(); step(); }
     show();
   }
   /* the text a speaker button belongs to: the word beside it in the word list or the tooltip, or its own label */
