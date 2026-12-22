@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Interpreting prep | InkQuest</title>
+<meta name="claude:search" content="A practice tool for consecutive interpreting between Chinese and English, built on a mock wind turbine blade repair course. Read or hear one line, interpret it aloud, then check a reference version. Honey and umber, one card at a time.">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A practice tool for consecutive interpreting between Chinese and English, built on a mock wind turbine blade repair course. Read or hear one line, interpret it aloud, then check a reference version. Honey and umber, one card at a time."><meta name="theme-color" content="#ffcf57">
+<link rel="icon" href="../home/icon.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="pro.css">
+<style>.secs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}.secs button{border:2px solid var(--line);border-radius:8px;padding:10px 14px;font-weight:800;line-height:1.25}.secs small{display:block;font-weight:500;color:var(--soft)}.secs [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.secs [aria-pressed=true] small{color:#ddd3c8}
+.opts{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:22px 0 14px}.seg{display:flex;border:2px solid var(--royal);border-radius:8px;overflow:hidden}.seg button{padding:7px 16px;font-weight:800;color:var(--royal)}.seg [aria-pressed=true]{background:var(--royal);color:#fff}
+.terms{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:17px}.terms b{font-weight:800}
+.card{border-radius:12px;background:var(--tint);padding:22px 28px 26px;min-height:360px;display:flex;flex-direction:column}
+.bar2{height:8px;border-radius:4px;background:#e6dccb;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--seal);transition:width .2s}
+.meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-weight:700;color:var(--soft)}.meta button{color:var(--royal);font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.src{font:500 clamp(25px,3.6vw,34px)/1.4 var(--disp);margin:22px 0 18px}.src.han,.ans.han{font-family:var(--body);line-height:1.6}.src.han{font-size:clamp(22px,3.2vw,30px)}
+.ans{font:500 clamp(20px,2.7vw,25px)/1.45 var(--disp);border-top:2px dashed #c9bba6;padding-top:16px;min-height:64px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:22px}.ctl .go{margin-left:auto}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:800;color:var(--royal);min-height:34px}.row{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px 22px;padding:11px 0;border-bottom:1px solid var(--line);font-size:17px;line-height:1.5}.row i{font-style:normal;font-weight:800;color:var(--royal)}
+@media(max-width:640px){.secs{grid-template-columns:1fr 1fr}.card{padding:18px;min-height:400px}.row{grid-template-columns:28px 1fr}.row span:last-child{grid-column:2;color:var(--soft)}.ctl .btn{flex:1 1 40%;padding:8px 10px}.ctl .go{margin:0}}</style></head><body>
+<header class="top"><div class="w"><a href="../index.html#pro">InkQuest</a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="zh">中文</button></div></div></header>
+<div class="head"><div class="w"><h1 data-en="Interpreting prep" data-zh="口譯練習"></h1><p data-en="A trainer teaches a course on repairing wind turbine blades and stops after every sentence or two. Interpret each line out loud, then check yourself." data-zh="講師在教風力發電機葉片維修，每講一兩句就停下來。先開口翻譯，再對照參考翻譯。"></p></div></div>
+<main class="w"><div class="secs" id="secs"></div>
+<div class="opts"><div class="seg" role="group" aria-label="Direction"><button type="button" data-dir="0">中 → EN</button><button type="button" data-dir="1">EN → 中</button></div><div class="terms" id="terms"></div></div>
+<div class="card" id="card" aria-live="polite"></div>
+<details><summary data-en="Show every line in this section" data-zh="列出這一段的所有句子"></summary><div id="rows"></div></details></main><p class="w" style="margin-top:22px;color:var(--soft);font-size:16px" data-en="A mock script written for language practice. Do not use it as safety or technical guidance." data-zh="這是為了練習口譯而寫的模擬講稿，請勿當成安全或技術指引。"></p>
+<footer class="end"><div class="w"><p data-en="This is a sample. Hikaru makes one for your own job, paper or interview." data-zh="這是範例。方老師會照妳自己的工作、論文或面試，另外做一份。"></p><p><a href="../index.html#write" data-en="Write to Hikaru" data-zh="聯絡方老師"></a></p></div></footer>
+<script src="pro.js"></script><script>
+const SECTIONS = [
+ {
+  "t": [
+   "Welcome and course rules",
+   "歡迎與課程須知"
+  ],
+  "k": [
+   [
+    "continuous assessment",
+    "持續評估"
+   ],
+   [
+    "appeal procedure",
+    "申訴程序"
+   ],
+   [
+    "designated area",
+    "指定區域"
+   ]
+  ],
+  "r": [
+   [
+    "各位早安，歡迎來到葉片維修課程。",
+    "Good morning, everyone, and welcome to the blade repair course."
+   ],
+   [
+    "我會盡量講一兩句就停下來，讓口譯員翻譯。",
+    "I’ll try to stop after every sentence or two so the interpreter can work."
+   ],
+   [
+    "我們先把註冊的部分完成。請大家填寫這份表單，並出示附照片的證件。",
+    "First let’s complete enrollment. Please fill in this form and show a photographic ID."
+   ],
+   [
+    "關於評估方式：這門課是持續評估，不是只看最後一場考試。",
+    "On assessment: this course uses continuous assessment, it isn’t only the final exam that counts."
+   ],
+   [
+    "也就是說，我在實作的時候會一直觀察大家的表現。",
+    "That means I’ll be observing your performance throughout the practical sessions."
+   ],
+   [
+    "如果對評估結果有疑義，我們有申訴程序，可以正式提出。",
+    "If you disagree with an assessment result, there is an appeal procedure and you can raise it formally."
+   ],
+   [
+    "如果有任何特殊需求，例如身體狀況或學習上的需要，請現在告訴我。",
+    "If you have any special requirements, a medical condition, or a learning need, please tell me now."
+   ],
+   [
+    "接下來是幾個上課須知。第一，請準時，我們每天的時間都排得很滿。",
+    "Now a few housekeeping points. First, please be punctual, our days are tightly scheduled."
+   ],
+   [
+    "休息時間和午餐時間我會照表操課；洗手間和休息區在那個方向。",
+    "I’ll keep to the scheduled breaks and lunch; the toilets and rest area are in that direction."
+   ],
+   [
+    "吸菸請到指定的吸菸區，手機請關機或轉靜音。",
+    "Please smoke only in the designated area, and switch your phones off or to silent."
+   ],
+   [
+    "現在換各位自我介紹。請說一下您的姓名、目前的職務。",
+    "Now it’s your turn to introduce yourselves. Please tell us your name and your current job role."
+   ],
+   [
+    "還有，您在風電產業有沒有相關的經驗？",
+    "And do you have any previous experience in the wind industry?"
+   ],
+   [
+    "最後，您對這門課有什麼期待？希望帶走什麼？",
+    "Finally, what are your expectations of this course, what do you hope to take away?"
+   ]
+  ]
+ },
+ {
+  "t": [
+   "Emergency procedures",
+   "緊急程序"
+  ],
+  "k": [
+   [
+    "muster point",
+    "緊急集合點"
+   ],
+   [
+    "head count",
+    "清點人數"
+   ],
+   [
+    "escape route",
+    "逃生路線"
+   ]
+  ],
+  "r": [
+   [
+    "在開始上課之前，安全的部分一定要先講清楚。",
+    "Before we start the lessons, we must be clear about safety."
+   ],
+   [
+    "火災警報器和手動報警器在這些位置，滅火器在門邊。",
+    "The fire alarms and manual call points are in these places, and the fire extinguishers are by the door."
+   ],
+   [
+    "如果警報響了，請立刻停下手邊的工作，沿著逃生路線離開。",
+    "If the alarm sounds, stop what you’re doing immediately and leave along the escape route."
+   ],
+   [
+    "然後到緊急集合點集合，我會清點人數。",
+    "Then assemble at the muster point, and I’ll take a head count."
+   ],
+   [
+    "急救箱和 AED 在這裡；如果有人不舒服或受傷，第一時間告訴我。",
+    "The first-aid kit and the AED are here; if anyone feels unwell or gets injured, tell me straight away."
+   ],
+   [
+    "還有幾條場地規定。上下樓梯請扶扶手，這是我們的規定。",
+    "A few more site rules. Please hold the handrail on the stairs, that’s our policy here."
+   ],
+   [
+    "熱飲一定要加蓋，不要端著沒蓋的熱咖啡走來走去。",
+    "Hot drinks must have a lid, don’t carry an open hot coffee around."
+   ],
+   [
+    "還有，沒有授權的區域請不要進去，特別是其他訓練場地。",
+    "And please don’t enter unauthorized areas, especially the other training zones."
+   ],
+   [
+    "任何意外、生病或受傷，不管多小，都要回報。",
+    "Any accident, illness, or injury, however minor, must be reported."
+   ]
+  ]
+ },
+ {
+  "t": [
+   "Human factors",
+   "人為因素"
+  ],
+  "k": [
+   [
+    "fatigue",
+    "疲勞"
+   ],
+   [
+    "peer pressure",
+    "同儕壓力"
+   ],
+   [
+    "cut corners",
+    "抄捷徑"
+   ]
+  ],
+  "r": [
+   [
+    "最後一個開場的主題，是「人為因素」。",
+    "The last topic in this introduction is “human factors.”"
+   ],
+   [
+    "表上列了十二項，我挑幾個特別重要的講。",
+    "There are twelve items on the list, and I’ll pick a few that really matter."
+   ],
+   [
+    "第一個是疲勞。人一累，判斷力就下降，而我們是在高處、拿著電動工具工作。",
+    "The first is fatigue. When you’re tired, your judgment drops, and we work at height, with power tools in our hands."
+   ],
+   [
+    "第二個是時間壓力。趕工的時候，人就會抄捷徑，意外就是這樣來的。",
+    "The second is time pressure. When you’re rushing, you cut corners, and that’s exactly how accidents happen."
+   ],
+   [
+    "第三個是同儕壓力。別人都沒戴口罩，你會不會也不想戴？",
+    "The third is peer pressure. If nobody else is wearing a mask, will you still want to wear yours?"
+   ],
+   [
+    "我要說的是：在這裡，做對的事情，永遠不需要不好意思。",
+    "What I want to say is: here, you never need to feel embarrassed about doing the right thing."
+   ],
+   [
+    "第四個是酒精和藥物。包括感冒藥，會讓你想睡的那種，這也算。",
+    "The fourth is alcohol and medication, including cold medicine, the kind that makes you drowsy. That counts too."
+   ],
+   [
+    "重點是：大部分的意外，機器沒有壞，是人的狀態出了問題。",
+    "The key point is this: in most accidents, the machine hasn’t failed, it’s the person’s condition that has."
+   ]
+  ]
+ },
+ {
+  "t": [
+   "Parts of a blade",
+   "葉片各部位"
+  ],
+  "k": [
+   [
+    "leading edge",
+    "前緣"
+   ],
+   [
+    "trailing edge",
+    "後緣"
+   ],
+   [
+    "spar cap",
+    "翼樑帽"
+   ],
+   [
+    "shear web",
+    "抗剪腹板"
+   ]
+  ],
+  "r": [
+   [
+    "現在看這張圖，我們把葉片的各部位一個一個認過。",
+    "Now look at this diagram, and let’s name the parts one by one."
+   ],
+   [
+    "迎風、比較圓比較厚的這一邊，叫「前緣」；後面比較薄的那一邊，叫「後緣」。",
+    "The windward edge, rounder and thicker, is the “leading edge”; the thinner edge behind is the “trailing edge.”"
+   ],
+   [
+    "接到輪轂的那一頭最厚，叫「根部」；另一頭最細的，叫「葉尖」。",
+    "The thick end that meets the hub is the “root”; the slender far end is the “tip.”"
+   ],
+   [
+    "中間最寬的地方，叫「最寬處」。",
+    "The widest point in between is the “maximum chord.”"
+   ],
+   [
+    "還有一個詞叫「預彎」，葉片天生就是彎的，這樣受力的時候才不會打到塔架。",
+    "And one more term, “prebend”, the blade is curved by design, so that under load it doesn’t strike the tower."
+   ],
+   [
+    "這是剖面圖。上面這一面叫「吸力面」，下面這一面叫「壓力面」。",
+    "This is the cross-section. The upper surface is the “suction side”; the lower one is the “pressure side.”"
+   ],
+   [
+    "我把每個部位的功能一個一個講。翼樑帽，負責承受葉片大部分的載荷。",
+    "I’ll go through what each part does. The spar caps take the majority of the load in the blade."
+   ],
+   [
+    "抗剪腹板，防止翼樑帽被壓垮，兩個合起來就形成一個「工字樑」。",
+    "The shear webs stop the spar caps from collapsing, together they form an “I-beam.”"
+   ],
+   [
+    "芯材，讓面板變硬、變挺。",
+    "The core materials give the panel its stiffness."
+   ],
+   [
+    "根部，提供足夠的厚度，讓葉片能鎖到輪轂上。",
+    "The root gives enough thickness of material to connect the blade to the hub."
+   ],
+   [
+    "外殼，提供空氣動力的形狀，同時也是葉片的結構性整流面。",
+    "The shells give the aerodynamic shape, and also provide the structural fairing."
+   ],
+   [
+    "最後是塗層，它對葉片非常關鍵，而且是目前需要定期保養的一個項目。",
+    "And finally the coatings, critical to the blade, and currently something that needs regular maintenance."
+   ]
+  ]
+ },
+ {
+  "t": [
+   "Lock out, tag out",
+   "上鎖掛牌"
+  ],
+  "k": [
+   [
+    "energy-isolating device",
+    "能源隔離裝置"
+   ],
+   [
+    "zero-energy state",
+    "零能量狀態"
+   ],
+   [
+    "re-energize",
+    "重新供電"
+   ]
+  ],
+  "r": [
+   [
+    "接下來是「上鎖掛牌」，縮寫 LOTO。",
+    "Next, “Lock Out, Tag Out,” or LOTO."
+   ],
+   [
+    "它要防的事情只有一件：有人在維修的時候，機器突然啟動。",
+    "It exists to prevent one thing: equipment starting up unexpectedly while someone is working on it."
+   ],
+   [
+    "換句話說：防止別人把它啟動，也防止它自己意外啟動。想像你人在葉片裡面，結果風機開始轉。",
+    "Put another way: stop someone else starting it, and stop an unexpected start-up. Imagine you’re inside the blade and the turbine starts to turn."
+   ],
+   [
+    "接下來是十個步驟，順序很重要，一步都不能跳，這關係到人命。",
+    "Next are the ten steps. The order matters and none can be skipped, because lives depend on it."
+   ],
+   [
+    "第一，辨識：找出連到這台設備的所有危害能源，電、機械、液壓、氣壓等等。",
+    "One, Identify: recognize every hazardous energy source connected to the equipment, electrical, mechanical, hydraulic, pneumatic, and so on."
+   ],
+   [
+    "第二，通知：告知所有受影響的人員和操作員，等一下要停機維修。",
+    "Two, Notify: alert all affected employees and operators about the coming shutdown and maintenance."
+   ],
+   [
+    "第三，關機：用正常的操作控制，按標準程序、有秩序地把機器關掉。",
+    "Three, Turn off: perform a standard, orderly shutdown using the normal operating controls."
+   ],
+   [
+    "第四，定位：找出所有把能源送進這台機器的「能源隔離裝置」，例如閥門、斷路器。",
+    "Four, Locate: find all the energy-isolating devices that feed the machine, valves, circuit breakers."
+   ],
+   [
+    "第五，隔離：把機器和所有能源實體斷開、切斷。",
+    "Five, Isolate: physically disconnect or shut off the machine from all its energy sources."
+   ],
+   [
+    "第六，上鎖掛牌：在能源隔離裝置上掛標準化的鎖和標籤，防止有人把它重新打開。",
+    "Six, Lock-out: attach standardized locks and tags to the isolating devices, so no one can switch them back on."
+   ],
+   [
+    "第七，測試：操作機器的控制、或用儀器像電錶，確認能源真的完全隔離、機器處於零能量狀態。",
+    "Seven, Test: operate the machine’s controls, or use test equipment like a voltmeter, to verify the energy is fully isolated and it’s at a zero-energy state."
+   ],
+   [
+    "第八，復歸：測試完，把所有操作控制轉回「中立」或「關」，確保之後恢復供電時機器不會立刻啟動。",
+    "Eight, Return: after testing, turn all controls back to neutral or off, so the machine won’t start the instant power is restored."
+   ],
+   [
+    "第九，執行：這時候才進行實際的維修、保養或修理。",
+    "Nine, Perform: only now do you carry out the actual servicing, maintenance, or repair."
+   ],
+   [
+    "第十，移除：拆掉所有的鎖和標籤，把工具和人員都清出來，再安全地重新供電。",
+    "Ten, Remove: take off all locks and tags, clear the area of tools and people, and safely re-energize the equipment."
+   ],
+   [
+    "還有一個原則：誰上的鎖，誰才能開。",
+    "And one principle: only the person who fitted the lock may remove it."
+   ]
+  ]
+ },
+ {
+  "t": [
+   "Repairing a panel",
+   "修復平板"
+  ],
+  "k": [
+   [
+    "scarf",
+    "斜面"
+   ],
+   [
+    "extraction",
+    "抽風"
+   ],
+   [
+    "fiber orientation",
+    "纖維方向"
+   ]
+  ],
+  "r": [
+   [
+    "下午我們到工作區，開始動手。但在碰任何東西之前，有幾條規矩我要先講。",
+    "This afternoon we’re in the workshop. But before you touch anything, a few rules."
+   ],
+   [
+    "第一條，也是最重要的：工具不用的時候，一定要拔插頭。不是關開關，是拔插頭。",
+    "Rule one, and the most important: when a tool isn’t in use, unplug it. Not switch it off, unplug it."
+   ],
+   [
+    "今天我們要做一件聽起來很奇怪的事：故意把它弄壞。因為沒有損傷，就沒有東西可以修。",
+    "Today we do something odd: damage it on purpose. Because without damage, there’s nothing to repair."
+   ],
+   [
+    "請在板子上做出一個損傷，然後第一步，把損傷的部分完全磨掉。",
+    "Create a piece of damage, then step one: grind away all of the damaged material."
+   ],
+   [
+    "不能只磨表面，壞掉的層全部要拿掉；而且要磨成一個「斜面」，不是垂直的坑。",
+    "Don’t just skim the surface, every damaged layer comes out; and grind a taper, a “scarf,” not a vertical hole."
+   ],
+   [
+    "為什麼要斜的？新鋪的纖維要有足夠面積跟舊的接合。垂直的坑一受力就從那邊裂開。",
+    "Why tapered? The new fiber needs enough area to bond to the old. A vertical hole just splits under load."
+   ],
+   [
+    "磨的時候一定要開抽風、戴口罩、穿防塵衣。這個沒有商量餘地。",
+    "While grinding: extraction on, mask on, dust suit on. Not negotiable."
+   ],
+   [
+    "磨好，把粉塵清乾淨，用異丙醇擦一次表面。",
+    "Once ground, clean off the dust and wipe the surface with isopropanol."
+   ],
+   [
+    "然後一層一層把厚度補回來，纖維方向要跟原來一樣。",
+    "Then rebuild the thickness layer by layer, matching the original fiber orientation."
+   ],
+   [
+    "補完之後，如果需要，我們用加熱毯讓它完全固化，再補土、整平、上塗層。",
+    "Once rebuilt, we cure it fully with the heating blanket if needed, then fill, fair, and coat it."
+   ]
+  ]
+ }
+];
+let sec = 0, i = 0, dir = 0, open = false, only = false; const again = new Set();
+const U = {ans:['Show the answer','看參考翻譯'], hide:['Hide it','收起來'], say:['Listen','聽'], prev:['Back','上一句'], next:['Next line','下一句'], mark:['Practice this again','這句再練'], un:['Marked','已標記'], only:['Marked lines ({n})','只練標記的（{n}）'], all:['All lines','全部句子'], lines:['{n} lines','{n}句'], hint:['Interpret it out loud first.','先開口翻一次，再看答案。'], of:['Line {a} of {b}','第{a}句，共{b}句']};
+const u = (k, o = {}) => L(U[k]).replace(/\{(\w)\}/g, (_, x) => o[x]);
+const list = () => { const r = SECTIONS[sec].r.map((_, n) => n); return only ? r.filter(n => again.has(sec + '-' + n)) : r; };
+function render() {
+  const S = SECTIONS[sec], ls = list(); i = Math.min(i, ls.length - 1); const n = ls[i], row = S.r[n], key = sec + '-' + n;
+  $('#secs').innerHTML = SECTIONS.map((s, k) => `<button type="button" id="s${k}" data-s="${k}" aria-pressed="${k === sec}">${L(s.t)}<small>${u('lines', {n:s.r.length})}</small></button>`).join('');
+  document.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.dir === dir));
+  $('#terms').innerHTML = S.k.map(k => `<span><b>${esc(k[0])}</b> ${esc(k[1])}</span>`).join('');
+  const src = row[dir], ans = row[1 - dir], c = d => d ? '' : ' han', m = SECTIONS[sec].r.filter((_, q) => again.has(sec + '-' + q)).length;
+  $('#card').innerHTML = `<div class="bar2"><i style="width:${(i + 1) / ls.length * 100}%"></i></div><div class="meta"><span>${u('of', {a:i + 1, b:ls.length})}</span>${m ? `<button type="button" id="only">${only ? u('all') : u('only', {n:m})}</button>` : ''}</div>
+  <p class="src${c(dir)}" lang="${dir ? 'en' : 'zh-Hant-TW'}">${esc(src)}</p><p class="ans${open ? c(1 - dir) : ''}" lang="${open ? (dir ? 'zh-Hant-TW' : 'en') : ''}">${open ? esc(ans) : `<span style="color:var(--soft);font:500 18px var(--body)">${u('hint')}</span>`}</p>
+  <div class="ctl"><button type="button" class="btn" id="show">${u(open ? 'hide' : 'ans')}</button><button type="button" class="btn b" id="say">${u('say')}</button><button type="button" class="btn b" id="mark" aria-pressed="${again.has(key)}">${u(again.has(key) ? 'un' : 'mark')}</button><button type="button" class="btn b go" id="prev"${i ? '' : ' disabled'}>${u('prev')}</button><button type="button" class="btn b" id="next"${i < ls.length - 1 ? '' : ' disabled'}>${u('next')}</button></div>`;
+  $('#rows').innerHTML = S.r.map((r, n) => `<div class="row"><i>${n + 1}</i><span>${esc(r[dir])}</span><span>${esc(r[1 - dir])}</span></div>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const n = list()[i], key = sec + '-' + n, id = b.id;
+  if (b.dataset.s) { sec = +b.dataset.s; i = 0; open = only = false; } else if (b.dataset.dir) { dir = +b.dataset.dir; open = false; }
+  else if (id === 'show') open = !open; else if (id === 'next') { i++; open = false; } else if (id === 'prev') { i--; open = false; }
+  else if (id === 'mark') { again.has(key) ? again.delete(key) : again.add(key); if (only && !list().length) only = false; } else if (id === 'only') { only = !only; i = 0; open = false; }
+  else if (id === 'say') { speak(SECTIONS[sec].r[n][dir], dir ? 'en' : 'zh'); return; } else return;
+  render(); if (id && $('#' + id) && !$('#' + id).disabled) $('#' + id).focus({preventScroll:true});
+});
+setLang(LANG);
+</script></body></html>

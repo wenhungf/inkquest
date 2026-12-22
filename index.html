@@ -1,399 +1,445 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>InkQuest — Every quest begins with a story</title>
-<meta name="description" content="Textbooks, graded readers, serial stories, visual novels and interactive gamebooks for English learners. Read in the browser, graded to CEFR levels, with a tap-for-help glossary.">
+<meta charset="utf-8">
+<title>InkQuest: every quest begins with a story</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="One-on-one English coaching with Hikaru (方老師): textbooks, graded readers, magazines and games made by hand for adult learners in Taiwan. 方老師的一對一成人英文課。">
+<meta property="og:title" content="InkQuest: every quest begins with a story">
+<meta property="og:description" content="English coaching with Hikaru, 方老師. Storybooks, magazines and games for adult learners.">
+<meta property="og:image" content="https://wenhungf.github.io/inkquest/home/og.jpg">
+<meta name="theme-color" content="#ffcf57">
+<link rel="icon" href="home/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-  /* Layout: one walnut bookcase, a shelf per series. Books stand spine-out, with the first book of each
-     series face-out. Tapping a book pulls it forward and opens it in a small window under its shelf. */
-  :root {
-    --ink: #12141c;          /* deep ink blue-black */
-    --parchment: #f0ead8;    /* headings */
-    --mist: #b9b2a0;         /* body text */
-    --faded: #7d7868;        /* captions, footer */
-    --gold: #c9a554;         /* brand accent */
-    --walnut: #4a2f1d;       /* shelf boards */
-    --walnut-hi: #6e4a30;
-    --walnut-lo: #2b1a10;
-    --back: #17120f;         /* the bookcase's back panel */
-    --lantern: #c25b3c;      /* Night Train accent */
-    --coffee: #c87d2a;       /* Lost Phone accent */
-    --pixel: #7ec850;        /* Achievement Unlocked accent */
-    --jade: #67d9a6;         /* Keep Out accent */
-    --camino: #6f93d6;       /* Buen Camino accent */
-    --clay: #d4784f;         /* The Leisure Project accent */
-    --sky: #8fcbe3;          /* Window Seat Book 1 accent */
-    --dusk: #b3a3e6;         /* Window Seat Book 2 accent */
-    --brick: #e08a74;        /* Window Seat Book 3 accent */
-    --dawn: #e9a27e;         /* Window Seat Book 4 accent */
-    --lamp: #e3a95c;         /* Lamplight Readers Level 1 accent */
-    --rose: #db97a2;         /* Lamplight Readers Level 2 accent */
-    --sage: #93b79b;         /* Lamplight Readers Level 3 accent */
-    --starlit: #98a8d6;      /* Lamplight Readers Level 4 accent */
-    --copper: #d98a4e;       /* Kettlebrook accent */
-    --dragon: #e0604f;       /* Hero Workshop accent */
-    --oracle: #5aa89c;       /* Kettlebrook Oracle accent (the card back's teal) */
-    --villain: #d4607e;      /* The Villainess accent */
-    --villain-gold: #e2bc62; /* The Villainess companion accent */
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { background: var(--ink) !important; }
-  body {
-    font-family: 'Crimson Pro', Georgia, serif;
-    color: var(--mist);
-    font-size: 1.125rem;
-    line-height: 1.6;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-  }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  .wrap {
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 4rem max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
-  }
-
-  /* ---------- Header ---------- */
-  header { text-align: center; margin-bottom: 3rem; }
-  .wordmark {
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 700;
-    font-size: clamp(2.6rem, 9vw, 3.8rem);
-    letter-spacing: 0.01em;
-    color: var(--parchment);
-  }
-  .wordmark .q { color: var(--gold); }
-  .stroke { width: min(240px, 60vw); margin: 0.4rem auto 1rem; display: block; }
-  .stroke path {
-    stroke: var(--gold); stroke-width: 3; fill: none; stroke-linecap: round;
-    stroke-dasharray: 260; stroke-dashoffset: 260;
-    animation: draw 1.1s ease-out 0.2s forwards;
-  }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .tagline { font-style: italic; font-size: 1.2rem; }
-
-  /* ---------- The bookcase ---------- */
-  .case {
-    position: relative;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0 3px, rgba(0,0,0,0.05) 3px 7px, rgba(255,255,255,0.008) 7px 11px),
-      linear-gradient(180deg, #1d1612, var(--back) 40%, #120d0a);
-    border: 12px solid var(--walnut);
-    border-top-width: 16px;
-    border-radius: 6px;
-    box-shadow: inset 0 0 40px rgba(0,0,0,0.65), 0 18px 40px rgba(0,0,0,0.45);
-    border-image: linear-gradient(90deg, var(--walnut-lo), var(--walnut-hi) 18%, var(--walnut) 50%, var(--walnut-hi) 82%, var(--walnut-lo)) 1;
-  }
-  .shelf { position: relative; padding: 1.4rem 0 0; min-width: 0; display: flex; flex-direction: column; }
-  .shelf .row { flex: 1; }
-  @media (min-width: 780px) {
-    .case { display: grid; grid-template-columns: 1fr 1fr; }
-    .shelf:nth-child(odd) { border-right: 12px solid var(--walnut); box-shadow: inset -6px 0 10px -6px rgba(0,0,0,0.6); }
-  }
-  .shelf-label {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; flex-wrap: wrap;
-    padding: 0 1.1rem 0.8rem;
-    font-family: 'Fraunces', Georgia, serif;
-  }
-  .shelf-label h2 {
-    font-size: 0.82rem; text-wrap: balance; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--parchment);
-  }
-  .shelf-label span { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--faded); white-space: nowrap; }
-  .row {
-    display: flex; align-items: flex-end; gap: 4px;
-    padding: 18px 1.1rem 0;
-    overflow: hidden;
-  }
-  .board {
-    height: 16px;
-    background: linear-gradient(180deg, var(--walnut-hi) 0 2px, var(--walnut) 2px 11px, var(--walnut-lo) 11px);
-    box-shadow: 0 6px 10px rgba(0,0,0,0.5);
-    position: relative; z-index: 1;
-  }
-
-  /* a book: a spine, or a cover when it stands face-out */
-  .book {
-    --a: var(--gold);
-    flex: 0 1 auto; position: relative;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    color: #15151c; text-align: center;
-    border-radius: 3px 3px 1px 1px;
-    transition: transform 0.22s cubic-bezier(.2,.8,.3,1.2), box-shadow 0.22s ease;
-    box-shadow: 2px 0 0 rgba(0,0,0,0.35), inset 0 -3px 0 rgba(0,0,0,0.18);
-  }
-  .book:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
-  .book:hover { transform: translateY(-5px); }
-  .book[aria-expanded="true"] { transform: translateY(-16px); box-shadow: 0 10px 18px rgba(0,0,0,0.55); }
-  .spine {
-    --H: var(--h, 184px);
-    width: var(--w, 50px); height: var(--H); min-width: 34px;
-    padding: 10px 0 9px;
-    background:
-      linear-gradient(90deg, rgba(0,0,0,0.28), rgba(0,0,0,0) 22%, rgba(255,255,255,0.16) 46%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.32)),
-      var(--a);
-  }
-  .spine::before, .spine::after {
-    content: ""; position: absolute; left: 6px; right: 6px; height: 4px;
-    border-top: 1px solid rgba(21,21,28,0.55); border-bottom: 1px solid rgba(21,21,28,0.55);
-  }
-  .spine::before { top: 22px; } .spine::after { bottom: 30px; }
-  .spine .t {
-    writing-mode: vertical-rl;
-    font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 0.92rem; line-height: 1.05;
-    max-height: calc(var(--H) - 70px); overflow: hidden;
-    margin-top: 22px; letter-spacing: 0.01em;
-  }
-  .spine .t small { white-space: nowrap; font-weight: 500; font-size: 0.72rem; opacity: 0.8; }
-  .spine .lv { white-space: nowrap; font-family: 'Fraunces', Georgia, serif; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.04em; line-height: 1.1; }
-  .spine .tch { position: absolute; top: -9px; right: -5px; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--parchment); color: var(--ink); font: 700 0.62rem/20px 'Fraunces', Georgia, serif; box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
-  .cover {
-    width: 136px; height: 196px; margin-right: 6px;
-    padding: 14px 12px 12px;
-    background:
-      radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,0.28), rgba(255,255,255,0) 60%),
-      linear-gradient(90deg, rgba(0,0,0,0.3) 0 6px, rgba(255,255,255,0.18) 6px 7px, rgba(0,0,0,0) 7px),
-      var(--a);
-    justify-content: flex-start; gap: 6px;
-  }
-  .cover::after { content: ""; position: absolute; inset: 7px 7px 7px 13px; border: 1px solid rgba(21,21,28,0.5); border-radius: 2px; pointer-events: none; }
-  .cover .eb { font-family: 'Fraunces', Georgia, serif; font-size: 0.6rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; padding-left: 6px; }
-  .cover .t.long { font-size: 0.98rem; }
-  .cover .t { font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 1.12rem; line-height: 1.1; padding: 0 2px 0 8px; text-wrap: balance; margin-top: auto; }
-  .cover .orn { width: 46px; height: 1px; background: rgba(21,21,28,0.55); margin: 4px auto 0; }
-  .cover .lv { font-family: 'Fraunces', Georgia, serif; font-size: 0.7rem; font-weight: 500; margin-top: auto; padding-left: 6px; }
-  .new { position: absolute; bottom: 34px; left: -4px; background: var(--parchment); color: var(--ink);
-    font: 700 0.6rem/1 'Fraunces', Georgia, serif; letter-spacing: 0.14em; padding: 4px 7px 4px 8px; border-radius: 0 2px 2px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.45); }
-
-  /* the open book: a small window that floats under the shelf, over whatever is below.
-     It keeps a 10:7 spread (two 5:7 pages) at every screen size; everything inside is sized in cqw,
-     so the book scales like a picture and text that fits once fits everywhere. Keep blurbs short enough to fit. */
-  .pop {
-    position: absolute; z-index: 20; width: min(460px, calc(100% - 12px)); container-type: inline-size;
-    opacity: 0; transform: translateY(-6px) scale(0.98); transform-origin: var(--cx, 50%) 0;
-    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(.2,.8,.3,1.1); pointer-events: none;
-  }
-  .pop.open { opacity: 1; transform: none; pointer-events: auto; }
-  .pop .caret { position: absolute; top: -7px; left: var(--cx, 50%); width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg);
-    background: var(--a); border-radius: 2px 0 0 0; }
-  .ob { /* the covers peek out around the pages */
-    position: relative; display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 10 / 7;
-    background: var(--a); padding: 1.4cqw 1.4cqw 1.8cqw; border-radius: 1.2cqw;
-    box-shadow: 0 18px 38px rgba(0,0,0,0.65), 0 2px 0 rgba(0,0,0,0.35);
-  }
-  .pg { position: relative; color: #2a2118; padding: 4cqw 3.6cqw 3.6cqw; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-  .pg.l { border-radius: 0.6cqw 0 0 0.6cqw; background: linear-gradient(90deg, #efe5cd, #f3ead5 12%, #f1e7d0 82%, #ddd0b3); padding-right: 4.4cqw; }
-  .pg.r { border-radius: 0 0.6cqw 0.6cqw 0; background: linear-gradient(90deg, #d8caab, #efe5cd 12%, #f3ead5 70%, #ece1c8); padding-left: 4.4cqw; padding-top: 6.4cqw; }
-  .pg .ser { font-family: 'Fraunces', Georgia, serif; font-size: 2.4cqw; font-weight: 500; letter-spacing: 0.16em; line-height: 1.4; text-transform: uppercase; color: #6b5d48; }
-  .pg .eyebrow { font-family: 'Fraunces', Georgia, serif; font-size: 3cqw; font-style: italic; color: var(--ad); margin-top: 1.8cqw; line-height: 1.35; }
-  .pg h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 5.6cqw; line-height: 1.1; color: #1d160f; margin-top: 1.2cqw; text-wrap: balance; }
-  .pg h3.long { font-size: 4.8cqw; } .pg h3 .nw { white-space: nowrap; }
-  .pg .orn { flex: none; width: 8cqw; height: 1px; background: #8f7f62; margin: 2.4cqw 0 2cqw; }
-  .pg .level { font-family: 'Fraunces', Georgia, serif; font-size: 3cqw; font-weight: 500; letter-spacing: 0.06em; color: #3a2f22; margin-top: auto; }
-  .pg .note { font-size: 3.3cqw; font-style: italic; color: var(--ad); line-height: 1.35; }
-  .pg p.blurb { font-size: 4.1cqw; line-height: 1.36; color: #2f261b; }
-  .pg .start { margin-top: auto; padding-top: 2cqw; align-self: flex-end; font-family: 'Fraunces', Georgia, serif; font-size: 3.8cqw; font-weight: 700;
-    color: var(--ad); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.6cqw; white-space: nowrap; }
-  .pg .start::after { content: " →"; }
-  .pg .start:hover { color: #1d160f; }
-  .pg .start:focus-visible { outline: 2px solid var(--ad); outline-offset: 3px; border-radius: 2px; }
-  .pg .x { position: absolute; top: 0.8cqw; right: 1.2cqw; width: 6cqw; height: 6cqw; min-width: 28px; min-height: 28px; font-size: 4cqw; line-height: 1; color: #8a7a60; display: grid; place-items: center; }
-  .pg .x:hover { color: #1d160f; }
-  .shelf:last-child .board { height: 18px; }
-
-  /* ---------- Footer ---------- */
-  footer { margin-top: 3.5rem; text-align: center; font-size: 0.95rem; color: var(--faded); line-height: 1.8; }
-
-  @media (max-width: 520px) {
-    .case { border-width: 6px; border-top-width: 10px; }
-    /* five books fit across a phone: a smaller cover, narrower and shorter spines */
-    .cover { width: 96px; height: 152px; min-width: 84px; padding: 11px 8px 9px; gap: 4px; }
-    .cover::after { inset: 5px 5px 5px 10px; }
-    .cover .t { font-size: 0.9rem; padding-left: 6px; } .cover .t.long { font-size: 0.8rem; }
-    .cover .eb { font-size: 0.52rem; letter-spacing: 0.12em; } .cover .lv { font-size: 0.62rem; }
-    .spine { --H: calc(var(--h, 184px) * 0.8); width: calc(var(--w, 50px) * 0.86); padding: 8px 0 7px; }
-    .spine::before { top: 16px; } .spine::after { bottom: 24px; }
-    .spine .t { font-size: 0.82rem; margin-top: 16px; } .spine .t small { font-size: 0.64rem; }
-    .spine .lv { font-size: 0.58rem; }
-    .row { gap: 3px; }
-    .shelf-label { padding: 0 0.6rem 0.7rem; } .shelf-label h2 { letter-spacing: 0.14em; } .row { padding-left: 0.5rem; padding-right: 0.5rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .stroke path { animation: none; stroke-dashoffset: 0; }
-    .book, .pop { transition: none; }
-  }
+/* InkQuest home. One idea: a magazine cover. Butter yellow page, one lettering colour (--lead), Hikaru as cover star. */
+:root{color-scheme:light;--ink:#1c1613;--soft:#5e544c;--line:#e4dccb;--butter:#ffcf57;--lead:#372e29;--mast:var(--lead);--paper:#fff;
+  --disp:Anton,'Noto Sans TC',Impact,sans-serif;--body:Figtree,'Noto Sans TC',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{background:var(--paper);scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{font:500 17px/1.5 var(--body);color:var(--ink);background:var(--paper);overflow-x:clip;font-synthesis:none;font-variant-numeric:lining-nums}
+html[lang^=zh] body{font-size:16.5px;line-height:1.75}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1;text-wrap:balance}
+h3{font-family:var(--body);font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+html[lang^=zh] :is(h1,h2,h3){font-weight:900;line-height:1.3;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
+h2{font-size:clamp(34px,4.6vw,56px)}html[lang^=zh] h2{font-size:clamp(31px,4.2vw,50px)}
+img{display:block;max-width:100%;height:auto}p{text-wrap:pretty}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--lead);outline-offset:3px;border-radius:4px}
+.w{max-width:1200px;margin:0 auto;padding:0 20px}
+section{padding:84px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border-radius:99px;background:var(--lead);color:#fff;font-weight:800;font-size:1.06em;text-decoration:none}
+.btn:hover{background:var(--ink)}
+.on-lead .btn{background:var(--butter);color:var(--ink)}.on-lead .btn:hover{background:#fff}
+@media(max-width:700px){section{padding-top:60px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--butter)}
+.bar .w{display:flex;align-items:center;gap:6px 22px;height:56px}
+.logo{font-weight:800;text-decoration:none;margin-right:auto;white-space:nowrap}.logo b{display:none;font:400 25px/1.2 var(--disp);color:var(--lead);text-transform:uppercase}.bar.up .logo b{display:block}.bar.up .logo span,.logo .s{display:none}
+.bar nav{display:flex;gap:22px}.bar nav a{text-decoration:none;font-weight:700;padding:10px 0;white-space:nowrap}.bar nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.lang{display:flex;border:2px solid var(--ink);border-radius:99px;overflow:hidden;flex:none}.lang button{padding:0 11px;height:34px;font-weight:800;font-size:15px}.lang [aria-pressed=true]{background:var(--ink);color:var(--butter)}
+.bar .btn{min-height:38px;padding:4px 16px;font-size:16px;white-space:nowrap}
+@media(max-width:860px){html{scroll-padding-top:104px}.bar .w{flex-wrap:wrap;height:auto;padding-top:9px;padding-bottom:0;gap:2px 10px}.bar nav{order:9;width:100%;justify-content:space-between;gap:10px}.bar nav a{font-size:16px;padding:8px 0 10px}.lang button{padding:0 9px}.bar .btn{padding:4px 13px}.logo .l{display:none}.bar:not(.up) .logo .s{display:block}}
+</style>
+<header class="bar" id="bar"><div class="w">
+  <a class="logo" href="#top"><b>InkQuest</b><span class="l" data-t="brand"></span><span class="s" data-t="brand.s"></span></a>
+  <nav aria-label="Sections"><a href="#shelf" data-t="nav.shelf"></a><a href="#games" data-t="nav.games"></a><a href="#story" data-t="nav.story"></a><a href="#groups" data-t="nav.groups"></a><a href="#videos" data-t="nav.videos"></a></nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="zh">中文</button></div>
+  <a class="btn" href="#write" data-t="nav.write"></a>
+</div></header>
 
-  <header>
-    <h1 class="wordmark">Ink<span class="q">Quest</span></h1>
-    <svg class="stroke" viewBox="0 0 240 16" aria-hidden="true">
-      <path d="M4 11 C 50 3, 90 14, 130 8 S 210 4, 236 9" />
-    </svg>
-    <p class="tagline">Every quest begins with a story.</p>
-  </header>
+<main id="top">
+<style>
+.hero{background:var(--butter);position:relative;overflow:clip}.hero .w{position:relative}
+.mast{font:400 min(25.6vw,322px)/1 Anton,Impact,sans-serif!important;text-transform:uppercase;color:var(--mast);text-align:center;white-space:nowrap;margin:0 -20px;letter-spacing:-.006em;height:.98em}
+.cover{position:relative;height:clamp(392px,calc(255px + 15.9vw),452px)}
+.star{position:absolute;left:50%;top:max(-16.1vw,-206px);width:min(calc(193px + 20.5vw),456px);transform:translateX(-50%);z-index:1}
+.tag,.q em .s{display:none}
+.panel{position:absolute;inset:0;z-index:2;pointer-events:none}.panel>*{pointer-events:auto}
+.q{list-style:none;padding:0}.q li{position:absolute;width:min(27%,316px)}.q li:nth-child(1){left:0;top:26px}.q li:nth-child(2){right:0;top:26px}.q li:nth-child(3){right:0;top:234px}
+.q button{display:block;width:100%;padding:0;font:400 33px/1.13 var(--disp)}.q li+li button{text-align:right}html[lang^=zh] .q button{font:900 25px/1.4 var(--body);word-break:keep-all;overflow-wrap:anywhere}
+.q button>span{display:block;text-wrap:balance}.q em{display:table;font:800 16px/1.3 var(--body);color:var(--lead);border-bottom:3px solid;margin-top:9px}.q li+li em{margin-left:auto}.q button:hover span{color:var(--lead)}
+.q.in li{animation:slip .45s cubic-bezier(.2,.8,.2,1) both}.q.in li:nth-child(2){animation-delay:.05s}.q.in li:nth-child(3){animation-delay:.1s}@keyframes slip{from{opacity:0;transform:translateX(26px)}}
+.lv{position:absolute;left:0;bottom:30px;display:flex;gap:8px;align-items:center}
+.lv button{height:44px;border-radius:99px;border:2px solid currentColor;padding:0 17px;font-weight:800;position:relative;overflow:hidden;white-space:nowrap}.lv [aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--butter)}
+.lv i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--butter);transform:scaleX(0);transform-origin:0 0}.auto .lv i{animation:fill 7s linear forwards}@keyframes fill{to{transform:none}}
+.hero.off .lv i,.panel:has(.q:hover,:focus-visible) .lv i{animation-play-state:paused}
+.lv .pp{border:0;padding:0;width:44px;display:grid;place-items:center}.pp svg{width:17px;fill:currentColor}
+.pick{position:absolute;left:0;top:26px;width:min(30%,352px)}.pick h2{font-size:42px;margin:10px 0 12px}html[lang^=zh] .pick h2{font-size:32px}.pick .say{font-weight:700}.pick .say+h2+p{font-size:16.5px}.pick .btn{margin-top:18px}
+.back{font-weight:800;color:var(--lead);padding:4px 0;margin-bottom:10px;border-bottom:3px solid}
+.trio{position:absolute;right:0;top:max(-4.6vw,-58px);bottom:14px;width:65%;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,26px);align-content:center;z-index:1}
+.trio a{text-decoration:none;line-height:1.3;animation:drop .5s cubic-bezier(.2,.8,.2,1) both}.trio a:nth-child(2){animation-delay:.08s;margin-top:26px}.trio a:nth-child(3){animation-delay:.16s;margin-top:4px}@keyframes drop{from{opacity:0;transform:translateY(60px) rotate(5deg)}}
+.trio img{width:100%;border-radius:4px;box-shadow:0 10px 26px #1c161355;transition:transform .2s}.trio a:nth-child(1) img{transform:rotate(-2.5deg)}.trio a:nth-child(3) img{transform:rotate(2.5deg)}.trio a:hover img{transform:translateY(-6px)}
+.trio b{display:block;margin-top:14px;font-weight:800}.trio b u{color:var(--lead);text-underline-offset:4px;text-decoration-thickness:2px}.trio small{display:block;font-size:15px;margin-top:3px}
+.hi{background:var(--lead);color:#fff;padding:44px 0 48px}.hi .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:20px 64px;align-items:center}.hi p+p{margin-top:12px}.hi .hook{font-size:21px;font-weight:700;line-height:1.45;color:var(--butter)}html[lang^=zh] .hi .hook{font-size:19px;line-height:1.7}
+@media(max-width:1100px) and (min-width:861px){.q button{font-size:27px}html[lang^=zh] .q button{font-size:22px}.pick h2{font-size:34px}.trio small{font-size:14px;line-height:1.3}}
+@media(max-width:1010px) and (min-width:861px){.logo .l{display:none}.bar:not(.up) .logo .s{display:block}.pick{top:16px}.pick .say{display:none}.pick h2{font-size:31px}html[lang^=zh] .pick h2{font-size:26px}.pick p{font-size:16px;line-height:1.45}.pick .btn{margin-top:14px;min-height:44px;font-size:16px}}
+@media(max-width:860px){.hero{background:linear-gradient(var(--butter) 60%,var(--lead) 60%)}.hero .w{background:var(--butter)}
+.mast{font-size:min(26.6vw,220px)!important}.cover{height:auto}.star{position:relative;left:auto;top:auto;transform:none;margin:-13vw -24px 0 auto;width:min(66vw,360px);height:min(74vw,400px);object-fit:cover;object-position:top}
+.tag{display:block;position:absolute;left:0;top:calc(13vw + 26px);width:43%;z-index:2;font:400 29px/1.16 var(--disp)}html[lang^=zh] .tag{font:900 25px/1.36 var(--body);width:5.3em;word-break:keep-all}
+.panel{position:relative;background:var(--lead);color:#fff;margin:0 -20px;padding:16px 20px 12px;min-height:var(--ph,324px)}
+.lv{position:static}.lv button{padding:0 16px}.lv [aria-selected=true]{background:#fff;border-color:#fff;color:var(--lead)}.lv i{background:var(--lead)}.lv .pp{margin-left:auto;margin-right:-10px}
+.q{margin-top:6px;position:relative}.q li,.q li:nth-child(n){position:static;width:auto}.q li+li{border-top:1px solid #ffffff59}.q button,.q li+li button,html[lang^=zh] .q button{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:74px;padding:10px 0;font:800 18.5px/1.35 var(--body);text-align:left}html[lang^=zh] .q button,html[lang^=zh] .q li+li button{font-weight:900;font-size:17.5px;line-height:1.5}
+.q em,.q li+li em{flex:none;margin:0;font-size:15px;color:var(--butter);border-width:2px}.q button:hover span{color:inherit}
+.q em .l{display:none}.q em .s{display:inline}.pick{position:static;width:auto}.pick h2{font-size:32px;margin:4px 0 8px}html[lang^=zh] .pick h2{font-size:26px}.pick .say{display:none}.back{color:var(--butter);margin-bottom:8px;min-height:36px}.panel .btn{background:var(--butter);color:var(--ink);margin-bottom:12px}
+.trio{position:relative;top:auto;bottom:auto;width:auto;max-width:560px;gap:13px;margin:max(-5vw,-30px) auto 0;padding-bottom:12px;min-height:calc(min(74vw,400px) - 13vw + min(5vw,30px))}.trio a:nth-child(n){margin-top:0}.trio a:nth-child(2){margin-top:14px}.trio b{font-size:14.5px;margin-top:10px}.trio small{display:none}
+.hi{padding:30px 0 34px;background:var(--paper);color:var(--ink)}.hi .w{grid-template-columns:minmax(0,1fr)}.hi h2{display:none}.hi .hook{color:var(--lead);font-size:20px}}
+</style>
+<div class="hero auto" id="hero"><div class="w">
+  <h1 class="mast">InkQuest</h1>
+  <div class="cover" id="leaf"></div>
+</div></div>
+<div class="hi"><div class="w"><h2 data-t="h1"></h2><div><p class="hook" data-t="hook"></p><p data-t="me"></p></div></div></div>
 
-  <main class="case" id="case" aria-label="The InkQuest bookcase"></main>
+<style>
+#shelf{padding-top:64px}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:8px 40px;flex-wrap:wrap}.sh p{max-width:34em;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:30px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}
+.cv{display:block;width:100%;background:var(--c);padding:13% 16%;margin-bottom:12px}.cv img{width:100%;box-shadow:0 6px 16px #1c161347;transition:transform .2s}.tile:hover img{transform:translateY(-5px)}
+.tile b{display:block;font-weight:800;font-size:19px}.tile small{display:block;font-size:15px;color:var(--soft);margin-top:3px}
+.tile u{display:inline-block;margin-top:8px;font-weight:800;font-size:15px;color:var(--lead);text-underline-offset:4px}
+.tile[aria-expanded=true] u{background:var(--lead);color:#fff;text-decoration:none;padding:2px 12px;border-radius:99px}
+.pane{margin-top:14px;border-top:5px solid var(--c);padding-top:20px;display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:20px 44px;scroll-margin-top:70px}
+.pane h3{font-size:30px}.pane .lvl{font-weight:800;margin:4px 0 10px}
+.cov{display:grid;grid-template-columns:repeat(5,1fr);gap:26px 20px}
+.cov a{text-decoration:none;line-height:1.25}.cov img{width:100%;border-radius:4px;box-shadow:0 4px 14px #1c16133d;transition:transform .2s}.cov a:hover img{transform:translateY(-5px)}.cov b{display:block;margin-top:10px;font-weight:800;font-size:17px}.cov i{font-style:normal;font-weight:700;color:var(--lead);font-size:15px}.cov p{font-size:15.5px;color:var(--soft);margin-top:3px;line-height:1.35}
+html[lang^=zh] .cov :is(b,p){font-size:15px;line-height:1.5}
+@media(max-width:940px){.tiles{grid-template-columns:repeat(3,1fr);gap:16px 14px;margin-top:22px}.tile b{font-size:17px}.tile small{display:none}.tile u{font-size:14px;margin-top:4px}.pane{grid-template-columns:minmax(0,1fr);scroll-margin-top:110px}.pane h3{font-size:26px}.cov{gap:18px 12px}}
+@media(max-width:700px){.cov{grid-template-columns:repeat(3,1fr)}.cov p{display:none}.cov b{font-size:14.5px}html[lang^=zh] .cov b{font-size:14px}.cov i{font-size:13.5px}html[lang^=zh] .tile b{font-size:16px}}
+</style>
+<section id="shelf"><div class="w">
+  <div class="sh"><h2 data-t="shelf.h"></h2><p data-t="shelf.p"></p></div>
+  <div class="tiles" id="tiles"></div>
+  <div id="pane"></div>
+</div></section>
 
-  <footer>
-    <p>© 2026 Wen-Hung Fang. All rights reserved.</p>
-    <p>Feel free to play and share links — please don't republish or redistribute.</p>
-  </footer>
+<style>
+#story .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px 64px}
+#story{overflow-x:clip}#story h2{grid-column:1/-1;max-width:15em}
+.port{align-self:start;position:sticky;top:76px;background:var(--butter);padding-top:26px}.port img{width:92%;margin:0 auto}
+.port p{background:var(--ink);color:#fff;padding:12px 18px;font-weight:700;line-height:1.35;}
+.life{list-style:none;padding:0;position:relative}
+.life li{position:relative;padding:0 0 30px 36px}.life li::before{content:"";position:absolute;left:3px;top:11px;width:14px;height:14px;border-radius:50%;background:var(--lead);z-index:1}.life li::after{content:"";position:absolute;left:9px;top:14px;bottom:-14px;border-left:3px dotted var(--lead)}.life li:last-child::after{display:none}.life li:last-child::before{background:var(--lead);box-shadow:0 0 0 5px var(--butter)}
+.life h3{font-size:22px;margin-bottom:4px}.life h3 span{color:var(--lead)}.life p{max-width:36em}
+.creds{list-style:none;padding:20px 0 0;margin-top:6px;border-top:3px solid var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-weight:700;line-height:1.35}
+@media(max-width:860px){#story .w{grid-template-columns:minmax(0,1fr)}.port{position:relative;top:0;order:-1;max-width:230px;margin:0 auto 14px}#story h2{order:-2}.creds{gap:8px 18px;font-size:16px}}
+@media(max-width:420px){.creds{grid-template-columns:1fr}}
+</style>
+<section id="story"><div class="w">
+  <h2 data-t="story.h"></h2>
+  <div><ol class="life" id="life"></ol><ul class="creds" id="creds"></ul></div>
+  <div class="port"><img src="home/hikaru.webp" alt="Hikaru, smiling, in a blue shirt and round glasses" width="860" height="1298" loading="lazy"><p data-t="story.cap"></p></div>
+</div></section>
 
-</div>
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 64px;align-items:start}
+.how p+p{margin-top:14px}.how>div>p:first-of-type{margin-top:18px}
+.hour{display:flex;height:auto;gap:4px}.hour div{border-radius:6px;padding:14px 12px 16px;color:var(--ink);line-height:1.2;font-weight:800;display:flex;flex-direction:column;justify-content:space-between;min-height:176px}.hour small{font-weight:600;font-size:15px;line-height:1.3;margin-top:12px;display:block}
+.ways{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}.ways h3{font-size:20px;margin-bottom:4px}
+@media(max-width:860px){.how{grid-template-columns:minmax(0,1fr)}.hour{flex-direction:column}.hour div{min-height:0;flex:none!important;padding:10px 14px;display:grid;grid-template-columns:7.2em 1fr;align-items:center;gap:10px}.hour small{margin:0}}
+</style>
+<section id="lessons"><div class="w how">
+  <div><h2 data-t="how.h"></h2><p data-t="how.p1"></p><p data-t="how.p2"></p></div>
+  <div><div class="hour" id="hour"></div><div class="ways" id="ways"></div></div>
+</div></section>
+
+<style>
+#groups{margin-top:84px;padding:72px 0 76px;background:var(--butter)}
+#groups .sh p{color:var(--ink)}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px;margin-top:26px}
+.gr button{display:grid;grid-template-columns:70px 1fr 30px;gap:18px;align-items:center;padding:18px 0;border-top:1px solid #1c161340;line-height:1.35;font-size:16px}
+.gr h3{font-size:20px;margin-bottom:3px}
+.gr .pic{width:70px;height:70px;border-radius:50%;background:var(--c);display:grid;place-items:center}.gr .pic svg{width:46px;height:46px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gr .ck{width:30px;height:30px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center}.gr .ck svg{width:18px;fill:none;stroke:#fff;stroke-width:3.5;opacity:0}.gr [aria-pressed=true] .ck{background:var(--lead);border-color:var(--lead)}.gr [aria-pressed=true] .ck svg{opacity:1}.gr button:hover .ck{border-color:var(--lead)}
+#groups .btn{margin-top:22px}
+@media(max-width:1000px){.gr{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){#groups{margin-top:60px;padding:52px 0 56px}.gr{grid-template-columns:minmax(0,1fr);margin-top:16px}.gr button{padding:13px 0;grid-template-columns:58px 1fr 30px;gap:14px}.gr .pic{width:58px;height:58px}.gr .pic svg{width:38px}.gr h3{font-size:19px}}
+</style>
+<section id="groups"><div class="w">
+  <div class="sh"><h2 data-t="gr.h"></h2><p data-t="gr.p"></p></div>
+  <div class="gr" id="gr"></div>
+  <a class="btn" href="#write" id="grBtn"></a>
+</div></section>
+
+<style>
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:28px}
+.vid{text-decoration:none;line-height:1.3}.vid .fr{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--c,#9cc4a4)}
+.vid .fr>:is(img,iframe){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.vid .pl{position:absolute;left:14px;bottom:14px;width:54px;height:54px;border-radius:50%;background:var(--lead);display:grid;place-items:center}.vid .pl svg{width:22px;fill:#fff;margin-left:4px}
+.vid time{position:absolute;right:12px;bottom:12px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:1px 8px;border-radius:4px}
+.vid h3{font-size:20px;margin-top:14px}.vid p{color:var(--soft)}
+.fr .scene{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:760px){.vids{grid-template-columns:minmax(0,1fr);gap:20px;margin-top:20px}.vid{display:grid;grid-template-columns:46% 1fr;gap:14px;align-items:center}.vid.on{display:block}.vid h3{font-size:18px;margin-top:0}.vid .pl{width:40px;height:40px;left:8px;bottom:8px}.vid .pl svg{width:16px}.vid time{right:8px;bottom:8px;font-size:14px}}
+</style>
+<section id="videos"><div class="w">
+  <div class="sh"><h2 data-t="v.h"></h2><p><span data-t="v.p"></span> <a href="https://www.youtube.com/@wenhungf" target="_blank" rel="noopener" data-t="v.a"></a></p></div>
+  <div class="vids" id="vids"></div>
+</div></section>
+
+<style>
+#write{margin-top:84px;padding:0;color:#fff;background:var(--lead)}
+#write .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px 64px;padding-top:72px;padding-bottom:80px}
+#write .w>div>p{margin-top:16px;max-width:26em}
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}form .f{grid-column:1/-1}
+label,legend{font-weight:800;display:block;margin-bottom:6px;padding:0}fieldset{border:0;padding:0}
+form :is(input[type=text],select,textarea){width:100%;font:500 17px var(--body);color:var(--ink);background:#fff;border:0;border-radius:8px;padding:12px 14px;min-height:50px}
+textarea{resize:vertical;min-height:108px!important;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{margin:0;position:relative}.chips input{position:absolute;opacity:0;inset:0}.chips span{display:block;padding:9px 15px;border:2px solid #ffffffa6;border-radius:99px;font-weight:700;cursor:pointer}.chips input:checked+span{background:#fff;border-color:#fff;color:var(--lead)}.chips input:focus-visible+span{outline:3px solid var(--butter);outline-offset:2px}
+form .btn{justify-self:start;border:0;padding-inline:34px}#msg{align-self:center;font-weight:700;margin:0}
+footer{background:var(--ink);color:#ddd3c8;padding:34px 0 44px;font-size:16px}footer .w{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:wrap}footer b{color:#fff}footer p+p{margin-top:4px}
+@media(max-width:860px){#write{margin-top:60px}#write .w{grid-template-columns:minmax(0,1fr);padding-top:52px;padding-bottom:56px}}@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="write" class="on-lead"><div class="w">
+  <div><h2 data-t="w.h"></h2><p data-t="w.p"></p></div>
+  <form id="form" novalidate>
+    <div><label for="f-name" data-t="w.name"></label><input type="text" id="f-name" name="name" autocomplete="name"></div>
+    <div><label for="f-contact" data-t="w.contact"></label><input type="text" id="f-contact" name="contact" autocomplete="email"></div>
+    <div><label for="f-level" data-t="w.level"></label><select id="f-level" name="level"></select></div>
+    <div><label for="f-place" data-t="w.place"></label><select id="f-place" name="place"></select></div>
+    <fieldset class="f"><legend data-t="w.want"></legend><div class="chips" id="want"></div></fieldset>
+    <div class="f"><label for="f-note" data-t="w.note"></label><textarea id="f-note" name="note"></textarea></div>
+    <button class="btn" data-t="w.send"></button><p id="msg" role="status"></p>
+  </form>
+</div></section>
+</main>
+<footer><div class="w">
+  <div><p><b>InkQuest</b> <span data-t="ft.a"></span></p><p>© 2026 Wen-Hung Fang</p></div>
+  <div><p><b data-t="ft.old"></b></p><p><a href="classic.html" data-t="ft.c1"></a></p><p><a href="https://wenhungf.github.io/coaching/classic.html" data-t="ft.c2"></a></p></div>
+</div></footer>
 <script>
-/* Every book on the bookcase. The first book on each shelf stands face-out.
-   A shelf with more than five books shows spines only. To add a book: add an entry to its shelf. h and w set the spine's size; new:true adds a ribbon;
-   teacher:true marks a book that is only for teachers and DMs. */
-const SHELVES = [
-  {name:"Window Seat", sub:"Textbooks and the game", mark:"Book 1", books:[
-    {href:"window-seat.html", a:"--sky", eyebrow:"Book 1 · Home · Everyday Taiwan", title:"Window Seat", spine:"Window Seat", sub:"Book 1",
-     blurb:"An alarm at 7:15. A cat who treats your sofa like a throne. Grandma's yellow umbrella. Ten short chapters from one young woman's ordinary, lovely life.",
-     level:"A1 · 10 lessons", start:"Start reading", h:200},
-    {href:"window-seat-departures.html", a:"--dusk", eyebrow:"Book 2 · Departures · Taipei to London", title:"Window Seat: Departures", spine:"Departures", sub:"Book 2",
-     blurb:"A postcard of London starts a quiet plan: a ballot, a worried mom, a savings spreadsheet, a first English email, and the window seat on a long flight.",
-     level:"A2 · 10 lessons", start:"Start reading", h:200},
-    {href:"window-seat-arrivals.html", a:"--brick", eyebrow:"Book 3 · Arrivals · Six months in London", title:"Window Seat: Arrivals", spine:"Arrivals", sub:"Book 3",
-     blurb:"A top bunk, a room with no view, forty CVs and a café that finally says yes. Mia’s first six months in London, from “Mind the gap” to Edinburgh rain.",
-     level:"B1 · 10 lessons", start:"Start reading", h:200},
-    {href:"window-seat-homeward.html", a:"--dawn", eyebrow:"Book 4 · Homeward · London to Taipei", title:"Window Seat: Homeward", spine:"Homeward", sub:"Book 4",
-     blurb:"A job offer, a train to Lyon, a missed connection and a leaving do. Mia’s last six months abroad, all the way back to “The usual?”",
-     level:"B2 · 10 lessons", start:"Start reading", h:200},
-    {href:"window-seat-game.html", a:"--sky", eyebrow:"The Game · 窗框裡的英倫夢 · Stage 1 · July 2026 – January 2027", title:"Window Seat: My Working Holiday", spine:"Working Holiday", sub:"Stage 1",
-     blurb:"Plan Mia's days in Taipei two weeks at a time. Sell handbags, sit out a typhoon, ride south to Kaohsiung, and save every dollar for London.",
-     level:"A1–A2 · Stage 1 of 4", start:"Start playing", h:176, w:58}
-  ]},
-  {name:"Lamplight Readers", sub:"Graded stories", mark:"Level 1", books:[
-    {href:"lamplight-1.html", a:"--lamp", eyebrow:"Level 1 · Ten stories by lamplight", title:"Lamplight Readers", spine:"Lamplight", sub:"Level 1",
-     blurb:"A goblin that laughs itself off its feet. A kitten haunting a night market. A hotel robot that takes every word literally. Saki and Leacock, retold.",
-     level:"A1 · 10 stories", start:"Start reading", h:180},
-    {href:"lamplight-2.html", a:"--rose", eyebrow:"Level 2 · Ten stories at dusk", title:"Lamplight Readers", spine:"Lamplight", sub:"Level 2",
-     blurb:"Every phone on Cijin hisses at 3:33 a.m. A tea-shop detective, a coffee-cart matchmaker, and O. Henry, H. G. Wells and Tagore, retold.",
-     level:"A2 · 10 stories", start:"Start reading", h:180},
-    {href:"lamplight-3.html", a:"--sage", eyebrow:"Level 3 · Ten stories in the morning", title:"Lamplight Readers", spine:"Lamplight", sub:"Level 3",
-     blurb:"As Dagang Bridge turns, an old radio starts to speak. A mapmaker bargains with a giant, and Doyle, Wilde, Twain and Chopin are retold.",
-     level:"B1 · 10 stories", start:"Start reading", h:180},
-    {href:"lamplight-4.html", a:"--starlit", eyebrow:"Level 4 · Ten stories under the stars", title:"Lamplight Readers", spine:"Lamplight", sub:"Level 4",
-     blurb:"At the Cijin lighthouse, a voice from 1986 answers an old radio. A retired teacher becomes a dungeon master, and Chesterton, Austen and Doyle are retold.",
-     level:"B2 · 10 stories", start:"Start reading", h:180},
-    {href:"lamplight-radio.html", a:"--lamp", eyebrow:"Music for reading · FM 88–108", title:"Lamplight Radio", spine:"Radio", sub:"FM",
-     blurb:"Turn on the little walnut radio and let it play while you read: Lamplight, Rain on Glass and Library Clock, about three minutes each.",
-     level:"3 songs · from Level 1", start:"Turn it on", h:140, w:62},
-    {href:"reader/", a:"--lamp", eyebrow:"EPUB reader · 直排 and English", title:"Lamplight Reader", spine:"Reader", sub:"直排 · EN", new:true,
-     blurb:"Open your own EPUB and PDF books and read them here. Chinese and Japanese books run in vertical columns and turn right to left; English turns left to right. Pinch to zoom. Install it and it works offline.",
-     level:"EPUB · PDF · your own books", start:"Open a book", h:156, w:56}
-  ]},
-  {name:"Tabletop adventure · Kettlebrook", sub:"5E, for one or two heroes", mark:"Kettlebrook", books:[
-    {href:"hero-workshop.html", a:"--dragon", eyebrow:"Character builder · EN + 中文", title:"Hero Workshop", spine:"Hero Workshop",
-     blurb:"Build a hero for a 5E game, step by step: choose a class, roll your scores, pick spells and level up. Every rule is explained in English and Chinese.",
-     level:"Levels 1–5", start:"Make a hero", h:186},
-    {href:"kettlebrook-player.html", a:"--copper", eyebrow:"For players · Puzzles", title:"Kettlebrook: Player’s Book", spine:"Player’s Book", sub:"Kettlebrook",
-     blurb:"Ring five bells in the right order. Pair the odd socks. Find the king’s lost marbles. Handouts and puzzles, opened when your DM says so.",
-     level:"A2–B1 · 5 chapters", start:"Open the book", h:194},
-    {href:"oracle/", a:"--oracle", eyebrow:"Oracle deck · EN / 中文", title:"The Kettlebrook Oracle", spine:"The Oracle", sub:"Kettlebrook", new:true,
-     blurb:"Thirty-six pixel-art cards from a cozy river town. Ask about love, work, money or anything else, then read one card, three, five, nine or all 36.",
-     level:"36 cards · 5 spreads", start:"Draw a card", h:180, w:54},
-    {href:"kettlebrook.html", a:"--copper", eyebrow:"Cozy fantasy · DM’s guide", title:"The Lost-and-Found of Kettlebrook", spine:"DM’s Guide", sub:"Kettlebrook", teacher:true,
-     blurb:"A sleepy river town, five stolen bells and a grumpy voice behind a brass door. A five-chapter campaign for one or two heroes, with every secret.",
-     note:"For teachers and DMs only. Players, please use the Player’s Book.", level:"A2–B1 · Levels 1–5", start:"Open the guide", h:204, w:58}
-  ]},
-  {name:"The Villainess Has Read the Book", sub:"Visual novel", mark:"Season 1", books:[
-    {href:"villainess.html", a:"--villain", eyebrow:"Visual novel · Season 1 · Romance comedy", title:"The Villainess Has Read the Book", spine:"The Villainess", sub:"Season 1", new:true,
-     blurb:"You wake up inside a cheesy romance novel as the villainess, the one exiled in Chapter Thirty. A cheerful System counts your Doom. Choose well.",
-     level:"B1+ · Episodes 1–4 of 8", start:"Start playing", h:192},
-    {href:"villainess-coach.html", a:"--villain-gold", eyebrow:"For teachers · Episode notes", title:"Coach's Companion", spine:"Coach's Companion", teacher:true, new:true,
-     blurb:"Words, phrases, grammar, tone and discussion questions for each episode. Tick the ones you want and show them large in class.",
-     note:"For teachers only. Players, please use the game.", level:"Episodes 1–4", lvs:"Ep. 1–4", start:"Open the companion", h:170, w:52}
-  ]},
-  {name:"Serial stories", sub:"Come back for the next chapter", mark:"A serial", books:[
-    {href:"leisure-project.html", a:"--clay", eyebrow:"Slow Life · Taitung", title:"The Leisure Project", spine:"The Leisure Project",
-     blurb:"Two weeks in Taitung, no plan, no return ticket. Then the auntie downstairs slips on a wet step, and somebody has to open the shop at five.",
-     level:"B1–B2", start:"Start reading", h:190}
-  ]},
-  {name:"Interactive gamebooks", sub:"You decide what happens next", mark:"Gamebook", books:[
-    {href:"achievement-unlocked.html", a:"--pixel", eyebrow:"Progression Fantasy · Kaohsiung", title:"Achievement Unlocked", spine:"Achievement Unlocked",
-     blurb:"You wake up. Words float in the air: <em>Welcome, Player.</em> Your life is a game now — and every choice scores points.",
-     level:"A2–B1", start:"Start reading", h:188},
-    {href:"keep-out.html", a:"--jade", eyebrow:"Progression Fantasy · Taipei", title:"Keep Out", spine:"Keep Out",
-     blurb:"Three hundred years of training. Nine bolts of heaven's lightning. And now you're standing in a back lane in Taipei looking at a sign that says <em>Cheap Room.</em>",
-     level:"A2–B1", start:"Start reading", h:178},
-    {href:"buen-camino.html", a:"--camino", eyebrow:"Bilingual · English + Spanish", title:"Buen Camino", spine:"Buen Camino",
-     blurb:"Six hundred kilometers of road through Portugal and Spain. One traveler who doesn't speak the language. Every step teaches you something new.",
-     level:"EN A2–B1 · ES A1", start:"Start reading", h:192},
-    {href:"the-lost-phone.html", a:"--coffee", eyebrow:"Modern Mystery · A Café", title:"The Lost Phone", spine:"The Lost Phone",
-     blurb:"Someone left a phone on the table next to yours. The screen is locked. The owner is gone. What do you do?",
-     level:"A1–A2", start:"Start reading", h:168},
-    {href:"night-train-to-kyufun.html", a:"--lantern", eyebrow:"Mystery · 1930s Taiwan", title:"Night Train to Kyūfun", spine:"Night Train to Kyūfun",
-     blurb:"A night train climbs into the mountains. A passenger is not who he says he is. By morning, you must know the truth.",
-     level:"A2–B1", start:"Start reading", h:196}
-  ]}
+/* Everything the home page lists. Text is [English, 中文].
+   To add a book, issue or game: add an item, then put its id first in its section's list.
+   The first id in a section is the cover that shows on the closed shelf. */
+const LENS = 'https://wenhungf.github.io/lens/issue-0', STUDIO = 'https://wenhungf.github.io/studio/issue-0';
+const ITEMS = {
+  ws1: {t:['Window Seat: Home','窗邊英文 第一冊'], lv:'A1', href:'window-seat.html', v:'read', d:['Ten short lessons from Mia’s ordinary days in Taipei.','Mia在台北的日常，十篇短課文。']},
+  ws2: {t:['Window Seat: Departures','窗邊英文 第二冊'], lv:'A2', href:'window-seat-departures.html', v:'read', d:['A postcard, a savings plan and a long flight to London.','一張明信片、一份存錢計畫，然後飛往倫敦。']},
+  ws3: {t:['Window Seat: Arrivals','窗邊英文 第三冊'], lv:'B1', href:'window-seat-arrivals.html', v:'read', d:['A top bunk, forty CVs and a first job in London.','睡上鋪、投四十份履歷，在倫敦找到第一份工作。']},
+  ws4: {t:['Window Seat: Homeward','窗邊英文 第四冊'], lv:'B2', href:'window-seat-homeward.html', v:'read', d:['Her last six months abroad, and the way home.','在國外的最後半年，還有回家的路。']},
+  holiday: {t:['My Working Holiday','窗框裡的英倫夢'], lv:'A1–A2', href:'window-seat-game.html', v:'play', d:['Plan Mia’s days, work her shifts and save up for London.','幫Mia排行程、打工、存錢去倫敦。']},
+  ll1: {t:['Lamplight Readers, Level 1','燈下小書 第一級'], lv:'A1', href:'lamplight-1.html', v:'read', d:['Ten very short stories, one with a haunted night market.','十篇很短的故事，其中一篇是鬧鬼的夜市。']},
+  ll2: {t:['Lamplight Readers, Level 2','燈下小書 第二級'], lv:'A2', href:'lamplight-2.html', v:'read', d:['A tea-shop detective, and O. Henry retold.','飲料店裡的偵探，還有改寫的歐亨利。']},
+  ll3: {t:['Lamplight Readers, Level 3','燈下小書 第三級'], lv:'B1', href:'lamplight-3.html', v:'read', d:['An old radio starts to speak as a bridge turns.','大港橋轉動的時候，老收音機說話了。']},
+  ll4: {t:['Lamplight Readers, Level 4','燈下小書 第四級'], lv:'B2', href:'lamplight-4.html', v:'read', d:['A voice from 1986, a retired teacher and a dungeon.','來自1986年的聲音，和一位帶團打地城的退休老師。']},
+  radio: {t:['Lamplight Radio','燈下收音機'], lv:['Music','音樂'], href:'lamplight-radio.html', v:'listen', d:['Original music to read by.','陪妳看書的原創音樂。']},
+  reader: {t:['Lamplight Reader','燈下書房'], lv:'EPUB, PDF', href:'reader/', v:'open', d:['Open your own ebooks here, vertical Chinese included.','打開自己的電子書，中文直排也可以。']},
+  lens8: {t:['A Little Something','犒賞自己一下'], lv:'B1–B2', href:LENS+'8/', v:'read', d:['LENS 08. Why small treats feel so good.','LENS第八期，聊小確幸。']},
+  lens7: {t:['In a Word','一葉知秋'], lv:'B1–B2', href:LENS+'7/', v:'read', d:['LENS 07. Six years of words of the year.','LENS第七期，聊六年來的年度代表字。']},
+  lens6: {t:['Phone Down','放下手機'], lv:'B1–B2', href:LENS+'6/', v:'read', d:['LENS 06. What Taiwan does on its day off.','LENS第六期，聊台灣人放假都在做什麼。']},
+  lens5: {t:['What’s on Grandpa’s Plate?','爺爺的盤子裡有什麼？'], lv:'B1–B2', href:LENS+'5/', v:'read', d:['LENS 05. Teeth, soft food and getting older.','LENS第五期，聊牙齒和長輩的飲食。']},
+  lens4: {t:['Love, with Dragons','有龍的愛情'], lv:'B1–B2', href:LENS+'4/', v:'read', d:['LENS 04. Why romantasy sells.','LENS第四期，聊浪漫奇幻為什麼這麼紅。']},
+  lens3: {t:['Reading the Stars','看星星的人'], lv:'B1–B2', href:LENS+'3/', v:'read', d:['LENS 03. Fortune sticks, star signs and tarot.','LENS第三期，聊求籤、星座和塔羅。']},
+  lens2: {t:['The House That Shrank','縮水的房子'], lv:'B1–B2', href:LENS+'2/', v:'read', d:['LENS 02. When home prices fall.','LENS第二期，聊房價下跌。']},
+  lens1: {t:['How Young Is Too Young?','幾歲才算太小？'], lv:'B1–B2', href:LENS+'1/', v:'read', d:['LENS 01. K-pop and its teenage idols.','LENS第一期，聊K-pop的未成年偶像。']},
+  studio4: {t:['Three Buttons. One Platypus.','三顆按鈕，一隻鴨嘴獸'], lv:'EN + 中文', href:STUDIO+'4/', v:'read', d:['STUDIO 04. A pet app built for one student.','STUDIO第四期，為一位學生做的寵物app。']},
+  studio3: {t:['A Cat Has Nine Styles','一隻貓有九種造型'], lv:'EN + 中文', href:STUDIO+'3/', v:'read', d:['STUDIO 03. One cat fight, nine art styles.','STUDIO第三期，同一場貓咪打架，九種畫風。']},
+  studio2: {t:['Play First. English Rides Along.','先玩，英文只是搭便車'], lv:'EN + 中文', href:STUDIO+'2/', v:'read', d:['STUDIO 02. Making web games for learners.','STUDIO第二期，做給學生玩的網頁遊戲。']},
+  studio1: {t:['Your Site, but Make It You','妳的網站，就該有妳的樣子'], lv:'EN + 中文', href:STUDIO+'1/', v:'read', d:['STUDIO 01. A first website, with a starter kit.','STUDIO第一期，第一個網站，附入門工具包。']},
+  platypus: {t:['My Platypus','我的鴨嘴獸'], lv:'A1–A2', href:'platypus/', v:'play', d:['Hatch a small pet and find out what it grows into.','孵一隻小寵物，看看他會長成什麼樣子。']},
+  hero: {t:['Hero Workshop','英雄工坊'], lv:'EN + 中文', href:'hero-workshop.html', v:'play', d:['Build a hero for your first D&D game.','為第一場龍與地下城創造角色。']},
+  oracle: {t:['The Kettlebrook Oracle','凱托溪神諭卡'], lv:'EN + 中文', href:'oracle/', v:'play', d:['Ask a question, then draw from 36 cards.','問一個問題，從36張牌裡抽牌。']},
+  villainess: {t:['The Villainess Has Read the Book','反派千金讀過原著'], lv:'B1+', href:'villainess.html', v:'play', d:['Wake up as the villain of a romance novel. Survive it.','醒來變成言情小說裡的反派，想辦法活下去。']},
+  keep: {t:['Keep Out','結界'], lv:'A2–B1', href:'keep-out.html', v:'play', d:['An immortal master rents a cheap rooftop room in Taipei.','修仙高手在台北租了一間便宜的頂樓加蓋。']},
+  clock: {t:['Clock Out','躺平冒險團'], lv:'EN + 中文', href:'clock-out.html', v:'play', d:['Draw cards, let the team fight, leave work on time.','抽卡就好，打怪交給夥伴，準時下班。']},
+  villain: {t:['Villain Supplies','反派補給站'], lv:'EN + 中文', href:'villain-supplies/', v:'play', d:['Run a shop for supervillains. Solo or online.','開店賣裝備給大反派，單人或連線都能玩。']},
+  tussle: {t:['Tin Toy Tussle','鐵皮大亂鬥'], lv:'EN + 中文', href:'tin-toy-tussle/', v:'play', d:['Program a toy robot, then watch it go wrong.','幫玩具機器人排好動作，再看它出包。']},
+  aces: {t:['Steel Aces','鋼鐵王牌'], lv:'EN + 中文', href:'steel-aces/', v:'play', d:['A quick card battle of tanks, jets and sports cars.','戰車、戰機、跑車，快節奏的比大小卡牌。']},
+  journal: {t:['Journal Reader','期刊論文導讀'], lv:'C1–C2', href:'pro/journal-reader.html', v:'try', d:['One research paper with notes, translation and whiteboard lessons.','一篇研究論文，附註解、中譯和白板講解。']},
+  presentation: {t:['Presentation Prep','英文簡報準備'], lv:'B2–C1', href:'pro/presentation-prep.html', v:'try', d:['A six-slide talk with notes, a timer and likely questions.','六張投影片的簡報，附講稿、計時器和可能的提問。']},
+  interview: {t:['Interview Prep','英文面試準備'], lv:'A2–B2', href:'pro/interview-prep.html', v:'try', d:['Likely questions, sample answers and a timed drill.','常見問題、範例回答和計時練習。']},
+  interpreting: {t:['Interpreting Prep','口譯練習'], lv:'C1–C2', href:'pro/interpreting-prep.html', v:'try', d:['A technical course to interpret, one line at a time.','一門技術課程，一句一句練逐步口譯。']},
+};
+const SECTIONS = [
+  {id:'window-seat', ink:'#a9d6d2', name:['Window Seat','窗邊英文'], kind:['Textbooks','課本'], n:['4 books, 1 game','四冊＋遊戲'], lv:'A1–B2',
+   say:['Four textbooks about Mia, who works in a Taipei department store and wants a year in London. The books follow her there and home again.','四本課本，主角是在台北百貨公司上班的Mia。她想去倫敦待一年，課本就跟著她出發，再跟著她回家。'], items:['ws1','ws2','ws3','ws4','holiday']},
+  {id:'lamplight', ink:'#f7b56e', name:['Lamplight','燈下小書'], kind:['Graded readers','分級讀本'], n:['4 books, 2 apps','四本＋兩個app'], lv:'A1–B2',
+   say:['Ten stories at each level, short enough to finish before bed. Put the radio on while you read, or open an ebook of your own.','每一級十篇故事，睡前就能看完一篇。看書時可以開收音機當背景音樂，也可以打開自己的電子書。'], items:['ll1','ll2','ll3','ll4','radio','reader']},
+  {id:'lens', ink:'#bcd9a2', name:['LENS','LENS'], kind:['Topics magazine','時事雜誌'], n:['8 issues','八期'], lv:'B1–B2',
+   say:['One topic per issue, told in short pages and big pictures. Every issue ends with questions to argue about.','一期一個主題，文字短、圖很大。最後一頁都有幾個可以好好聊的問題。'], items:['lens8','lens7','lens6','lens5','lens4','lens3','lens2','lens1']},
+  {id:'studio', ink:'#f9bfa4', name:['STUDIO','STUDIO'], kind:['Web-craft magazine','網頁創作雜誌'], n:['4 issues','四期'], lv:'EN + 中文',
+   say:['How I build these books and games with AI, written for teachers who want to make their own.','我怎麼用AI做出這些書和遊戲，寫給也想自己動手做的老師。'], items:['studio4','studio3','studio2','studio1']},
+  {id:'games', ink:'#e3d3b4', name:['Games','遊戲'], kind:['Play in the browser','打開就能玩'], n:['10 games','十款'], lv:['All levels','各種程度'],
+   say:['Free, nothing to install. The first five have a story to read in English. The rest are bilingual, and good for a break.','免費，不用安裝。前五款有英文故事可以讀，其他的有中英文介面，休息時玩剛好。'], items:['platypus','holiday','villainess','keep','hero','oracle','clock','villain','tussle','aces']},
+  {id:'pro', ink:'#ffe07a', name:['Work & research','專業英文'], kind:['Sample tools','範例工具'], n:['4 samples','四個範例'], lv:'A2–C2',
+   say:['I make tools like these for one student with one deadline. These copies have the personal details taken out.','這些工具都是為一位學生的一件大事做的，這裡放的是拿掉個人資料的版本。'], items:['journal','presentation','interview','interpreting']},
 ];
+const LEVELS = [
+  {id:'a', cefr:'A1–A2', name:['Starting out','剛開始'], who:[
+    {pg:2, q:['My working holiday starts soon, and I still order by pointing.','快去打工度假了，點餐還是只會用手指。'], h:['Pack with Mia','跟Mia一起收行李'], b:['Mia is getting ready for London too. Read how she does it, then plan her days yourself in the game. In class we rehearse the calls and first conversations you’ll have.','Mia也正在準備去倫敦。先看她怎麼準備，再到遊戲裡幫她排行程。上課時，我們就先演練妳出國後會遇到的電話和對話。'], items:['ws2','holiday','ll1'], goal:'Working holiday'},
+    {pg:3, q:['I learned it at school. It’s all gone now.','以前在學校學過，現在全還給老師了。'], h:['Start with one small story','從一篇小故事開始'], b:['Ten short lessons about alarm clocks, cats and umbrellas bring back more than you’d expect. The platypus is for the five minutes before the bus comes.','鬧鐘、貓、雨傘，十篇短課文會幫妳想起不少東西。等公車的那五分鐘，可以陪陪鴨嘴獸。'], items:['ws1','ll1','platypus'], goal:'Starting again'},
+    {pg:4, q:['I want to travel without a translation app in my hand.','想出國玩，不想再全程靠翻譯app。'], h:['Act it out first','先在課堂上演一遍'], b:['The front desk, the wrong train, the menu with no pictures: we play each scene in class before you meet it on the road. Building a hero is good practice for speaking as someone braver.','飯店櫃檯、坐錯車、沒有圖片的菜單，我們先在課堂上演過一遍。創造一個英雄角色，練習用更大膽的自己說話。'], items:['ws2','ll2','hero'], goal:'Travel'},
+  ]},
+  {id:'b', cefr:'B1–B2', name:['Getting by','可以溝通'], who:[
+    {pg:5, q:['I can write the email. In the meeting I go quiet.','email我會寫，一開會就安靜了。'], h:['Practice having an opinion','練習說出自己的看法'], b:['LENS asks questions with no correct answer. We talk them through until giving your view feels normal, then work on the sentences you need on Monday.','LENS的問題都沒有標準答案。我們一題一題聊，聊到妳習慣說出自己的看法，再來準備星期一開會要用的句子。'], items:['lens8','villainess','lens7'], goal:'Meetings at work'},
+    {pg:6, q:['I understand most of it. I just have nobody to talk to.','大部分都聽得懂，只是沒有人可以講。'], h:['Bring me something to talk about','帶個話題來聊'], b:['Read an issue, play an episode or draw a card, then come and tell me about it. Most of the hour is you talking.','看一期雜誌、玩一集遊戲，或抽一張牌，再來跟我說。一個小時裡，大部分時間都是妳在講。'], items:['lens4','villainess','oracle'], goal:'Conversation'},
+    {pg:7, q:['I have a job interview in English.','快要用英文面試了。'], h:['Rehearse before the day','面試前先彩排'], b:['We list what they’re likely to ask, build answers from things that really happened to you, and run mock interviews until your voice settles.','先列出面試官可能會問什麼，用妳真實的經歷準備回答，再反覆模擬面試，練到聲音不抖為止。'], items:['interview','ws3','lens6'], goal:'Job interview'},
+  ]},
+  {id:'c', cefr:'C1–C2', name:['Going deep','進階專業'], who:[
+    {pg:8, q:['I have a thesis to write, and every paper is in English.','要寫論文，文獻全是英文。'], h:['Read one paper properly','先好好讀懂一篇'], b:['We take a paper apart: the method, the tables, the sentence the authors hoped you’d skip. Then you present it and I ask the awkward questions.','我們把一篇論文拆開來看：研究方法、表格，還有作者希望妳跳過的那一句。接著換妳報告，我來問刁鑽的問題。'], items:['journal','presentation','lens5'], goal:'Thesis and papers'},
+    {pg:9, q:['I interpret, and my next job is in a field I don’t know.','我做口譯，下一場是完全陌生的領域。'], h:['Walk in knowing the words','進場前先把詞彙弄熟'], b:['I’ve prepared for jobs like that myself. We build the glossary, then I play the speaker and stop every sentence or two for you to interpret.','這種案子我自己也接過。先整理詞彙表，再由我扮演講者，每講一兩句就停下來讓妳翻。'], items:['interpreting','journal','lens7'], goal:'Interpreting'},
+    {pg:10, q:['I teach English, and I want to build my own materials.','我也教英文，想自己做教材。'], h:['See how these were made','看看這些東西怎麼做出來的'], b:['STUDIO takes the games and sites apart, including the versions that failed. Start with the issue closest to what you want to make.','STUDIO把這些遊戲和網站拆開來講，做失敗的版本也在裡面。挑一期最接近妳想做的東西開始看。'], items:['studio1','studio2','studio4'], goal:'Making materials'},
+  ]},
+];
+const GROUPS = [
+  {id:'tea', art:'tea', ink:'#bcd9a2', t:['Tea in English','茶の英語課'], d:['Taiwan tea with real leaves and a tea teacher beside me. Online, one-on-one.','有真的茶葉，還有一位茶老師跟我一起上課。線上，一對一。']},
+  {id:'lens-group', art:'lens', ink:'#a9d6d2', t:['LENS reading group','LENS讀書會'], d:['One issue a month and one live conversation about it, for up to six people.','每個月讀一期、線上聊一次，最多六個人。']},
+  {id:'dnd', art:'die', ink:'#f7b56e', t:['Cozy D&D table','Cozy龍與地下城'], d:['A river town, stolen bells and very little fighting. Four players.','河邊小鎮、被偷走的鐘，幾乎不用打鬥。四位玩家。']},
+  {id:'romantasy', art:'rose', ink:'#f9bfa4', t:['Romantasy book club','浪漫奇幻讀書會'], d:['Dragons, slow burns and strong opinions about both.','聊龍、聊日久生情，歡迎偏心。']},
+  {id:'litrpg', art:'sword', ink:'#e3d3b4', t:['LitRPG book club','LitRPG讀書會'], d:['Novels where the hero can see her own stats.','主角看得到自己能力值的那種小說。']},
+  {id:'board', art:'meeple', ink:'#ffe07a', t:['Board games in English','英文桌遊聚會'], d:['One table in Kaohsiung. I bring the games and explain the rules.','高雄實體聚會，遊戲我帶，規則我教。']},
+];
+const VIDEOS = [
+  {id:'oCPI1zTAZP8', len:'18:19', t:['A Night Under the Trees','樹下的一夜'], d:['Camping at Jiangjunshan, Kaohsiung','高雄將軍山露營']},
+  {id:'cux6Ikqao6Y', len:'9:02', t:['A Quiet Day by Myself','一個人的安靜午後'], d:['A picnic in a Kaohsiung park','高雄公園野餐']},
+  {id:'vbAoONFgR68', len:'13:38', t:['A Walk in the Park with Moni','和Moni逛公園'], d:['Aozidi Park, Kaohsiung','高雄凹子底公園']},
+];
+const VERB = {read:['Read','閱讀'], play:['Play','玩玩看'], listen:['Listen','聽聽看'], open:['Open','打開'], try:['Try','試用']};
 
-const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const short = lv => lv.split("·")[0].trim();
-const caseEl = document.getElementById("case");
-caseEl.innerHTML = SHELVES.map((s, si) => `
-  <section class="shelf" aria-labelledby="sh${si}">
-    <div class="shelf-label"><h2 id="sh${si}">${esc(s.name)}</h2><span>${esc(s.sub)}</span></div>
-    <div class="row">${s.books.map((b, bi) => {
-      const id = `b${si}-${bi}`, face = bi === 0 && s.books.length <= 5, style = `--a: var(${b.a});${b.h && !face ? ` --h:${b.h}px;` : ""}${b.w && !face ? ` --w:${b.w}px;` : ""}`;
-      const ribbon = b.new && face ? `<span class="new">NEW</span>` : "";
-      const label = `${b.title}. ${b.level}.${b.teacher ? " For teachers." : ""}`;
-      return face
-        ? `<button class="book cover" id="${id}" data-s="${si}" data-b="${bi}" style="${style}" aria-expanded="false" aria-controls="pop" aria-label="${esc(label)}">${ribbon}
-             <span class="eb">${esc(s.mark)}</span><span class="t${b.title.length > 22 ? " long" : ""}">${esc(b.title)}</span><span class="orn"></span><span class="lv">${esc(b.lvs || short(b.level))}</span></button>`
-        : `<button class="book spine" id="${id}" data-s="${si}" data-b="${bi}" style="${style}" aria-expanded="false" aria-controls="pop" aria-label="${esc(label)}">${ribbon}
-             ${b.teacher ? `<span class="tch" aria-hidden="true" title="For teachers">T</span>` : ""}
-             <span class="t">${esc(b.spine)}${b.sub ? ` <small>${esc(b.sub)}</small>` : ""}</span><span class="lv">${esc(b.lvs || short(b.level))}</span></button>`;
-    }).join("")}</div>
-    <div class="board" aria-hidden="true"></div>
-  </section>`).join("");
+/* ===== Google Form: paste what make-google-form.gs prints ===== */
+const GFORM = {"action":"https://docs.google.com/forms/d/e/1FAIpQLSeEf9TrebQIcXxNWDnod8jcsMDikFfmR0UyOt6XEmBZXD4L8g/formResponse","name":"entry.281533178","contact":"entry.1355648087","level":"entry.487462159","place":"entry.1481367707","want":"entry.135440591","note":"entry.406038993"};
 
-caseEl.insertAdjacentHTML("beforeend", `<div class="pop" id="pop" role="dialog" aria-label="Book details"></div>`);
-const pop = document.getElementById("pop");
-let open = null;
-function close(){
-  if(!open) return;
-  document.getElementById(open).setAttribute("aria-expanded", "false");
-  pop.classList.remove("open"); open = null;
+const T = {
+  'nav.shelf':['Books','書架'], 'nav.games':['Games','遊戲'], 'nav.story':['About','關於我'], 'nav.groups':['Groups','聚會'], 'nav.videos':['Videos','影片'], 'nav.write':['Write to me','聯絡我'],
+  brand:['English coaching with Hikaru, 方老師','方老師的一對一成人英文課'], 'brand.s':['Hikaru, 方老師','方老師英文'],
+  h1:['Every quest begins with a story','每段冒險，\u200b都從一個\u200b故事開始'],
+  hook:['You’ve studied English for years. Then someone asks you a simple question, and every word you know leaves the room.','英文學了好多年，結果人家隨口問一句，腦袋裡的單字全部不見了。'],
+  me:['I’m Hikaru, an English coach in Kaohsiung. I teach adults one-on-one with the books, magazines and games on this page. I made them all.','我是Hikaru，也可以叫我方老師。我在高雄教成人英文，一對一，用的就是這一頁的課本、雜誌和遊戲，都是我自己做的。'],
+  'leaf.h':['Which line sounds like you?','哪一句像妳？'], turn:['Turn to page {n}','翻到第{n}頁'], pg:['Page {n}','第{n}頁'], back:['Back to the cover','回到封面'], pause:['Stop switching levels','停止自動切換'], play:['Switch levels automatically','自動切換程度'], ask:['Write to Hikaru about this','跟方老師聊聊這件事'],
+  'shelf.h':['On the shelf','書架上有什麼'], 'shelf.p':['Everything here is free to read and play. Pick a cover to see the rest of its series.','這裡的東西都可以免費看、免費玩。點一個封面，就會打開整個系列。'], all:['See all','看全部'], close:['Close','收起來'],
+  'story.h':['I learned English from stories and games. Then AI took my job.','我的英文是\u200b故事和遊戲教的。\u200b後來，AI拿走了\u200b我的工作。'],
+  'story.cap':['Hikaru, 方老師','Hikaru，方老師'],
+  'how.h':['Learning comes naturally when you enjoy the process','享受過程，\u200b英文自然水到渠成'],
+  'how.p1':['I don’t count progress in test points. I notice when a student gets through the paper she was afraid of, or comes home from a trip and tells me about the conversation she had there.','我不太用「幾個月進步幾分」來看成果。學生讀懂了原本害怕的文獻，或是旅行回來，跟我說她在那裡和誰聊了什麼，這些我都記得。'],
+  'how.p2':['There’s no homework unless you ask for it. If you do, it’ll be something like taking a photo on your way home and telling me about it.','沒有作業，除非妳想要。真的想要的話，大概會是「回家路上拍一張照片，下次講給我聽」這種。'],
+  'gr.h':['Groups I’d like to start','想揪的團'], 'gr.p':['None of these has a date yet. Tap the ones you’d come to, and I’ll write when there are enough of you.','都還沒訂日期。點一下妳想參加的，人數夠了我就通知妳。'], 'gr.b0':['Suggest a group','我有別的想法'], 'gr.b':['Tell Hikaru ({n} picked)','告訴方老師（選了{n}個）'],
+  'v.h':['After class','下課後'], 'v.p':['I go camping, picnic in parks and take long walks. Some of it ends up on YouTube.','我喜歡露營、野餐，也常散步，有時候會拍成影片。'], 'v.a':['Hikaru on YouTube','Hikaru的YouTube頻道'],
+  'w.h':['Tell me what you need English for','跟我說說\u200b妳想用英文\u200b做什麼'], 'w.p':['A few lines are enough, in English or Chinese. I read every message myself and reply within two days.','寫幾句就好，中文英文都可以。每一則我都會自己看，兩天內回覆。'],
+  'w.name':['Your name','怎麼稱呼妳'], 'w.contact':['Email or LINE ID','Email或LINE ID'], 'w.level':['Your English now','目前的程度'], 'w.place':['Where we’d meet','想在哪裡上課'], 'w.want':['I’m interested in','我想了解'], 'w.note':['Anything else','還想說的話'], 'w.send':['Send to Hikaru','寄給方老師'],
+  'm.need':['Please add your name and an email or LINE ID so I can reply.','請留下稱呼，還有Email或LINE ID，我才能回覆妳。'], 'm.ok':['Sent. I’ll write back within two days.','寄出了，我兩天內回覆妳。'], 'm.bad':['That didn’t send. Check your connection and press Send again.','沒有寄出去。請確認網路，再按一次。'], 'm.off':['This form isn’t connected yet, so nothing was sent.','表單還沒有接上，所以沒有寄出。'],
+  'ft.a':['is English coaching for adults, in Kaohsiung and online.','成人英文課，高雄面授、線上都可以。'], 'ft.old':['Older shelves','舊書架'], 'ft.c1':['InkQuest bookcase: gamebooks and serial stories','InkQuest舊書櫃：遊戲書和連載故事'], 'ft.c2':['Reading Room: articles, book reviews, word guides','Reading Room：文章、書評和用字指南'],
+};
+const LIFE = [
+  [['Manila, 1984','馬尼拉，1984'],['My father was a news correspondent, so we moved to the Philippines. I went to an international school, and the country went through several coup attempts while we were there. I read gamebooks, the kind where you choose what happens next. I needed the English to find out how they ended.','爸爸是特派記者，我們全家搬到菲律賓。我念國際學校，那幾年當地發生過好幾次政變。我迷上可以自己選劇情的遊戲書，想知道結局，就得看懂英文。']],
+  [['Indiana, 1990','印第安納，1990'],['High school, then a communication degree at Purdue. In 1994 I volunteered as a teacher at an adult reading school.','在美國念完高中，再到普渡大學念傳播。1994年，我在一間成人識字學校當志工老師。']],
+  [['Taipei, 1998','台北，1998'],['I wrote English speeches during my military service. Then I joined the Central News Agency as a reporter and editor, and interviewed visitors like a senator named Joe Biden.','當兵時負責寫英文講稿，退伍後到中央通訊社當英文記者和編輯，訪問過來台灣的外賓，其中一位是當時還在當參議員的拜登。']],
+  [['Okinawa, 2003','沖繩，2003'],['I translated the news for the US government for more than twenty years, eight of them in Okinawa. After work I helped run Toastmasters clubs and coached students in public speaking and Model UN.','我當了二十多年的美國政府翻譯官，其中八年派駐沖繩。下班後，我參與國際演講協會，也帶高中生和大學生練演講、開模擬聯合國。']],
+  [['Kaohsiung, 2024','高雄，2024'],['AI got good at translating, budgets shrank, and our contracts ended. So I gave the AI a different job. I come up with the stories, lessons and games, and it helps me draw, code and test them.','AI越來越會翻譯，預算又縮減，我們的合約就結束了。於是我派給AI另一份工作：故事、課程和遊戲由我來想，它幫我畫圖、寫程式、測試。']],
+  [['InkQuest, now','InkQuest，現在'],['There are {n} covers on the shelf above. Many of them started with a student or a friend I had in mind, which is why there’s a platypus.','上面的書架現在有{n}個封面。很多都是為了某位學生或朋友做的，所以才會有一隻鴨嘴獸。']],
+];
+const CREDS = [['BA in Communication, Purdue University','美國普渡大學傳播系'],['20+ years translating for the US government','美國政府翻譯官二十多年'],['TOEIC 990, JLPT N2','多益滿分990、日檢N2'],['Former Assistant Secretary, Toastmasters District 67','前中華民國國際演講協會副秘書長'],['Consecutive interpreter','逐步口譯員'],['Teaching English since 2013','2013年開始教英文']];
+const HOUR = [[1.1,'#a9d6d2',['Talk','聊天'],['How was your week?','這禮拜過得怎麼樣？']],[1.1,'#f7b56e',['Read aloud','朗讀'],['We fix sounds and rhythm.','調整發音和節奏。']],[1.7,'#f9bfa4',['Discuss','討論'],['The story, the article, your move in the game.','聊故事、文章，或妳在遊戲裡選了什麼。']],[1.1,'#bcd9a2',['Fix','修正'],['Grammar and word roots, from what you said.','從妳剛剛說的話講文法和字根。']],[.9,'#ffe07a',['Review','複習'],['What to keep.','把學到的記下來。']]];
+const WAYS = [[['One-on-one','一對一'],['60 minutes, online or face to face in Kaohsiung. Adults and older teens, A1 to C2.','60分鐘，線上或高雄面授。成人和高中以上，A1到C2。']],[['Small groups','小團體'],['Four to six people around one game or one magazine.','四到六個人，一起玩一款遊戲或讀一本雜誌。']]];
+const LVOPT = [['A1–A2, starting out','A1–A2，剛開始'],['B1–B2, getting by','B1–B2，可以溝通'],['C1–C2, going deep','C1–C2，進階專業'],['Not sure','不確定']];
+const PLOPT = [['Online','線上'],['Kaohsiung, face to face','高雄面授'],['Either','都可以']];
+const ART = {
+  tea:'<path d="M8 20h24v8a10 10 0 0 1-10 10h-4A10 10 0 0 1 8 28z"/><path d="M32 22h4a5 5 0 0 1 0 10h-4"/><path d="M15 14c-3-4 3-5 0-9M24 14c-3-4 3-5 0-9"/><path d="M6 42h30"/>',
+  lens:'<circle cx="20" cy="20" r="13"/><path d="M30 30l12 12"/><path d="M13 18a8 8 0 0 1 7-6"/>',
+  die:'<path d="M24 4l17 10v20L24 44 7 34V14z"/><path d="M24 14l10 17H14z"/><path d="M24 4v10M41 14l-7 17M7 14l7 17M7 34l7-3M41 34l-7-3M24 44l-10-13M24 44l10-13"/>',
+  rose:'<circle cx="24" cy="15" r="10"/><path d="M24 11a4 4 0 1 1-4 4M31 9c-4-1-8 1-9 5M24 25v19"/><path d="M24 36c-8 0-11-4-12-9 7 0 11 3 12 9zM24 40c7 0 10-3 11-8-6 0-10 3-11 8z"/>',
+  sword:'<path d="M40 5L18 27l3 3L43 8V5z"/><path d="M12 25l11 11M15 33L6 42"/><path d="M30 36h13M30 42h8"/>',
+  meeple:'<path d="M24 5a6 6 0 0 1 6 7c6 2 13 5 13 9 0 3-6 4-9 4 2 6 6 11 7 17H29c-1-4-3-7-5-7s-4 3-5 7H7c1-6 5-11 7-17-3 0-9-1-9-4 0-4 7-7 13-9a6 6 0 0 1 6-7z"/>',
+};
+/* stand-ins shown until YouTube's own pictures load */
+const SCENE = ['<rect width="320" height="180" fill="#24433d"/><g fill="#1a322f"><path d="M20 0h14v130H20zM80 0h10v130H80zM140 0h16v130h-16zM214 0h10v130h-10zM270 0h15v130h-15z"/></g><rect y="126" width="320" height="54" fill="#6f7d5a"/><path d="M96 146l64-74 64 74z" fill="#f7b56e"/><path d="M160 72l22 74h-44z" fill="#ffe9ae"/>',
+ '<rect width="320" height="180" fill="#8fd0ee"/><circle cx="262" cy="42" r="20" fill="#fff3b8"/><path d="M0 104q80-26 160-8t160-10v94H0z" fill="#7fbf6a"/><path d="M34 104V70" stroke="#6b4a2c" stroke-width="9"/><circle cx="34" cy="54" r="30" fill="#4c9a56"/><path d="M130 140l90-12 34 26-98 14z" fill="#fff"/><path d="M148 138l34 28M178 134l34 27" stroke="#e8442e" stroke-width="6"/>',
+ '<rect width="320" height="180" fill="#b9e0d2"/><path d="M0 92q90-30 170-6t150-12v106H0z" fill="#6fb38a"/><path d="M150 180q10-52 60-80" stroke="#f6e6c2" stroke-width="30" fill="none"/><path d="M60 100V62M270 86V50" stroke="#6b4a2c" stroke-width="8"/><circle cx="60" cy="46" r="26" fill="#3f8a5b"/><circle cx="270" cy="36" r="24" fill="#3f8a5b"/>'];
+
+let LANG = 'en', lvl = 0, who = null, sec = null, goal = null; const picked = new Set();
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L = v => Array.isArray(v) ? v[LANG === 'zh' ? 1 : 0] : v, t = (k, o={}) => L(T[k]).replace(/\{(\w+)\}/g, (_, x) => o[x]);
+const cover = (id, lazy=1) => `<img src="home/covers/${id}.webp" width="408" height="588" alt=""${lazy ? ' loading="lazy"' : ''}>`;
+const ext = h => /^http/.test(h) ? ' target="_blank" rel="noopener"' : '';
+
+let auto = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+function leaf(moved) {
+  const el = $('#leaf'); $('#hero').classList.toggle('auto', auto && !who);
+  if (!who) {
+    el.innerHTML = `<img class="star" src="home/hikaru.webp" alt="Hikaru" width="860" height="1298"><p class="tag">${t('h1')}</p>
+    <div class="panel"><div class="lv" role="tablist" aria-label="${t('leaf.h')}">${LEVELS.map((v, i) => `<button type="button" role="tab" id="lv-${v.id}" data-lv="${i}" aria-selected="${i === lvl}" aria-label="${v.cefr}, ${L(v.name)}">${v.cefr}${i === lvl ? '<i></i>' : ''}</button>`).join('')}<button type="button" class="pp" id="pp" aria-label="${t(auto ? 'pause' : 'play')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${auto ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M3 1l11 7-11 7z'}"/></svg></button></div>
+    <ul class="q${moved ? ' in' : ''}">${LEVELS[lvl].who.map((p, i) => `<li><button type="button" data-who="${i}"><span>${L(p.q)}</span><em><span class="l">${t('turn', {n:p.pg})}</span><span class="s">${t('pg', {n:p.pg})}</span></em></button></li>`).join('')}</ul></div>`;
+  } else {
+    el.innerHTML = `<div class="trio">${who.items.map(id => { const x = ITEMS[id]; return `<a href="${x.href}"${ext(x.href)}>${cover(id, 0)}<b><u>${L(VERB[x.v])}</u> ${L(x.t)}</b><small>${L(x.d)}</small></a>`; }).join('')}</div>
+    <div class="panel"><div class="pick"><button type="button" class="back">${t('back')}</button><p class="say">${L(who.q)}</p><h2 tabindex="-1">${L(who.h)}</h2><p>${L(who.b)}</p><a class="btn" href="#write" data-goal>${t('ask')}</a></div></div>`;
+  }
 }
-/* lay the open book under the shelf, centered on the book that was tapped, kept inside the bookcase */
-function place(btn){
-  const c = caseEl.getBoundingClientRect(), sh = btn.closest(".shelf"), bd = sh.querySelector(".board").getBoundingClientRect(), r = btn.getBoundingClientRect();
-  const inner = caseEl.clientWidth, w = pop.offsetWidth, mid = r.left + r.width/2 - c.left - caseEl.clientLeft;
-  const left = Math.max(6, Math.min(inner - w - 6, mid - w/2));
-  pop.style.left = left + "px"; pop.style.top = (bd.bottom - c.top - caseEl.clientTop + 10) + "px";
-  pop.style.setProperty("--cx", Math.max(18, Math.min(w - 18, mid - left)) + "px");
+/* keep the phone panel as tall as its tallest level, so the page below never jumps when levels switch */
+function fit() {
+  const keep = lvl, w = who; let h = 0; who = null; document.documentElement.style.removeProperty('--ph');
+  if (innerWidth <= 860) { LEVELS.forEach((_, i) => { lvl = i; leaf(); h = Math.max(h, $('.panel').offsetHeight); }); document.documentElement.style.setProperty('--ph', h + 'px'); }
+  lvl = keep; who = w; leaf();
 }
-function show(btn){
-  const s = +btn.dataset.s, sh = SHELVES[s], b = sh.books[+btn.dataset.b];
-  if(open === btn.id){ close(); return; }
-  if(open) document.getElementById(open).setAttribute("aria-expanded", "false");
-  pop.style.setProperty("--a", `var(${b.a})`);
-  pop.style.setProperty("--ad", `color-mix(in srgb, var(${b.a}) 45%, #2a1a10)`);
-  pop.innerHTML = `<span class="caret"></span><div class="ob">
-    <div class="pg l"><p class="ser">${esc(sh.name)}</p><p class="eyebrow">${esc(b.eyebrow)}</p><h3${b.title.length > 24 ? ' class="long"' : ""}>${esc(b.title).replace(/(\S+-\S+)/g, '<span class="nw">$1</span>')}</h3><span class="orn"></span>
-      ${b.note ? `<p class="note">${esc(b.note)}</p>` : ""}<p class="level">${esc(b.level)}</p></div>
-    <div class="pg r"><button class="x" aria-label="Close">×</button><p class="blurb">${b.blurb}</p>
-      <a class="start" href="${esc(b.href)}">${esc(b.start)}</a></div></div>`;
-  pop.querySelector(".x").onclick = () => { const id = open; close(); document.getElementById(id).focus(); };
-  btn.setAttribute("aria-expanded", "true"); open = btn.id;
-  place(btn);
-  requestAnimationFrame(() => pop.classList.add("open"));
-  setTimeout(() => { const r = pop.getBoundingClientRect(); if(r.bottom > innerHeight) pop.scrollIntoView({block:"nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }, 260);
+{ let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; fit(); } }); document.fonts.ready.then(fit); }
+function level(i) { lvl = (i + LEVELS.length) % LEVELS.length; leaf(1); }
+/* the bar under the chosen level fills up, then the next level comes in; it waits while a line is hovered or the cover is off screen */
+$('#leaf').addEventListener('animationend', e => { if (e.animationName === 'fill' && auto) level(lvl + 1); });
+new IntersectionObserver(([e]) => $('#hero').classList.toggle('off', !e.isIntersecting), {threshold:.3}).observe($('#leaf'));
+new IntersectionObserver(([e]) => $('#bar').classList.toggle('up', !e.isIntersecting), {rootMargin:'-90px 0px 0px'}).observe($('.mast'));
+{ let x0 = null, y0; const el = $('#leaf');
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  el.addEventListener('touchend', e => { const c = e.changedTouches[0], dx = c.clientX - x0; if (!who && Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(c.clientY - y0)) { auto = false; level(lvl + (dx < 0 ? 1 : -1)); } }); }
+function tiles() {
+  $('#tiles').innerHTML = SECTIONS.map(s => `<button type="button" class="tile" id="tile-${s.id}" style="--c:${s.ink}" data-sec="${s.id}" aria-expanded="${sec === s.id}" aria-controls="pane"><span class="cv">${cover(s.items[0], 0)}</span><b>${L(s.name)}</b><small>${L(s.kind)}</small><u>${sec === s.id ? t('close') : L(s.n)}</u></button>`).join('');
+  const s = SECTIONS.find(x => x.id === sec);
+  $('#pane').innerHTML = !s ? '' : `<div class="pane" style="--c:${s.ink}"><div><h3>${L(s.name)}</h3><p class="lvl">${L(s.lv)}</p><p>${L(s.say)}</p></div><div class="cov">${s.items.map(id => { const x = ITEMS[id]; return `<a href="${x.href}"${ext(x.href)}>${cover(id, 0)}<b>${L(x.t)}</b><i>${L(x.lv)}</i><p>${L(x.d)}</p></a>`; }).join('')}</div></div>`;
 }
-addEventListener("resize", () => { if(open) place(document.getElementById(open)); });
-document.addEventListener("click", e => { if(open && !e.target.closest(".pop, .book")) close(); });
-caseEl.addEventListener("click", e => { const btn = e.target.closest(".book"); if(btn) show(btn); });
-document.addEventListener("keydown", e => { if(e.key === "Escape" && open){ const id = open; close(); document.getElementById(id).focus(); } });
+function openSec(id, go) {
+  sec = id; tiles();
+  if (go) requestAnimationFrame(() => { const p = $('.pane'); if (p) p.scrollIntoView({block:'start'}); });
+}
+function groups() {
+  $('#gr').innerHTML = GROUPS.map(g => `<button type="button" id="g-${g.id}" data-g="${g.id}" aria-pressed="${picked.has(g.id)}" style="--c:${g.ink}"><span class="pic"><svg viewBox="0 0 48 48">${ART[g.art]}</svg></span><span><h3>${L(g.t)}</h3>${L(g.d)}</span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-11"/></svg></span></button>`).join('');
+  $('#grBtn').textContent = picked.size ? t('gr.b', {n:picked.size}) : t('gr.b0');
+}
+function want() {
+  const opts = [{id:'one', t:WAYS[0][0]}, ...GROUPS];
+  $('#want').innerHTML = opts.map(o => `<label><input type="checkbox" id="w-${o.id}" value="${esc(o.t[0])}" data-w="${o.id}"${picked.has(o.id) ? ' checked' : ''}><span>${L(o.t)}</span></label>`).join('');
+}
+function opts(id, list) { const e = $(id), i = Math.max(0, e.selectedIndex); e.innerHTML = list.map(o => `<option value="${esc(o[0])}">${L(o)}</option>`).join(''); e.selectedIndex = i; }
+function draw() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hant-TW' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG));
+  fit(); tiles(); groups(); want(); opts('#f-level', LVOPT); opts('#f-place', PLOPT);
+  const n = new Set(SECTIONS.flatMap(s => s.items)).size;
+  $('#life').innerHTML = LIFE.map(([h, p]) => `<li><h3>${L(h)}</h3><p>${L(p).replace('{n}', n)}</p></li>`).join('');
+  $('#creds').innerHTML = CREDS.map(c => `<li>${L(c)}</li>`).join('');
+  $('#hour').innerHTML = HOUR.map(([f, c, a, b]) => `<div style="flex:${f};background:${c}">${L(a)}<small>${L(b)}</small></div>`).join('');
+  $('#ways').innerHTML = WAYS.map(([a, b]) => `<div><h3>${L(a)}</h3><p>${L(b)}</p></div>`).join('');
+  $('#vids').innerHTML = VIDEOS.map((v, i) => `<a class="vid" href="https://youtu.be/${v.id}" target="_blank" rel="noopener" data-v="${v.id}"><div class="fr"><svg class="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENE[i]}</svg><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 20 22"><path d="M0 0l20 11L0 22z"/></svg></span><time>${v.len}</time></div><div><h3>${L(v.t)}</h3><p>${L(v.d)}</p></div></a>`).join('');
+}
+document.addEventListener('click', e => {
+  const c = s => e.target.closest(s); let b;
+  if (b = c('[data-l]')) { LANG = b.dataset.l; try { localStorage.setItem('inkquest-lang', LANG); } catch (_) {} draw(); }
+  else if (b = c('[data-lv]')) { auto = false; const id = b.id; level(+b.dataset.lv); $('#' + id).focus({preventScroll:true}); }
+  else if (c('#pp')) { auto = !auto; leaf(); $('#pp').focus({preventScroll:true}); }
+  else if (b = c('[data-who]')) { who = LEVELS[lvl].who[+b.dataset.who]; auto = false; leaf(); $('#leaf h2').focus({preventScroll:true}); if ($('#leaf').getBoundingClientRect().top < 100) $('#hero').scrollIntoView({block:'start'}); }
+  else if (c('.back')) { const i = LEVELS[lvl].who.indexOf(who); who = null; leaf(); $(`[data-who="${i}"]`).focus({preventScroll:true}); }
+  else if (c('[data-goal]')) { goal = who; $('#f-level').selectedIndex = lvl; $('#w-one').checked = true; const n = $('#f-note'); if (!n.value || n.dataset.auto === n.value) n.value = n.dataset.auto = L(who.q) + '\n'; }
+  else if (b = c('[data-sec]')) { const id = b.dataset.sec, same = sec === id; openSec(same ? null : id, !same); }
+  else if (b = c('[data-g]')) { const g = b.dataset.g; picked.has(g) ? picked.delete(g) : picked.add(g); groups(); want(); $('#g-' + g).focus({preventScroll:true}); }
+  else if ((b = c('[data-v]')) && /github\.io$|^inkquest/.test(location.hostname)) { e.preventDefault(); b.classList.add('on'); b.querySelector('.fr').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.v}?autoplay=1" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; }
+});
+$('#want').addEventListener('change', e => { const w = e.target.dataset.w; e.target.checked ? picked.add(w) : picked.delete(w); if (w !== 'one') groups(); else picked.delete('one'); });
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, m = $('#msg'), v = k => (f.elements[k].value || '').trim();
+  if (!v('name') || !v('contact')) { m.textContent = t('m.need'); f.elements[v('name') ? 'contact' : 'name'].focus(); return; }
+  if (!GFORM.action) { m.textContent = t('m.off'); return; }
+  const q = new URLSearchParams();
+  for (const k of ['name','contact','level','place']) q.append(GFORM[k], v(k));
+  q.append(GFORM.want, [...document.querySelectorAll('#want :checked')].map(x => x.value).join(', '));
+  q.append(GFORM.note, v('note') + (goal ? `\n[From page ${goal.pg}: ${goal.goal}]` : ''));
+  try { await fetch(GFORM.action, {method:'POST', mode:'no-cors', body:q}); f.reset(); picked.clear(); goal = null; draw(); m.textContent = t('m.ok'); } catch (_) { m.textContent = t('m.bad'); }
+});
+function route() { const id = location.hash.slice(1); if (SECTIONS.some(s => s.id === id)) openSec(id, 1); }
+addEventListener('hashchange', route);
+document.querySelectorAll('a[href="#games"]').forEach(a => a.addEventListener('click', () => { if (location.hash === '#games') openSec('games', 1); }));
+try { LANG = localStorage.getItem('inkquest-lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'en'); } catch (_) {}
+draw(); route();
+
 </script>
-</body>
-</html>
+</body></html>
