@@ -143,7 +143,7 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer; -
   </section>
 
   <section class="card" aria-label="Stations">
-    <h2>Lamplight Readers · Level 1 <span>第一級</span></h2>
+    <h2>20 songs, one hour <span>二十首歌，一小時</span></h2>
     <ul class="list" id="list"></ul>
   </section>
   <p class="foot">FM synthesis, played live in your browser. 歌曲在瀏覽器裡即時合成播放。</p>
@@ -151,6 +151,262 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer; -
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* FM song kit: turns chords and a melody into full arrangements in InkQuest's song notation
+   (one token per eighth note: "C4" a note, "C4+E4" a chord, "_" holds, "-" rests, "|" marks a bar).
+   Used by the Window Seat textbooks (loops) and Lamplight Radio (full-length songs). Runs in Node and in the page. */
+const FMKit = (() => {
+  const N = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const pc = s => ({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[s[0]] + (s[1] === "#" ? 1 : s[1] === "b" ? -1 : 0) + 12) % 12;
+  const name = m => N[m % 12] + (Math.floor(m / 12) - 1);
+  const Q = {"":[0,4,7], m:[0,3,7], "7":[0,4,7,10], maj7:[0,4,7,11], m7:[0,3,7,10], "6":[0,4,7,9], m6:[0,3,7,9], sus4:[0,5,7], "7sus4":[0,5,7,10], m7b5:[0,3,6,10], add9:[0,4,7,14]};
+  function chord(s){
+    const m = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(s); if(!m || !Q[m[2]]) throw new Error("chord? " + s);
+    return {root: pc(m[1]), t: Q[m[2]].map(i => (pc(m[1]) + i) % 12), bass: pc(m[3] || m[1]), third: Q[m[2]][1], s};
+  }
+  /* close voicings between lo and hi that move as little as possible from chord to chord */
+  function voicings(list, lo, hi){
+    let prev = null;
+    return list.map(c => {
+      const best = {d: 1e9};
+      for(let base = lo; base < lo + 12; base++){ if(!c.t.includes(base % 12)) continue;
+        const v = [base]; for(let m = base + 1; v.length < c.t.length; m++) if(c.t.includes(m % 12)) v.push(m);
+        if(v[v.length-1] > hi) continue;
+        let d = Math.abs(v.reduce((a, b) => a + b, 0) / v.length - (lo + hi) / 2) * .6;
+        if(prev) d += v.reduce((a, b, i) => a + Math.abs(b - prev[Math.min(i, prev.length-1)]), 0);
+        for(let i = 1; i < v.length; i++) if(v[i] - v[i-1] === 1) d += i === 1 ? 2.5 : .8;   /* a semitone low in the chord sounds muddy */
+        if(d < best.d){ best.d = d; best.v = v; } }
+      if(!best.v) throw new Error("no voicing: " + c.s);
+      return prev = best.v; });
+  }
+  /* "C | Am7 | F>G" -> one entry per chord with its length in eighths */
+  function parseCh(str, bar){ const o = []; str.split("|").forEach(b => { const c = b.trim().split(">"); c.forEach(x => o.push(Object.assign(chord(x.trim()), {n: bar / c.length}))); }); return o; }
+  const hold = (x, n) => [x].concat(Array(n - 1).fill("_"));
+  const low = (p, lo) => { let m = lo; while(m % 12 !== p) m++; return m; };
+  /* ---------- parts ---------- */
+  const comp = {
+    hold: (v, n) => hold(v.map(name).join("+"), n),
+    again: (v, n) => n < 8 ? comp.hold(v, n) : hold(v.map(name).join("+"), 4).concat(hold(v.slice(1).map(name).join("+"), n - 4)),
+    push: (v, n) => { const x = v.map(name).join("+"); return n === 8 ? [x,"_","_","_","-","-",x,"_"] : n === 4 ? [x,"_","_","-"] : comp.waltz(v, n); },
+    off: (v, n) => { const x = v.map(name).join("+"); return Array.from({length: n}, (_, i) => i % 4 === 2 ? x : i % 4 === 3 ? "_" : "-"); },
+    waltz: (v, n) => { const x = v.slice(1).map(name).join("+"), o = []; for(let i = 0; i < n; i++) o.push(n === 6 ? (i === 2 || i === 4 ? x : i === 0 ? "-" : "_") : i ? "_" : x); if(n === 6) o[1] = "-"; return o; },
+    jig: (v, n) => { const x = v.map(name).join("+"), y = v.slice(1).map(name).join("+"); return n === 6 ? [x,"_","_",y,"_","_"] : hold(x, n); }
+  };
+  const ladder = (c, from, k) => { const o = []; for(let m = from; o.length < k; m++) if(c.t.includes(m % 12)) o.push(m); return o; };
+  const ARP = {up: [0,1,2,3,4,3,2,1], roll: [0,2,1,2,3,2,1,2], wide: [0,2,4,2,3,2,4,2], fall: [4,3,2,1,2,3,2,1], tick: [0,-1,2,-1,1,-1,2,-1], slow: [0,-2,2,-2,3,-2,2,-2], off: [-1,2,-1,2,-1,3,-1,2], w6: [0,1,2,3,2,1], s6: [0,-2,2,-2,3,-2], j6: [0,2,3,1,2,3]};
+  function arp(ch, pat, from){ const P = ARP[pat], o = []; ch.forEach(c => { const L = ladder(c, from, 6); for(let i = 0; i < c.n; i++){ const k = P[i % P.length]; o.push(k === -1 ? "-" : k === -2 ? "_" : name(L[k])); } }); return o; }
+  function bassLine(ch, style){
+    const o = [];
+    ch.forEach((c, i) => {
+      const r = low(c.bass, 28), next = low(ch[(i + 1) % ch.length].bass, 28), five = r + (c.bass === c.root ? (c.s.includes("b5") ? 6 : 7) : ((c.root - c.bass + 12) % 12)), third = r + (c.bass === c.root ? c.third : 12), n = c.n, x = name;
+      if(style === "whole") return o.push(...hold(x(r), n));
+      if(style === "half") return o.push(...(n === 8 ? hold(x(r), 4).concat(hold(x(five), 4)) : n === 6 ? hold(x(r), 4).concat(hold(x(five), 2)) : hold(x(r), n)));
+      if(style === "step"){ if(n === 8) return o.push(...hold(x(r), 4), ...hold(x(five), 2), ...hold(x(third), 2)); return o.push(...hold(x(r), n)); }
+      if(style === "walk"){ const ap = next + (next > r ? -1 : 1); if(n === 8) return o.push(x(r),"_",x(third),"_",x(five),"_",x(Math.abs(ap - five) > 9 ? five - 2 : ap),"_"); return o.push(x(r),"_",x(five),"_"); }
+      if(style === "pulse"){ if(n === 8) return o.push(x(r),"_",x(five),"_",x(r + 12),"_",x(five),"_"); if(n === 6) return o.push(x(r),"_",x(five),"_",x(five),"_"); return o.push(x(r),"_",x(five),"_"); }
+      if(style === "skip"){ if(n === 8) return o.push(x(r),"_","_",x(r),x(five),"_","_","_"); return o.push(...hold(x(r), n)); }
+      if(style === "waltz"){ return o.push(...hold(x(i % 2 ? r : r), Math.min(2, n)), ...Array(Math.max(0, n - 2)).fill("-")); }
+      if(style === "jig"){ if(n !== 6) return o.push(...hold(x(r), n - 1), "-"); return o.push(x(r),"_","-",x(five),"_","-"); }
+      throw new Error("bass? " + style);
+    });
+    return o;
+  }
+  const toks = s => s.split(/\s+/).filter(z => z && z !== "|");
+  const M = /^([A-G])(#?)(\d)$/, midi = n => { const m = M.exec(n); if(!m) throw new Error("note? " + n); return 12 * (+m[3] + 1) + pc(m[1] + m[2]); };
+  const shift = (t, k) => t.map(x => /^[A-G]/.test(x) ? x.split("+").map(n => name(midi(n) + k)).join("+") : x);
+  /* an answering line: in bars where the melody rests or holds for a while, a small bell figure from the chord */
+  function answer(mel, ch, from){ const flat = []; ch.forEach(c => { for(let i = 0; i < c.n; i++) flat.push(c); }); const o = Array(mel.length).fill("-");
+    let i = 0; while(i < mel.length){ let j = i; while(j < mel.length && /^[-_]$/.test(mel[j])) j++;
+      if(j - i >= 4){ const s = j - 3, L = ladder(flat[s], from, 4); o[s] = name(L[1]); o[s+1] = name(L[2]); o[s+2] = "_"; if(j < mel.length) o[j-1] = "_"; } i = Math.max(j, i + 1); } return o; }
+  const text = (t, bar) => { let s = ""; t.forEach((x, i) => s += (i ? (i % bar ? " " : " | ") : "") + x); return s; };
+  /* build one section. m: {ch, mel}; o: {lead, vel, comp, compV, arp, arpV, pad, bass, double, echo, bars} */
+  function section(m, o, bar, label){
+    let ch = parseCh(m.ch, bar), mel = m.mel ? toks(m.mel) : [];
+    if(o.bars){ let n = o.bars * bar; ch = ch.filter(c => { const k = n > 0; n -= c.n; return k; }); mel = mel.slice(0, o.bars * bar); }
+    const total = ch.reduce((a, c) => a + c.n, 0), parts = [], add = (p, t, vel, strum) => { if(t.length !== total) throw new Error(`${label}: ${p} has ${t.length} steps, needs ${total}`); parts.push(Object.assign({p, s: text(t, bar), vel}, strum ? {strum} : {})); };
+    if(o.comp){ const [v, st, vel] = o.comp; const vo = voicings(ch, 48, 69); add(v, ch.flatMap((c, i) => comp[st](vo[i], c.n)), vel, v === "pad" ? 0 : .02); }
+    if(o.pad) add("pad", (vo => ch.flatMap((c, i) => comp.hold(vo[i], c.n)))(voicings(ch, 50, 70)), o.pad);
+    if(o.bass) add("bass", bassLine(ch, o.bass[0]), o.bass[1]);
+    if(o.arp) add(o.arp[0], arp(ch, o.arp[1], o.arp[3] || 60), o.arp[2]);
+    if(o.lead) add(o.lead[0], mel, o.lead[1]);
+    if(o.double) add(o.double[0], shift(mel, o.double[2] === undefined ? -12 : o.double[2]), o.double[1]);
+    if(o.echo) add("bell", answer(mel, ch, 76), o.echo);
+    return {name: label, parts};
+  }
+  /* an ending: the first chords once more, then a long home chord with the top of the tune */
+  function ending(song, bar, o){
+    const ch = parseCh(song.A.ch, bar).slice(0, 2), home = chord(song.home), n0 = ch.reduce((a, c) => a + c.n, 0), long = bar * 2, vo = voicings(ch.concat(Object.assign({}, home)), 48, 69), mel = toks(song.A.mel).slice(0, n0), top = ladder(home, 72, 3);
+    const p = [{p: o.v, s: text(ch.flatMap((c, i) => comp.hold(vo[i], c.n)).concat(hold(vo[vo.length-1].map(name).join("+"), long)), bar), vel: .65, strum: .04},
+      {p: "bass", s: text(ch.flatMap(c => hold(name(low(c.bass, 28)), c.n)).concat(hold(name(low(home.root, 28)), long)), bar), vel: .75},
+      {p: o.lead, s: text(mel.concat(hold(name(top[0]), long)), bar), vel: o.lv || .6}];
+    if(o.lead !== "bell") p.push({p: "bell", s: text(Array(n0 + bar / 2).fill("-").concat(hold(name(ladder(home, 79, 2)[0]), long - bar / 2)), bar), vel: .4});
+    return {name: "ending", parts: p};
+  }
+  return {section, ending, parseCh, toks, midi, text, shift};
+})();
+if(typeof module !== "undefined") module.exports = FMKit;
+
+/* The tunes: chords and melodies, 8 bars a part. A is the tune as first written for its book or game; B and C were added
+   for the longer versions (Dec 2026). arr picks the instruments. Notation: compose.js. */
+const FMSongs = (() => {
+  const S = {
+  /* ---------- Window Seat: Home ---------- */
+  morning: {n:"Morning Walk", z:"晨間散步", bpm:112, sw:.1, home:"C", arr:"walk",
+    A:{ch:"C | G | Am7 | F | C | G | F>G | C", mel:"E5 _ G5 _ C6 _ G5 E5 | D5 _ G5 _ B5 _ A5 G5 | C5 _ E5 _ A5 _ G5 E5 | F5 _ A5 _ G5 F5 E5 D5 | E5 _ G5 _ C6 _ D6 E6 | D6 _ B5 _ G5 _ A5 B5 | A5 _ F5 A5 G5 _ D5 F5 | E5 _ D5 _ C5 _ - -"},
+    B:{ch:"Am7 | Em7 | Fmaj7 | C | Am7 | D7 | Fmaj7>G | G7", mel:"C6 _ B5 A5 E5 _ A5 _ | B5 _ G5 _ E5 _ _ _ | A5 _ G5 F5 C5 _ F5 _ | G5 _ E5 _ - - - - | C6 _ B5 A5 E5 _ A5 _ | A5 _ F#5 _ D5 _ F#5 _ | A5 _ C6 _ B5 _ D6 _ | B5 _ _ _ G5 _ - -"}},
+  rainy: {n:"Rainy Window", z:"雨天窗邊", bpm:84, sw:0, home:"Am", arr:"rain",
+    A:{ch:"Am7 | F | C | G | Am7 | Fmaj7 | G | Am", mel:"A4 _ C5 _ E5 _ _ _ | F5 _ E5 _ C5 _ _ _ | E5 _ G5 _ C5 _ D5 _ | B4 _ _ _ D5 _ _ _ | A4 _ C5 _ E5 _ A5 _ | G5 _ F5 _ E5 _ C5 _ | D5 _ B4 _ D5 _ G5 _ | E5 _ _ _ A4 _ _ _"},
+    B:{ch:"Dm7 | Am7 | Fmaj7 | E7 | Dm7 | Am7 | Bm7b5>E7 | E7", mel:"F5 _ _ _ A5 _ G5 F5 | E5 _ _ _ _ _ C5 _ | A4 _ C5 _ E5 _ G5 _ | G#5 _ _ _ E5 _ _ _ | F5 _ _ _ A5 _ C6 _ | C6 _ A5 _ E5 _ _ _ | D5 _ F5 _ E5 _ G#5 _ | B5 _ _ _ E5 _ - -"}},
+  market: {n:"Night Market", z:"夜市小跑步", bpm:128, sw:.12, home:"F", arr:"bounce",
+    A:{ch:"F | Bb | C7 | F | Dm | Bb | C7 | F", mel:"C5 F5 A5 F5 C6 _ A5 _ | D5 F5 A#5 _ A5 G5 F5 _ | E5 G5 C6 _ A#5 A5 G5 _ | A5 _ F5 _ C5 _ - - | D5 F5 A5 D6 _ C6 A5 _ | A#5 _ A5 G5 F5 _ D5 _ | C5 E5 G5 A#5 A5 G5 E5 _ | F5 _ A5 _ F5 _ - -"},
+    B:{ch:"Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | F | C7", mel:"D6 _ A#5 D6 _ C6 A#5 _ | C6 _ G5 C6 _ A#5 G5 _ | A5 _ E5 A5 _ G5 E5 _ | F5 _ A5 _ D6 _ - - | A#5 A5 G5 _ D5 G5 A#5 _ | G5 F5 E5 _ C5 E5 G5 _ | A5 _ C6 A5 F5 _ A5 _ | G5 _ E5 _ C5 _ - -"}},
+  teabreak: {n:"Tea Break", z:"午後茶點", bpm:100, sw:.14, home:"G", arr:"walk",
+    A:{ch:"G | Em7 | C | D | G | Em7 | C>D | G", mel:"B4 _ D5 G5 _ _ F#5 G5 | E5 _ G5 B5 _ _ A5 G5 | E5 _ C5 E5 G5 _ E5 _ | F#5 _ A5 _ D5 _ _ _ | B4 D5 G5 _ B5 _ A5 G5 | G5 _ E5 _ B4 _ E5 G5 | E5 _ G5 _ F#5 _ A5 _ | G5 _ _ _ - - - -"},
+    B:{ch:"Cmaj7 | Bm7 | Am7 | D7 | Cmaj7 | Bm7 | Am7>D7 | D7", mel:"E5 _ G5 _ B5 _ A5 G5 | F#5 _ D5 _ _ _ B4 _ | C5 _ E5 _ A5 _ G5 E5 | F#5 _ _ _ _ _ - - | E5 _ G5 _ C6 _ B5 A5 | B5 _ F#5 _ D5 _ _ _ | C5 _ E5 _ F#5 _ A5 _ | D5 _ _ _ - - - -"}},
+  /* ---------- Window Seat: Departures ---------- */
+  board: {n:"Departure Board", z:"出發看板", bpm:118, sw:.08, home:"D", arr:"bounce",
+    A:{ch:"D | A | Bm | G | D | A | G>A | D", mel:"A4 D5 F#5 A5 _ F#5 D5 F#5 | E5 _ C#5 E5 A5 _ G5 _ | F#5 _ D5 F#5 B5 _ A5 F#5 | G5 _ B5 _ D6 _ B5 _ | A5 _ F#5 A5 D6 _ C#6 D6 | E6 _ C#6 _ A5 _ E5 _ | D5 G5 B5 _ C#5 E5 A5 _ | D6 _ A5 _ D5 _ - -"},
+    B:{ch:"G | A | F#m7 | Bm | G | A | Em7 | A7", mel:"B5 _ D6 B5 _ G5 B5 _ | C#6 _ E6 C#6 _ A5 C#6 _ | A5 _ C#6 A5 _ F#5 A5 _ | B5 _ _ _ F#5 _ - - | G5 A5 B5 D6 _ B5 G5 _ | A5 B5 C#6 E6 _ C#6 A5 _ | B5 _ G5 _ E5 _ G5 _ | A5 _ _ _ E5 _ - -"}},
+  letters: {n:"Letters Home", z:"家書", bpm:84, sw:0, home:"Em", arr:"ballad",
+    A:{ch:"Em7 | C | G | D | Em7 | C | D | Em", mel:"E5 _ _ G5 F#5 _ E5 _ | E5 _ D5 _ C5 _ _ _ | D5 _ _ G5 B5 _ A5 G5 | F#5 _ _ _ D5 _ _ _ | E5 _ G5 _ B5 _ E6 _ | D6 _ C6 _ B5 _ G5 _ | A5 _ F#5 _ D5 _ F#5 _ | E5 _ _ _ _ _ - -"},
+    B:{ch:"Am7 | D7 | Gmaj7 | Cmaj7 | Am7 | B7 | Em | B7", mel:"C5 _ E5 _ A5 _ G5 _ | F#5 _ _ _ D5 _ _ _ | B4 _ D5 _ G5 _ F#5 _ | E5 _ _ _ _ _ - - | C5 _ E5 _ A5 _ C6 _ | B5 _ A5 _ F#5 _ D#5 _ | E5 _ G5 _ B5 _ G5 _ | F#5 _ _ _ D#5 _ - -"}},
+  rainylondon: {n:"Rainy London", z:"倫敦雨天", bpm:100, sw:.18, home:"G", arr:"blues",
+    A:{ch:"G7 | C7 | G7 | D7>C7 | G7 | C7 | G>D7 | G", mel:"G5 _ A#5 B5 D6 _ B5 _ | E5 _ G5 A#5 _ A5 G5 _ | B4 D5 G5 _ F5 _ D5 _ | A5 _ F#5 _ G5 _ E5 _ | D5 G5 B5 D6 _ C6 A#5 _ | A5 G5 E5 _ G5 _ C5 _ | B4 _ D5 _ F#5 _ A5 _ | G5 _ _ _ D5 G4 - -"},
+    B:{ch:"C7 | C7 | G7 | E7 | Am7 | D7 | G>E7 | Am7>D7", mel:"E5 G5 A#5 _ G5 E5 C5 _ | A#5 _ G5 _ E5 _ - - | D5 F5 G5 _ B5 _ G5 _ | G#5 _ B5 _ E5 _ - - | C5 E5 A5 _ G5 E5 C5 _ | D5 F#5 A5 _ C6 _ A5 _ | B5 _ G5 _ G#5 _ E5 _ | A5 _ E5 _ F#5 _ D5 _"}},
+  waltz: {n:"Window Seat Waltz", z:"靠窗圓舞曲", bpm:100, sw:0, bar:6, home:"F", arr:"waltz",
+    A:{ch:"F | C | Dm | Bb | F | C | Bb | F", mel:"C5 _ F5 _ A5 _ | G5 _ _ _ E5 _ | F5 _ A5 _ D6 _ | C6 _ _ _ A#5 _ | A5 _ C6 _ F6 _ | E6 _ D6 _ C6 _ | D6 _ A#5 _ G5 _ | F5 _ _ _ _ _"},
+    B:{ch:"Dm7 | Am7 | Bbmaj7 | F | Gm7 | C7 | F | C7", mel:"F5 _ A5 _ D6 _ | C6 _ A5 _ E5 _ | D5 _ F5 _ A#5 _ | A5 _ _ _ F5 _ | G5 _ A#5 _ D6 _ | C6 _ A#5 _ G5 _ | A5 _ G5 _ F5 _ | G5 _ _ _ E5 _"},
+    C:{ch:"Bb | C | Am7 | Dm | Gm7 | C7 | F | F", mel:"D6 _ A#5 _ F5 _ | E5 _ G5 _ C6 _ | C6 _ A5 _ E5 _ | F5 _ _ _ D5 _ | A#5 _ G5 _ D5 _ | E5 _ G5 _ A#5 _ | A5 _ C6 _ F6 _ | F5 _ _ _ _ _"}},
+  /* ---------- Window Seat: Arrivals ---------- */
+  gap: {n:"Mind the Gap", z:"小心月台間隙", bpm:124, sw:.08, home:"A", arr:"bounce",
+    A:{ch:"A | E | F#m | D | A | E | D>E | A", mel:"E4 A4 C#5 E5 _ C#5 A4 C#5 | B4 _ G#4 B4 E5 _ D5 _ | C#5 _ A4 C#5 F#5 _ E5 C#5 | D5 _ F#5 _ A5 _ F#5 _ | E5 _ C#5 E5 A5 _ G#5 A5 | B5 _ G#5 _ E5 _ B4 _ | A4 D5 F#5 _ G#4 B4 E5 _ | A5 _ E5 _ A4 _ - -"},
+    B:{ch:"D | E | C#m7 | F#m | Bm7 | E | A | E7", mel:"F#5 _ A5 F#5 _ D5 F#5 _ | G#5 _ B5 G#5 _ E5 G#5 _ | E5 _ G#5 B5 _ G#5 E5 _ | F#5 _ A5 _ C#6 _ - - | D6 C#6 B5 _ F#5 _ A5 _ | G#5 _ B5 _ E5 _ G#5 _ | A5 _ C#6 _ E6 _ C#6 _ | B5 _ G#5 _ E5 _ - -"}},
+  four: {n:"Tea at Four", z:"四點的下午茶", bpm:88, sw:.1, home:"F", arr:"ballad",
+    A:{ch:"F | C | Bb | F | F>Am7 | Bb>C | Dm>C | F", mel:"C5 _ F5 _ A5 _ G5 F5 | E5 _ _ _ C5 _ _ _ | D5 _ F5 _ A#5 _ A5 G5 | A5 _ _ _ F5 _ _ _ | C5 _ F5 _ A5 _ C6 _ | A#5 _ A5 _ G5 _ E5 _ | F5 _ D5 _ C5 _ E5 _ | F5 _ _ _ _ _ - -"},
+    B:{ch:"Dm7 | Am7 | Bbmaj7 | C7 | Dm7 | G7 | Gm7>C7 | C7", mel:"A5 _ _ _ F5 _ D5 _ | E5 _ G5 _ C6 _ _ _ | D6 _ C6 _ A#5 _ A5 _ | G5 _ _ _ E5 _ - - | A5 _ _ _ F5 _ A5 _ | B5 _ A5 _ G5 _ F5 _ | D5 _ G5 _ A#5 _ G5 _ | C5 _ E5 _ G5 _ - -"}},
+  north: {n:"Northbound", z:"北上列車", bpm:112, sw:0, bar:6, home:"D", arr:"jig",
+    A:{ch:"D | C | D | A | D | C | G | D", mel:"D5 F#5 A5 B5 A5 F#5 | E5 _ D5 B4 _ A4 | D5 F#5 A5 D6 _ B5 | A5 _ F#5 E5 _ _ | D5 F#5 A5 B5 A5 F#5 | E5 _ D5 B4 _ A4 | B4 D5 E5 F#5 _ E5 | D5 _ _ D5 _ _"},
+    B:{ch:"Bm | A | G | D | Bm | A | G>A | D", mel:"B5 _ A5 F#5 _ D5 | E5 _ F#5 E5 _ C#5 | D5 G5 B5 A5 _ G5 | F#5 _ _ D5 _ _ | B5 _ C#6 D6 _ B5 | A5 _ F#5 E5 _ C#5 | D5 _ G5 E5 _ A5 | D5 _ _ _ _ _"}},
+  sixmonths: {n:"Six Months In", z:"半年了", bpm:80, sw:0, home:"Em", arr:"ballad",
+    A:{ch:"Em7 | G | Am7 | C>D | G | D | C>B7 | Em", mel:"B4 _ E5 _ G5 _ F#5 E5 | D5 _ _ _ B4 _ _ _ | C5 _ E5 _ A5 _ G5 F#5 | G5 _ _ _ _ _ - - | B4 _ D5 _ G5 _ B5 _ | A5 _ G5 _ F#5 _ D5 _ | E5 _ G5 _ F#5 _ D#5 _ | E5 _ _ _ _ _ - -"},
+    B:{ch:"Cmaj7 | D | Bm7 | Em | Cmaj7 | D | Am7>B7 | B7", mel:"E5 _ G5 _ B5 _ C6 _ | A5 _ _ _ F#5 _ D5 _ | F#5 _ A5 _ D6 _ B5 _ | G5 _ _ _ _ _ - - | E5 _ G5 _ C6 _ E6 _ | D6 _ A5 _ F#5 _ A5 _ | C6 _ A5 _ B5 _ F#5 _ | D#5 _ _ _ _ _ - -"},
+    C:{ch:"Em | Bm7 | Cmaj7 | G | Am7 | Em | F#m7b5 | B7", mel:"G5 _ _ _ B5 _ E6 _ | D6 _ _ _ B5 _ F#5 _ | G5 _ E5 _ G5 _ B5 _ | D6 _ _ _ _ _ - - | C6 _ A5 _ E5 _ A5 _ | B5 _ _ _ G5 _ _ _ | A5 _ C6 _ E6 _ C6 _ | B5 _ _ _ D#5 _ - -"}},
+  /* ---------- Window Seat: Homeward ---------- */
+  notbad: {n:"Not Bad", z:"還不賴", bpm:120, sw:.12, home:"G", arr:"bounce",
+    A:{ch:"G | D | C | G>D | C>Am | G>Em | C>D | G", mel:"G4 B4 D5 _ B4 D5 G5 _ | F#5 _ E5 D5 A5 _ - - | C5 E5 G5 _ E5 G5 C6 _ | B5 _ A5 G5 A5 _ - - | G5 F#5 E5 D5 E5 _ C5 _ | D5 _ B4 _ G4 _ A4 B4 | C5 E5 D5 C5 A4 _ F#4 _ | G4 _ _ _ - - - -"},
+    B:{ch:"Em | Bm7 | C | G | Em | A7 | Am7>D7 | D7", mel:"B5 _ G5 E5 _ G5 B5 _ | A5 _ F#5 D5 _ F#5 _ _ | G5 _ E5 C5 E5 G5 C6 _ | B5 _ G5 _ D5 _ - - | B5 _ G5 E5 _ G5 B5 _ | C#6 _ A5 _ E5 _ A5 _ | C6 B5 A5 G5 F#5 _ A5 _ | D5 _ F#5 _ A5 _ - -"}},
+  gare: {n:"Gare de Lyon", z:"里昂車站", bpm:132, sw:0, bar:6, home:"Am", arr:"musette",
+    A:{ch:"Am | Dm | E7 | Am | Dm | G7 | E7 | Am", mel:"A4 _ C5 E5 _ C5 | D5 _ F5 A5 _ F5 | E5 _ G#5 B5 _ G#5 | A5 _ _ E5 _ _ | F5 _ E5 D5 _ C5 | B4 _ C5 D5 _ F5 | E5 _ B4 G#4 _ B4 | A4 _ _ _ - -"},
+    B:{ch:"F | C | G | Am | Dm | Am | B7 | E7", mel:"C6 _ A5 F5 _ A5 | G5 _ E5 C5 _ E5 | D5 _ G5 B5 _ D6 | C6 _ _ A5 _ _ | D6 _ A5 F5 _ A5 | C6 _ A5 E5 _ C5 | D#5 _ F#5 A5 _ B5 | G#5 _ _ E5 _ _"}},
+  leaving: {n:"The Leaving Do", z:"歡送會", bpm:104, sw:.1, home:"D", arr:"pub",
+    A:{ch:"D | G | D | A | D | G>D | A | D", mel:"D5 _ D5 E5 F#5 _ D5 _ | G5 _ F#5 E5 D5 _ B4 _ | A4 _ D5 _ F#5 _ A5 _ | E5 F#5 E5 _ _ _ - - | D5 _ D5 E5 F#5 _ D5 _ | G5 _ B5 _ A5 _ F#5 _ | E5 _ A4 _ C#5 _ E5 _ | D5 _ _ _ _ _ - -"},
+    B:{ch:"Bm | F#m | G | D | Em7 | A | D>G | A7", mel:"F#5 _ F#5 E5 D5 _ B4 _ | C#5 _ E5 _ F#5 _ _ _ | G5 _ G5 A5 B5 _ G5 _ | A5 _ _ _ F#5 _ - - | G5 _ G5 F#5 E5 _ G5 _ | A5 _ C#6 _ E5 _ A5 _ | F#5 _ A5 _ B5 _ D6 _ | C#6 _ _ _ A5 _ - -"}},
+  homeward: {n:"Homeward", z:"回家", bpm:76, sw:0, home:"C", arr:"ballad",
+    A:{ch:"C | Em7>Am7 | F>Dm7 | C>Em7 | Am7 | Dm7>F | G | C", mel:"E5 _ G5 _ C6 _ B5 A5 | G5 _ _ _ E5 _ _ _ | F5 _ A5 _ D6 _ C6 A5 | C6 _ _ _ G5 _ _ _ | A5 _ G5 _ E5 _ C5 _ | D5 _ E5 _ F5 _ A5 _ | G5 _ E5 _ D5 _ B4 _ | C5 _ _ _ _ _ - -"},
+    B:{ch:"Fmaj7 | G | Em7 | Am7 | Dm7 | Fm6 | C>Am7 | G7", mel:"A5 _ _ _ C6 _ E6 _ | D6 _ _ _ B5 _ G5 _ | B5 _ _ _ G5 _ E5 _ | C6 _ B5 _ A5 _ _ _ | F5 _ A5 _ D6 _ C6 _ | G#5 _ C6 _ D6 _ C6 _ | G5 _ E5 _ A5 _ C6 _ | B5 _ _ _ D5 _ - -"},
+    C:{ch:"Am7 | Fmaj7 | C | G | Am7 | Fmaj7 | Dm7>G7 | C", mel:"C6 _ _ _ E6 _ C6 _ | A5 _ _ _ C6 _ F5 _ | G5 _ E5 _ G5 _ C6 _ | B5 _ _ _ _ _ - - | E6 _ D6 _ C6 _ A5 _ | A5 _ G5 _ E5 _ C5 _ | D5 _ F5 _ G5 _ B5 _ | C6 _ _ _ _ _ - -"}},
+  /* ---------- Lamplight Readers, Levels 2 to 4 ---------- */
+  dusk: {n:"Harbor Dusk", z:"港邊黃昏", bpm:76, sw:.1, home:"D", arr:"lamp",
+    A:{ch:"Dmaj7 | Bm7 | Gmaj7 | A7 | Dmaj7 | F#m7 | Gmaj7 | A7sus4", mel:"F#5 _ E5 _ D5 _ A4 _ | B4 _ _ _ D5 _ F#5 _ | G5 _ F#5 _ D5 _ B4 _ | C#5 _ _ _ _ _ - - | F#5 _ A5 _ G5 _ F#5 _ | E5 _ _ _ C#5 _ - - | D5 _ E5 _ F#5 _ B5 _ | A5 _ _ _ _ _ - -"},
+    B:{ch:"Em7 | A7 | Dmaj7 | Bm7 | Gmaj7 | F#m7 | Em7 | A7", mel:"G5 _ _ _ F#5 _ E5 _ | C#5 _ E5 _ A5 _ _ _ | F#5 _ _ _ A5 _ C#6 _ | B5 _ _ _ _ _ - - | B5 _ A5 _ G5 _ D5 _ | E5 _ F#5 _ A5 _ _ _ | G5 _ F#5 _ E5 _ B4 _ | C#5 _ _ _ E5 _ - -"},
+    C:{ch:"Gmaj7 | A7 | F#m7 | Bm7 | Gmaj7 | A7 | Dmaj7 | D", mel:"D6 _ B5 _ G5 _ B5 _ | C#6 _ _ _ A5 _ _ _ | A5 _ C#6 _ E6 _ C#6 _ | D6 _ _ _ B5 _ _ _ | G5 _ B5 _ D6 _ F#6 _ | E6 _ _ _ C#6 _ A5 _ | F#5 _ A5 _ D6 _ _ _ | A5 _ _ _ _ _ - -"}},
+  ferry: {n:"Night Ferry", z:"夜間渡輪", bpm:60, sw:0, home:"Em", arr:"drift",
+    A:{ch:"Em7 | Cmaj7 | Am7 | B7 | Em7 | Cmaj7 | Am7 | B7", mel:"B4 _ _ _ E5 _ G5 _ | E5 _ _ _ _ _ B4 _ | C5 _ _ _ E5 _ A5 _ | F#5 _ _ _ D#5 _ _ _ | B4 _ _ _ E5 _ B5 _ | G5 _ _ _ _ _ E5 _ | A5 _ G5 _ E5 _ C5 _ | D#5 _ _ _ _ _ - -"},
+    B:{ch:"Gmaj7 | D | Am7 | Em7 | Cmaj7 | G | F#m7b5 | B7", mel:"D5 _ _ _ G5 _ B5 _ | A5 _ _ _ F#5 _ _ _ | E5 _ _ _ A5 _ C6 _ | B5 _ _ _ _ _ G5 _ | E5 _ G5 _ C6 _ _ _ | B5 _ _ _ D5 _ _ _ | C5 _ E5 _ A5 _ _ _ | F#5 _ _ _ B4 _ - -"}},
+  teashop: {n:"Tea Shop Shuffle", z:"茶飲店搖擺", bpm:104, sw:.18, home:"F6", arr:"shuffle",
+    A:{ch:"F6 | Dm7 | Gm7 | C7 | F6 | Dm7 | Gm7 | C7", mel:"A4 _ C5 _ D5 _ C5 A4 | F4 _ _ _ - - A4 C5 | D5 _ A#4 _ G4 _ A#4 D5 | C5 _ _ _ - - - - | A4 C5 D5 F5 E5 _ D5 C5 | A4 _ _ _ - - - - | A#4 _ D5 _ C5 _ A#4 G4 | E4 _ G4 _ C5 _ _ _"},
+    B:{ch:"Bbmaj7 | Am7 | Gm7 | C7 | Bbmaj7 | Am7 | D7 | Gm7>C7", mel:"D5 F5 A5 _ F5 D5 _ _ | C5 E5 G5 _ E5 C5 _ _ | A#4 D5 F5 _ G5 _ F5 D5 | E5 _ G5 _ C5 _ - - | D5 F5 A5 _ C6 A5 F5 _ | E5 G5 C6 _ A5 G5 E5 _ | F#5 _ A5 _ C6 _ A5 F#5 | G5 _ D5 _ E5 _ - -"},
+    C:{ch:"F6 | Dm7 | Gm7 | C7 | F6 | Dm7 | Gm7 | C7", mel:"C5 _ D5 F5 _ A5 G5 F5 | D5 _ F5 _ A5 _ C6 _ | A#5 A5 G5 _ D5 _ F5 G5 | E5 _ C5 _ - - - - | F5 A5 C6 _ D6 C6 A5 _ | C6 A5 F5 _ D5 _ F5 _ | G5 _ A#5 _ D6 _ A#5 _ | C6 _ A#5 G5 E5 _ - -"}},
+  green: {n:"Green Morning", z:"綠色早晨", bpm:84, sw:.08, home:"G", arr:"lamp",
+    A:{ch:"Gmaj7 | Em7 | Cmaj7 | D7 | Gmaj7 | Bm7 | Cmaj7 | D7sus4", mel:"B5 _ A5 _ G5 _ D5 _ | E5 _ _ _ G5 _ B5 _ | C6 _ B5 _ G5 _ E5 _ | F#5 _ _ _ _ _ - - | B5 _ D6 _ C6 _ B5 _ | A5 _ _ _ F#5 _ - - | G5 _ A5 _ B5 _ E6 _ | D6 _ _ _ _ _ - -"},
+    B:{ch:"Am7 | D7 | Bm7 | Em7 | Cmaj7 | Cm6 | G | D7", mel:"C6 _ _ _ A5 _ E5 _ | F#5 _ A5 _ D6 _ _ _ | B5 _ _ _ A5 _ F#5 _ | G5 _ _ _ _ _ - - | E5 _ G5 _ C6 _ B5 _ | A5 _ G5 _ D#5 _ G5 _ | B5 _ _ _ D6 _ G5 _ | A5 _ _ _ F#5 _ - -"},
+    C:{ch:"Em7 | Bm7 | Cmaj7 | G | Em7 | Bm7 | Am7 | D7", mel:"G5 _ B5 _ E6 _ D6 _ | B5 _ _ _ F#5 _ _ _ | E5 _ G5 _ B5 _ C6 _ | B5 _ _ _ G5 _ _ _ | E6 _ D6 _ B5 _ G5 _ | F#5 _ A5 _ D6 _ _ _ | C6 _ B5 _ A5 _ E5 _ | F#5 _ _ _ _ _ - -"}},
+  oldlib: {n:"Old Library", z:"老圖書館", bpm:68, sw:0, home:"Dm", arr:"drift",
+    A:{ch:"Dm7 | Bbmaj7 | Gm7 | A7 | Dm7 | Bbmaj7 | Gm7 | A7", mel:"A4 _ _ _ D5 _ F5 _ | F5 _ _ _ D5 _ A4 _ | A#4 _ _ _ D5 _ G5 _ | E5 _ _ _ C#5 _ _ _ | D5 _ _ _ F5 _ A5 _ | A5 _ _ _ F5 _ D5 _ | G5 _ F5 _ D5 _ A#4 _ | C#5 _ _ _ _ _ - -"},
+    B:{ch:"F | C | Gm7 | Dm | Bbmaj7 | F | Em7b5 | A7", mel:"C5 _ _ _ F5 _ A5 _ | G5 _ _ _ E5 _ C5 _ | D5 _ _ _ G5 _ A#5 _ | A5 _ _ _ _ _ F5 _ | D5 _ F5 _ A#5 _ A5 _ | A5 _ _ _ C5 _ _ _ | D5 _ E5 _ G5 _ A#5 _ | A5 _ _ _ E5 _ - -"}},
+  bridge: {n:"Bridge Lights", z:"橋上燈火", bpm:96, sw:.16, home:"Am7", arr:"city",
+    A:{ch:"Am7 | Dm7 | G7 | E7 | Am7 | Dm7 | G7 | Am7", mel:"E5 _ _ _ D5 C5 _ _ | A4 _ _ _ - - C5 D5 | B4 _ _ _ D5 F5 _ _ | E5 _ _ _ _ _ - - | E5 _ G5 _ A5 _ G5 E5 | F5 _ _ _ D5 _ - - | D5 _ F5 _ G5 _ B4 _ | A4 _ _ _ _ _ - -"},
+    B:{ch:"Fmaj7 | G7 | Em7 | Am7 | Dm7 | G7 | Cmaj7 | E7", mel:"A5 _ _ _ G5 E5 _ _ | D5 _ F5 _ B5 _ _ _ | G5 _ _ _ E5 D5 _ _ | C5 _ E5 _ A5 _ - - | F5 _ A5 _ C6 _ A5 F5 | G5 _ F5 _ D5 _ _ _ | E5 _ G5 _ B5 _ _ _ | G#5 _ B5 _ E5 _ - -"},
+    C:{ch:"Am7 | Dm7 | G7 | Cmaj7 | Fmaj7 | Dm7 | E7 | E7", mel:"C6 _ A5 G5 E5 _ _ _ | D5 F5 A5 _ C6 _ _ _ | B5 _ G5 F5 D5 _ _ _ | E5 _ G5 _ - - - - | A5 _ C6 A5 E5 _ _ _ | F5 _ D5 _ A4 _ C5 D5 | E5 _ _ _ G#5 _ B5 _ | D6 _ _ _ B5 _ - -"}},
+  harbor: {n:"Harbor Light", z:"港口燈火", bpm:72, sw:0, home:"D", arr:"glow",
+    A:{ch:"D | Bm7 | G | A | D | Bm7 | G | A", mel:"F#5 _ _ _ A5 _ _ _ | D6 _ _ _ C#6 _ B5 _ | B5 _ _ _ G5 _ _ _ | A5 _ _ _ _ _ - - | F#5 _ A5 _ D6 _ E6 _ | F#6 _ _ _ D6 _ _ _ | B5 _ G5 _ E5 _ G5 _ | A5 _ _ _ _ _ - -"},
+    B:{ch:"Em7 | F#m7 | Gmaj7 | D | Em7 | F#m7 | G | A", mel:"B5 _ _ _ G5 _ E5 _ | A5 _ _ _ F#5 _ C#5 _ | D5 _ G5 _ B5 _ D6 _ | A5 _ _ _ _ _ - - | G5 _ B5 _ E6 _ D6 _ | C#6 _ _ _ A5 _ F#5 _ | B5 _ A5 _ G5 _ D5 _ | E5 _ _ _ A5 _ - -"},
+    C:{ch:"Bm7 | G | D | A | Bm7 | G | Em7 | A", mel:"D6 _ _ _ F#6 _ D6 _ | B5 _ _ _ G5 _ _ _ | A5 _ D6 _ F#6 _ E6 _ | C#6 _ _ _ _ _ - - | F#5 _ B5 _ D6 _ C#6 _ | B5 _ G5 _ D5 _ _ _ | E5 _ G5 _ B5 _ D6 _ | C#6 _ _ _ A5 _ - -"}},
+  fado: {n:"Fado Steps", z:"法朵階梯", bpm:92, sw:0, home:"Dm", arr:"fado",
+    A:{ch:"Dm | C | Bb | A | Gm | A7 | Dm | Dm", mel:"A5 _ _ _ G5 F5 E5 _ | E5 _ _ _ D5 _ C5 _ | D5 _ _ _ F5 _ A#5 _ | A5 _ _ _ _ _ - - | G5 _ _ _ A#5 _ A5 G5 | A5 _ _ _ E5 _ - - | F5 _ E5 _ D5 _ A4 _ | D5 _ _ _ _ _ - -"},
+    B:{ch:"F | C | Gm | Dm | Bb | F | E7 | A7", mel:"C6 _ A5 _ F5 _ A5 _ | G5 _ E5 _ C5 _ _ _ | A#5 _ A5 _ G5 _ D5 _ | F5 _ _ _ A5 _ _ _ | D6 _ A#5 _ F5 _ A#5 _ | A5 _ C6 _ F5 _ _ _ | G#5 _ B5 _ E5 _ G#5 _ | A5 _ _ _ C#5 _ - -"},
+    C:{ch:"Dm | Gm | C7 | F | Bb | Gm | A7 | Dm", mel:"D5 F5 A5 D6 _ C6 A5 F5 | G5 A#5 D6 _ A#5 _ G5 _ | E5 G5 C6 _ A#5 G5 E5 _ | F5 _ A5 _ C6 _ _ _ | D6 _ C6 A#5 F5 _ D5 _ | A#5 _ A5 G5 D5 _ _ _ | C#5 E5 G5 _ A5 G5 E5 _ | D5 _ _ _ _ _ - -"}},
+  foggy: {n:"Foggy Streets", z:"霧中街道", bpm:100, sw:.16, home:"Em7", arr:"city",
+    A:{ch:"Em7 | Cmaj7 | Am7 | B7 | Em7 | Cmaj7 | Am7>B7 | Em", mel:"B4 _ _ _ D5 E5 _ _ | G5 _ _ _ - - E5 F#5 | E5 _ _ _ C5 _ A4 _ | B4 _ _ _ _ _ - - | B4 _ E5 _ G5 _ B5 _ | B5 _ _ _ G5 _ - - | E5 _ C5 _ D#5 _ F#5 _ | E5 _ _ _ _ _ - -"},
+    B:{ch:"G | D | Am7 | Em7 | C | G | F#7 | B7", mel:"B5 _ _ _ G5 D5 _ _ | F#5 _ A5 _ D5 _ _ _ | C5 _ E5 _ A5 G5 _ _ | B5 _ _ _ G5 _ - - | G5 _ E5 _ C5 _ E5 _ | D5 _ G5 _ B5 _ _ _ | A#5 _ C#6 _ F#5 _ _ _ | A5 _ F#5 _ D#5 _ - -"},
+    C:{ch:"Em7 | Am7 | D7 | Gmaj7 | Cmaj7 | F#m7b5 | B7 | Em", mel:"E5 G5 B5 _ D6 B5 G5 _ | C6 _ A5 G5 E5 _ _ _ | F#5 A5 C6 _ A5 _ F#5 _ | B5 _ _ _ D5 _ G5 _ | E5 G5 B5 _ G5 _ E5 _ | A5 _ C6 _ E5 _ _ _ | D#5 F#5 A5 _ B5 A5 F#5 _ | E5 _ _ _ _ _ - -"}},
+  /* ---------- Window Seat: My Working Holiday ---------- */
+  south: {n:"Southbound", z:"南下列車", bpm:104, sw:.08, home:"D", arr:"train",
+    A:{ch:"D | A/C# | Bm7 | Gmaj7 | D | A | G | A7", mel:"F#5 _ A5 _ D6 _ _ _ | C#6 _ B5 _ A5 _ E5 _ | F#5 _ _ _ B5 _ A5 _ | G5 _ F#5 _ D5 _ _ _ | F#5 _ A5 _ D6 _ E6 _ | C#6 _ _ _ A5 _ B5 _ | D6 _ B5 _ G5 _ B5 _ | A5 _ _ _ - - - -"},
+    B:{ch:"Em7 | A | F#m7 | Bm7 | G | D/F# | Em7 | A7", mel:"G5 _ B5 _ E6 _ D6 _ | C#6 _ A5 _ E5 _ _ _ | A5 _ C#6 _ F#5 _ A5 _ | B5 _ _ _ _ _ - - | D6 _ B5 _ G5 _ B5 _ | A5 _ F#5 _ D5 _ _ _ | G5 _ E5 _ B4 _ G5 _ | C#5 _ E5 _ A5 _ - -"},
+    C:{ch:"Bm7 | G | D | A | Bm7 | G | A | A7", mel:"F#5 _ B5 _ D6 _ _ _ | B5 _ G5 _ D5 _ _ _ | F#5 _ A5 _ D6 _ F#6 _ | E6 _ _ _ C#6 _ _ _ | D6 _ C#6 _ B5 _ F#5 _ | G5 _ B5 _ D6 _ _ _ | C#6 _ A5 _ E5 _ A5 _ | G5 _ _ _ C#5 _ - -"}},
+  campfire: {n:"Campfire Stars", z:"營火與星星", bpm:76, sw:.12, home:"F", arr:"camp",
+    A:{ch:"F | Dm | Bb | C | F | Am7 | Bb | C7", mel:"C5 _ _ _ A4 _ C5 _ | D5 _ _ _ F5 _ E5 _ | D5 _ _ _ _ _ A#4 _ | C5 _ _ _ - - - - | A4 _ C5 _ F5 _ A5 _ | G5 _ _ _ E5 _ C5 _ | D5 _ F5 _ A#5 _ D5 _ | C5 _ _ _ _ _ - -"},
+    B:{ch:"Bb | F | Gm7 | Dm | Bb | Am7 | Gm7 | C7", mel:"D5 _ F5 _ A#5 _ A5 _ | A5 _ _ _ F5 _ C5 _ | D5 _ G5 _ A#5 _ D6 _ | A5 _ _ _ _ _ - - | D6 _ A#5 _ F5 _ A#5 _ | C6 _ A5 _ E5 _ _ _ | G5 _ A#5 _ D5 _ F5 _ | E5 _ _ _ G5 _ - -"},
+    C:{ch:"Dm | Bb | F | C | Dm | Bb | C | F", mel:"F5 _ A5 _ D6 _ C6 _ | A#5 _ _ _ F5 _ _ _ | A5 _ C6 _ F6 _ E6 _ | C6 _ _ _ G5 _ _ _ | D6 _ A5 _ F5 _ A5 _ | A#5 _ D6 _ A#5 _ F5 _ | G5 _ _ _ E5 _ G5 _ | A5 _ _ _ _ _ - -"}},
+  midnight: {n:"Midnight Lights", z:"跨年夜的燈", bpm:80, sw:.1, home:"C", arr:"glow",
+    A:{ch:"C | Am7 | F | G | C | Em7 | F>G7 | C", mel:"- - - - E5 _ G5 _ | A5 _ _ _ G5 _ E5 _ | F5 _ _ _ A5 _ G5 _ | D5 _ _ _ - - - - | - - - - G5 _ C6 _ | B5 _ _ _ G5 _ E5 _ | F5 _ A5 _ G5 _ F5 _ | E5 _ _ _ _ _ - -"},
+    B:{ch:"F | G | Em7 | Am7 | Dm7 | G7 | C | G", mel:"A5 _ C6 _ F5 _ A5 _ | B5 _ D6 _ G5 _ _ _ | G5 _ B5 _ E5 _ G5 _ | A5 _ _ _ C6 _ _ _ | D6 _ C6 _ A5 _ F5 _ | G5 _ _ _ B5 _ D6 _ | E6 _ C6 _ G5 _ _ _ | D5 _ _ _ G5 _ - -"},
+    C:{ch:"Am7 | F | C | G | Am7 | F | Dm7>G7 | C", mel:"E6 _ _ _ C6 _ A5 _ | C6 _ _ _ A5 _ F5 _ | G5 _ C6 _ E6 _ G6 _ | D6 _ _ _ _ _ - - | C6 _ E6 _ A5 _ C6 _ | A5 _ _ _ F5 _ _ _ | F5 _ A5 _ B5 _ D6 _ | C6 _ _ _ _ _ - -"}},
+  /* ---------- Kettlebrook ---------- */
+  woods: {n:"Whispering Woods", z:"低語森林", bpm:66, sw:0, home:"Dmaj7", arr:"forest",
+    A:{ch:"Dmaj7 | Gmaj7 | Em7 | A7sus4 | Dmaj7 | Gmaj7 | Em7 | A7", mel:"- - - - A5 _ _ _ | B5 _ _ _ A5 _ F#5 _ | G5 _ _ _ E5 _ _ _ | E5 _ _ _ _ _ - - | - - - - F#5 _ A5 _ | D6 _ _ _ B5 _ A5 _ | B5 _ G5 _ E5 _ F#5 _ | E5 _ _ _ _ _ - -"},
+    B:{ch:"Bm7 | Gmaj7 | D | A | Bm7 | Gmaj7 | Em7 | A7", mel:"F#5 _ _ _ D5 _ E5 _ | D5 _ B4 _ _ _ - - | A4 _ D5 _ F#5 _ E5 _ | E5 _ _ _ _ _ - - | F#5 _ _ _ A5 _ G5 _ | F#5 _ D5 _ B4 _ D5 _ | E5 _ G5 _ F#5 _ E5 _ | E5 _ _ _ C#5 _ _ _"}},
+  garden: {n:"The Time Garden", z:"時間花園", bpm:96, sw:0, bar:6, home:"D", arr:"garden",
+    A:{ch:"D | G | D | A | G | D | A | D", mel:"D5 _ _ F#5 _ A5 | G5 _ F#5 D5 _ _ | D5 _ _ E5 _ F#5 | A4 _ _ _ _ _ | B4 _ _ D5 _ G5 | F#5 _ E5 D5 _ _ | E5 _ _ C#5 _ A4 | D5 _ _ _ _ _"},
+    B:{ch:"Bm | G | A | F#m | G | D | Em | A", mel:"F#5 _ _ B5 _ D6 | B5 _ A5 G5 _ _ | E5 _ A5 C#6 _ E6 | C#6 _ _ A5 _ _ | B5 _ G5 D5 _ G5 | F#5 _ A5 D6 _ _ | B5 _ G5 E5 _ G5 | A5 _ _ C#5 _ _"},
+    C:{ch:"G | A | D | Bm | G | A | D | D", mel:"D6 _ B5 G5 _ B5 | C#6 _ A5 E5 _ A5 | F#5 _ A5 D6 _ F#6 | D6 _ _ B5 _ _ | G5 _ B5 D6 _ B5 | E6 _ C#6 A5 _ E5 | F#5 _ E5 D5 _ _ | D5 _ _ _ _ _"}}
+  };
+  /* instruments: v chord voice, cs its pattern, l the lead, l2 the second lead, a the arpeggio, b the bass, pad how strong */
+  const ARR = {
+    walk:    {v:"ep", cs:"again", l:"bell", l2:"ep", a:["mar","up"], b:"pulse", pad:0},
+    bounce:  {v:"ep", cs:"off", l:"mar", l2:"bell", a:["mar","roll"], b:"pulse", pad:0},
+    rain:    {v:"pad", cs:"hold", l:"ep", l2:"bell", a:["bell","up"], b:"half", pad:0},
+    ballad:  {v:"ep", cs:"hold", l:"bell", l2:"ep", a:["mar","wide"], b:"half", pad:.55},
+    blues:   {v:"ep", cs:"push", l:"mar", l2:"bell", a:["mar","off"], b:"walk", pad:0},
+    waltz:   {v:"ep", cs:"waltz", l:"bell", l2:"ep", a:["mar","w6"], b:"waltz", pad:.5},
+    jig:     {v:"ep", cs:"jig", l:"flute", l2:"bell", a:["pluck","j6"], b:"jig", pad:0},
+    musette: {v:"ep", cs:"waltz", l:"flute", l2:"bell", a:["pluck","w6"], b:"waltz", pad:0},
+    pub:     {v:"ep", cs:"off", l:"flute", l2:"bell", a:["pluck","roll"], b:"step", pad:0},
+    lamp:    {v:"ep", cs:"hold", l:"bell", l2:"ep", a:["mar","slow"], b:"step", pad:.6},
+    drift:   {v:"pad", cs:"hold", l:"ep", l2:"bell", a:["mar","up"], b:"whole", pad:0},
+    shuffle: {v:"ep", cs:"off", l:"mar", l2:"ep", a:["mar","tick"], b:"walk", pad:0},
+    city:    {v:"ep", cs:"push", l:"bell", l2:"mar", a:["mar","off"], b:"walk", pad:.35},
+    glow:    {v:"pad", cs:"hold", l:"bell", l2:"ep", a:["bell","fall"], b:"half", pad:0},
+    fado:    {v:"ep", cs:"off", l:"bell", l2:"pluck", a:["pluck","up"], b:"half", pad:.4},
+    train:   {v:"ep", cs:"hold", l:"bell", l2:"ep", a:["mar","fall"], b:"pulse", pad:0},
+    camp:    {v:"ep", cs:"hold", l:"bell", l2:"flute", a:["pluck","up"], b:"half", pad:.45},
+    forest:  {v:"pad", cs:"hold", l:"flute", l2:"ep", a:["bell","slow"], b:"whole", pad:0},
+    garden:  {v:"pad", cs:"hold", l:"bell", l2:"flute", a:["mar","w6"], b:"jig", pad:0}
+  };
+  const LV = {bell:.7, ep:.72, mar:.85, flute:.85, pluck:.85}, CV = {ep:.52, pad:.8}, AV = {mar:.42, bell:.3, pluck:.42};
+  /* the ways a part can be played: 1 plain tune, 2 full, 3 second lead over a thin bed, 4 full with an octave below, 5 no tune */
+  function play(s, part, way, K, label, o){
+    const a = ARR[s.arr], bar = s.bar || 8, q = {comp: [a.v, a.cs, CV[a.v]]}, a6 = bar === 6 && !/6$/.test(a.a[1]) ? "w6" : a.a[1], from = a.a[0] === "bell" ? 72 : 60;
+    if(way !== 3) q.bass = [a.b, way === 1 || way === 5 ? .8 : .95]; else q.bass = ["whole", .7];
+    if(way === 1) q.lead = [a.l, LV[a.l]];
+    if(way === 2 || way === 4){ q.lead = [a.l, LV[a.l]]; q.arp = [a.a[0], a6, AV[a.a[0]], from]; if(a.pad) q.pad = a.pad; }
+    if(way === 4 && a.l !== a.l2) q.double = [a.l2, LV[a.l2] * .5];
+    if(way === 3){ q.comp = [a.v === "pad" ? "pad" : "ep", "hold", CV[a.v] * .95]; q.lead = [a.l2, LV[a.l2]]; q.arp = [a.a[0], bar === 6 ? "s6" : "slow", AV[a.a[0]] * .9, from]; if(a.l !== "bell" || a.l2 !== "bell") q.echo = .32; if(a.pad) q.pad = a.pad * .8; }
+    if(way === 5){ q.arp = [a.a[0], a6, AV[a.a[0]] * 1.1, from]; if(a.pad) q.pad = a.pad; }
+    return K.section(s[part], Object.assign(q, o || {}), bar, label);
+  }
+  /* full(id, form): "i5 A1 A2 B2 ..." -> sections; i5 is a four-bar opening; e is the ending */
+  function full(id, form, K){
+    const s = S[id], a = ARR[s.arr], bar = s.bar || 8;
+    return form.split(" ").map((f, i) => {
+      if(f === "e") return K.ending(s, bar, {v: a.v === "pad" ? "pad" : "ep", lead: a.l, lv: LV[a.l] * .85});
+      if(f[0] === "i"){ const sec = play(s, "A", 5, K, "intro", {bars: 4}); if(f[1] === "p") sec.parts = sec.parts.filter(p => p.p !== "bass"); return sec; }
+      return play(s, f[0], +f[1], K, id + " " + f); });
+  }
+  return {S, ARR, full};
+})();
+if(typeof module !== "undefined") module.exports = FMSongs;
+
 /* Lamplight Radio — full-length songs.
    Notation (same as the Lamplight Readers and the Window Seat game): one token per eighth note.
    "C4" a note, "C4+E4+G4" a chord, "_" holds the note before, "-" is silence, "|" marks a bar (ignored).
@@ -266,6 +522,35 @@ const SONGS = [
       {p: "bell", s: "- - - - - - - - | - - - - - - - - | - - - - - - - - | - - - - - - - - | - - - - - - - - | D6 _ _ _ _ _ _ _", vel: .6}]}
   ]}
 ];
+
+/* ---------- the longer playlist: tunes from tools/fm-songs/songs.js, arranged to full length by its kit ----------
+   form: i5 a four-bar opening, A1 the plain tune, A2 full, A3 the second instrument over a thin bed, A4 full with an octave below, e the ending */
+if(typeof FMKit === "undefined"){ globalThis.FMKit = require("../tools/fm-songs/compose.js"); globalThis.FMSongs = require("../tools/fm-songs/songs.js"); }
+const LR = n => `Lamplight Readers · Level ${n}`, GAME = "Window Seat: My Working Holiday";
+[
+  ["green", 89.5, LR(3), "電鋼琴與鐘聲 · electric piano and bells", "i5 A1 A2 B2 C3 A4 B2 A3 e"],
+  ["dusk", 90.3, LR(2), "電鋼琴與鐘聲 · electric piano and bells", "i5 A1 B2 A2 C3 B4 A4 e"],
+  ["teashop", 91.3, LR(2), "木琴與走路貝斯 · marimba and walking bass", "i5 A1 A2 B2 C2 A3 B4 C3 A2 A4 e"],
+  ["ferry", 92.1, LR(2), "鋪底、木琴與電鋼琴 · pad, marimba and electric piano", "i5 A1 B2 A3 B4 A2 e"],
+  ["bridge", 94.1, LR(3), "搖擺電鋼琴與鐘聲 · swung electric piano and bells", "i5 A1 A2 B2 C3 A2 B4 C2 A4 e"],
+  ["oldlib", 95.1, LR(3), "鋪底、木琴與電鋼琴 · pad, marimba and electric piano", "i5 A1 A2 B2 A3 B4 A2 e"],
+  ["fado", 96.3, LR(4), "撥弦與鐘聲 · plucked strings and bells", "i5 A1 A2 B2 C3 A3 B4 C2 A4 e"],
+  ["foggy", 98.5, LR(4), "搖擺電鋼琴與鐘聲 · swung electric piano and bells", "i5 A1 A2 B2 C3 A2 B4 C2 A3 A4 e"],
+  ["harbor", 99.5, LR(4), "鋪底與鐘聲 · pad and bells", "i5 A1 B2 A2 C3 B4 A4 e"],
+  ["south", 100.5, GAME, "木琴與鐘聲 · marimba and bells", "i5 A1 A2 B2 C3 A2 B4 C2 A3 A4 e"],
+  ["campfire", 101.3, GAME, "撥弦、長笛與鐘聲 · plucked strings, flute and bells", "i5 A1 B2 A2 C3 B4 A4 e"],
+  ["midnight", 102.3, GAME, "鋪底與鐘聲 · pad and bells", "i5 A1 A2 B2 C3 A3 B4 A4 e"],
+  ["waltz", 103.3, "Window Seat: Departures", "三拍子的鐘聲與電鋼琴 · bells and electric piano in three", "i5 A1 A2 B2 A3 C2 B3 A2 C4 B2 A3 A4 e"],
+  ["sixmonths", 104.3, "Window Seat: Arrivals", "鐘聲與電鋼琴 · bells and electric piano", "i5 A1 A2 B2 C3 A3 B4 A4 e"],
+  ["homeward", 105.3, "Window Seat: Homeward", "鐘聲與電鋼琴 · bells and electric piano", "i5 A1 B2 A2 C3 B4 A4 e"],
+  ["woods", 106.3, "Kettlebrook", "長笛與鐘聲 · flute and bells", "i5 A1 B2 A3 B4 A2 e"],
+  ["garden", 107.5, "Kettlebrook", "三拍子的鐘聲與長笛 · bells and flute in three", "i5 A1 A2 B2 A3 C2 B3 A2 C4 B2 A3 A4 e"]
+].forEach(([id, fm, from, inst, form]) => { const s = FMSongs.S[id];
+  SONGS.push({id, n: s.n, z: s.z, inst, from, fm, bpm: s.bpm, swing: s.sw, sections: FMSongs.full(id, form, FMKit)}); });
+/* trims that bring every song to about the same loudness (-17.5 LUFS), measured from offline renders of the page, 2026-12-22 */
+const TRIM = {"lamplight": 0.78, "green": 1.01, "dusk": 1.07, "teashop": 0.92, "ferry": 1.29, "rain": 1.19, "bridge": 0.9, "oldlib": 1.27, "fado": 1.11, "clock": 0.93, "foggy": 0.91, "harbor": 1.11, "south": 0.9, "campfire": 1.22, "midnight": 1.14, "waltz": 1.12, "sixmonths": 1.12, "homeward": 1.11, "woods": 1.23, "garden": 1.07};
+SONGS.forEach(s => { s.gain = TRIM[s.id] || 1; });
+SONGS.sort((a, b) => a.fm - b.fm);   /* the list runs up the dial */
 if (typeof module !== "undefined") module.exports = {SONGS};
 
 </script>
@@ -304,7 +589,9 @@ const P = {
   bell: {mods:[{r:3.5,i:2.6,d:1.6}], a:.002, dec:2.6, sus:0, g:.10, lp:6000},
   bass: {mods:[{r:1,i:2.2,d:.22}], a:.005, dec:.9, sus:.35, g:.24, lp:900},
   pad:  {mods:[{r:2,i:.7,d:9}], a:.9, dec:4, sus:.8, g:.07, lp:2400, det:6},
-  mar:  {mods:[{r:4,i:2.4,d:.09}], a:.002, dec:.55, sus:0, g:.13, lp:4200}
+  mar:  {mods:[{r:4,i:2.4,d:.09}], a:.002, dec:.55, sus:0, g:.13, lp:4200},
+  flute:{mods:[{r:1,i:.6,d:2},{r:3,i:.2,d:1}], a:.05, dec:1.2, sus:.7, g:.075, lp:3800},
+  pluck:{mods:[{r:3,i:2,d:.12},{r:1,i:1,d:.3}], a:.002, dec:.45, sus:0, g:.11, lp:3000}
 };
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 let ctx = null, master, bus, an, songGain = null, keeper = null;
@@ -391,7 +678,7 @@ function start(i, at){
   if(i !== cur) history = history.filter(h => h !== i);
   cur = i; store.set("cur", cur);
   songGain = ctx.createGain(); songGain.connect(bus);
-  const s = song(); step = Math.min(s.steps, Math.max(0, Math.floor((at || 0) / s.sd)));
+  const s = song(); songGain.gain.value = s.gain || 1; step = Math.min(s.steps, Math.max(0, Math.floor((at || 0) / s.sd)));
   nextT = ctx.currentTime + (changed ? .35 : .08); t0 = nextT - step * s.sd; endAt = 0;
   if(step >= s.steps) endAt = nextT + Math.max(.3, s.dur - (at || 0));   /* resumed in the ring-out: finish it, don't add a second one */
   playing = true; clearInterval(timer); timer = setInterval(tick, 40); tick();
@@ -409,9 +696,12 @@ function pause(){
 }
 let pausedAt = 0;
 function toggle(){ if(playing) pause(); else start(cur, pausedAt); }
+let bag = [];
 function pickNext(dir){
   const n = SONGS.length;
-  if(mode === "shuffle" && dir > 0){ if(n < 2) return cur; let j; do{ j = Math.floor(Math.random()*n); }while(j === cur); return j; }
+  if(mode === "shuffle" && dir > 0){ if(n < 2) return cur;   /* a shuffled deck: every song once before any comes round again */
+    bag = bag.filter(k => k !== cur); if(!bag.length) bag = SONGS.map((_, k) => k).filter(k => k !== cur);
+    return bag.splice(Math.floor(Math.random()*bag.length), 1)[0]; }
   if(mode === "shuffle" && dir < 0){ while(history.length){ const h = history.pop(); if(h !== cur) return h; } }
   return (cur + dir + n) % n;
 }
@@ -497,7 +787,7 @@ try{ if("mediaSession" in navigator){
 } }catch(e){}
 
 $("#list").innerHTML = SONGS.map((s,i) => `<li><button class="st" data-i="${i}"><span class="fq">${s.fm.toFixed(1)}</span>
-  <span class="t"><b>${esc(s.n)} <span style="font-weight:400">${esc(s.z)}</span></b><small>${esc(s.inst)}</small></span><span class="d">${mmss(s.dur)}</span></button></li>`).join("");
+  <span class="t"><b>${esc(s.n)} <span style="font-weight:400;white-space:nowrap">${esc(s.z)}</span></b><small>${esc(s.from)}</small><small>${esc(s.inst.split(" · ")[0])}</small></span><span class="d">${mmss(s.dur)}</span></button></li>`).join("");
 $("#list").onclick = e => { const b = e.target.closest(".st"); if(!b) return; const i = +b.dataset.i;
   if(i === cur) return toggle(); history.push(cur); pausedAt = 0; start(i, 0); };
 $("#play").onclick = toggle;
