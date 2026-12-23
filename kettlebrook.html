@@ -355,7 +355,7 @@ body.nodmzh #main .fstep span.zh{display:none !important;}
   <radialGradient id="mkGlow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".6"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
 </defs></svg>
 <div id="title" role="dialog" aria-label="The Lost-and-Found of Kettlebrook">
-  <div class="kick">INKQUEST · A 5E CAMPAIGN · LEVELS 1–5</div>
+  <div class="kick"><a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>INKQUEST</a> · A 5E CAMPAIGN · LEVELS 1–5</div>
   <div class="stage"><canvas id="cv" width="320" height="180" aria-label="Kettlebrook: a river town with a brick bell tower whose five arches are empty, a bakery, an inn, stalls for the Pie Fair, and a crooked old mill over a dry riverbed with music notes rising from it. A goose in a scarf stands guard. A goblin with a bell on its head peeks out. 凱托溪鎮：紅磚鐘塔的五個拱門空蕩蕩，鎮上有麵包店、旅店和派餅市集的攤位。歪斜的舊磨坊旁是乾涸的河床，飄出一串音符。"></canvas></div>
   <h1>The Lost-and-Found<br>of Kettlebrook</h1>
   <div class="sub">凱托溪鎮的失物招領處</div>
@@ -6697,7 +6697,7 @@ function block(b, pi, bi){
   const key = pi + "-" + bi;
   switch(b.t){
   case "h": return `<h3 class="bh"${b.id ? ` id="${b.id}"` : ""}>${md(b.x)}</h3>`;
-  case "p": return `<div class="dm">${paras(b.x)}${b.zh ? `<div class="zh">${esc(b.zh)}</div>` : ""}</div>`;
+  case "p": return `<div class="dm">${paras(b.x)}${b.zh ? `<div class="zh">${esc(b.zh)}</div>` : ""}</div>`.replace('InkQuest English Coaching', '<a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>InkQuest English Coaching</a>');
   case "read": return `<div class="readbox"><div class="rbh"><span>${IC("scroll")}Read aloud <span class="zh">朗讀</span></span><span class="rbb"><button class="btn sm" data-act="readAloud" data-k="${key}">${IC("say")}Listen</button>${b.zh ? `<button class="btn sm" data-act="toggleZh" data-k="${key}" aria-pressed="false">中文${IC("down")}</button>` : ""}</span></div>
     <div class="rtx">${paras(b.x)}</div>${b.zh ? `<div class="rzh hide" id="zh-${key}">${b.zh.split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div>` : ""}</div>`;
   case "say": { const N = NPCS[b.who]; return `<div class="sayline"><span class="mdl" role="button" tabindex="0" data-link="npc:${b.who}" aria-label="${esc(N.name)}">${medal(b.who, N.name)}</span><span class="who"><span class="lnk" role="button" tabindex="0" data-link="npc:${b.who}">${esc(N.name)}</span></span><q>${md(b.x)}</q>${SAY(b.x)}${b.zh ? `<span class="zh sz tr">${esc(b.zh)}</span>` : ""}</div>`; }

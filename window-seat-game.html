@@ -2761,7 +2761,7 @@ function renderTitle(){
     <div class="btns">${has ? `<button class="btn soft" id="tCont"><span>${T("cont")}</span><small>${esc(sub)}</small></button>` : ""}
       <button class="btn${has ? " alt" : " soft"}" id="tNew">${T("start")}</button>
       <div class="row"><button class="chip" data-music>♪ ${T("music")}</button><button class="chip" id="tLang">${T("langBtn")}</button></div></div>
-    <p class="foot">© 2026 Wen-Hung Fang. All rights reserved.</p>`;
+    <p class="foot">© 2026 <a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>Wen-Hung Fang</a>. All rights reserved.</p>`;
   Room.cover($("#cover")); Music.ui();
   if(has) $("#tCont").onclick = ()=>{ S = load(); syncActs(S); enter(); };
   $("#tNew").onclick = ()=>{ const go = ()=>{ S = newGame(); openBlock(S); enter(); }; if(has) askConfirm(T("confirmNew"), go); else go(); };

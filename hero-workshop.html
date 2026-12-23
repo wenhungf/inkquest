@@ -242,7 +242,7 @@ main li .zh{display:block;} .badge{font-family:var(--f-body);}
   <div class="sub">英雄工坊・角色建立器</div>
   <button class="go" id="goBtn"><i data-ic="dice"></i><span>Start <small>開始</small></span></button>
   <div class="tap" id="coverMusic">TAP FOR MUSIC 點一下播放音樂</div>
-  <div class="cc">Made for InkQuest · includes material from the SRD 5.2.1 (CC-BY-4.0)</div>
+  <div class="cc">Made for <a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>InkQuest</a> · includes material from the SRD 5.2.1 (CC-BY-4.0)</div>
 </div>
 
 <header class="bar">
@@ -6876,7 +6876,7 @@ VIEWS.guide = ()=>{
       <div class="list">${list.map(s=>`<button class="li" data-spell="${esc(s.key)}"><span class="num">${s.l || "C"}</span><div class="main"><b>${esc(s.key)}</b> <span class="muted">${esc(s.info[0])}</span><span class="zh">${esc(s.info[2])}</span></div></button>`).join("")}</div>`;
     VIEW.after = ()=>{ $("#gcls").onchange = e=>{ VIEW.cls = e.target.value; render(); }; $("#glv").onchange = e=>{ VIEW.lv = e.target.value; render(); }; };
   } else {
-    body = `<div class="panel"><h3>Hero Workshop 英雄工坊</h3><p>A bilingual character builder for new players. Made for InkQuest English coaching.</p><p class="zh">為新手玩家設計的雙語角色建立器，InkQuest英文教學使用。</p>
+    body = `<div class="panel"><h3>Hero Workshop 英雄工坊</h3><p>A bilingual character builder for new players. Made for <a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>InkQuest</a> English coaching.</p><p class="zh">為新手玩家設計的雙語角色建立器，InkQuest英文教學使用。</p>
       <p style="font-size:14px">This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
       <p style="font-size:14px" class="muted">Compatible with fifth edition. Rules summaries, Chinese translations, music, and art are original to this tool. Summaries are simplified for learning; the SRD text in each spell's "Full rules" section is the official wording.</p>
       <p style="font-size:14px" class="muted">規則摘要、中文翻譯、音樂與美術皆為本工具原創。摘要為教學簡化版，法術的「完整規則原文」為官方 SRD 文字。</p></div>`;

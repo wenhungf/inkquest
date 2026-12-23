@@ -2031,7 +2031,7 @@ window.STR = {
         if (current) go(current, { keepScroll: true });
       };
       group(STR.journal, clr);
-      group(STR.about, el('p', 'ap-small', biB(STR.aboutText) + '<span class="ap-ver">v' + esc(VERSION) + '</span>'));
+      group(STR.about, el('p', 'ap-small', biB(STR.aboutText).replace(/InkQuest/g, '<a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>InkQuest</a>') + '<span class="ap-ver">v' + esc(VERSION) + '</span>'));
     });
   }
   function openHow() {

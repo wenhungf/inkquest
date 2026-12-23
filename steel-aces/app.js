@@ -143,7 +143,7 @@ const BUILD = 11; // bump with every published build, together with the cache na
 function applyLang() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant-TW' : 'en';
   $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
-  $('#about').textContent = t('about', { b: BUILD });
+  $('#about').innerHTML = t('about', { b: BUILD }).replace('InkQuest', '<a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>InkQuest</a>');
   $('#tLang').innerHTML = ICON.globe + (S.lang === 'zh' ? 'EN' : '中文');
   $('#tSet').innerHTML = ICON.gear + t('settings');
   syncToggles();
