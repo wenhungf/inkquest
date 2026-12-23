@@ -2025,7 +2025,7 @@ const Main = {
     const s = this.screen(`<h1>BAY <span>6</span></h1><h2>${I18N.cur === "zh" ? "六號機修棚　" : ""}${t("title.sub")}</h2><div class="col">
       ${cont ? `<button class="act pri" id="tCont"><b>${t("title.cont")}</b></button>` : ""}
       <button class="act ${cont ? "" : "pri"}" id="tNew"><b>${t("title.new")}</b></button>
-      <button class="act" id="tSet"><b>${t("title.settings")}</b></button></div><div class="fine">${t("title.fine")}</div>`);
+      <button class="act" id="tSet"><b>${t("title.settings")}</b></button></div><div class="fine">${t("title.fine")}<br>© 2026 <a href=https://inkquestenglish.com style=color:inherit;text-decoration:underline;text-decoration-thickness:1px>Wen-Hung Fang</a></div>`);
     const go = (fn) => () => { AudioSys.init(); AudioSys.volumes(); Sfx.play("select"); fn(); };
     if (cont) $("#tCont").onclick = go(() => this.resume());
     $("#tNew").onclick = go(() => this.start()); $("#tSet").onclick = go(() => this.settings());
