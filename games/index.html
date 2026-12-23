@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InkQuest Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free browser games for English learners, by InkQuest. 免費的英文遊戲，打開瀏覽器就能玩。">
+<meta property="og:title" content="InkQuest Games 遊戲">
+<meta property="og:description" content="免費，不用安裝，打開就能玩。">
+<meta property="og:image" content="https://inkquestenglish.com/home/og.jpg">
+<meta name="theme-color" content="#ffcf57">
+<link rel="icon" href="../home/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* InkQuest home. One idea: a magazine cover. Butter yellow page, one lettering colour (--lead), Hikaru as cover star. */
+:root{color-scheme:light;--ink:#1c1613;--soft:#5e544c;--line:#e4dccb;--butter:#ffcf57;--lead:#372e29;--mast:var(--lead);--paper:#fff;
+  --disp:Anton,'Noto Sans TC',Impact,sans-serif;--body:Figtree,'Noto Sans TC',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{background:var(--paper);scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{font:500 17px/1.5 var(--body);color:var(--ink);background:var(--paper);overflow-x:clip;font-synthesis:none;font-variant-numeric:lining-nums}
+html[lang^=zh] body{font-size:16.5px;line-height:1.75}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1;text-wrap:balance}
+h3{font-family:var(--body);font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+html[lang^=zh] :is(h1,h2,h3){font-weight:900;line-height:1.3;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
+h2{font-size:clamp(34px,4.6vw,56px)}html[lang^=zh] h2{font-size:clamp(31px,4.2vw,50px)}
+img{display:block;max-width:100%;height:auto}p{text-wrap:pretty}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--lead);outline-offset:3px;border-radius:4px}
+.w{max-width:1200px;margin:0 auto;padding:0 20px}
+section{padding:84px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border-radius:99px;background:var(--lead);color:#fff;font-weight:800;font-size:1.06em;text-decoration:none}
+.btn:hover{background:var(--ink)}
+.on-lead .btn{background:var(--butter);color:var(--ink)}.on-lead .btn:hover{background:#fff}
+@media(max-width:700px){section{padding-top:60px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--butter)}
+.bar .w{display:flex;align-items:center;gap:6px 22px;height:56px}
+.logo{font-weight:800;text-decoration:none;margin-right:auto;white-space:nowrap}.logo b{display:none;font:400 25px/1.2 var(--disp);color:var(--lead);text-transform:uppercase}.bar.up .logo b{display:block}.bar.up .logo span,.logo .s{display:none}
+.bar nav{display:flex;gap:22px}.bar nav a{text-decoration:none;font-weight:700;padding:10px 0;white-space:nowrap}.bar nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.lang{display:flex;border:2px solid var(--ink);border-radius:99px;overflow:hidden;flex:none}.lang button{padding:0 11px;height:34px;font-weight:800;font-size:15px}.lang [aria-pressed=true]{background:var(--ink);color:var(--butter)}
+.bar .btn{min-height:38px;padding:4px 16px;font-size:16px;white-space:nowrap}
+@media(max-width:860px){html{scroll-padding-top:104px}.bar .w{flex-wrap:wrap;height:auto;padding-top:9px;padding-bottom:0;gap:2px 10px}.bar nav{order:9;width:100%;justify-content:space-between;gap:10px}.bar nav a{font-size:16px;padding:8px 0 10px}.lang button{padding:0 9px}.bar .btn{padding:4px 13px}.logo .l{display:none}.bar:not(.up) .logo .s{display:block}}
+</style>
+<style>
+#shelf{padding-top:64px}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:8px 40px;flex-wrap:wrap}.sh p{max-width:34em;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:30px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}
+.cv{display:block;width:100%;background:var(--c);padding:13% 16%;margin-bottom:12px}.cv img{width:100%;box-shadow:0 6px 16px #1c161347;transition:transform .2s}.tile:hover img{transform:translateY(-5px)}
+.tile b{display:block;font-weight:800;font-size:19px}.tile small{display:block;font-size:15px;color:var(--soft);margin-top:3px}
+.tile u{display:inline-block;margin-top:8px;font-weight:800;font-size:15px;color:var(--lead);text-underline-offset:4px}
+.tile[aria-expanded=true] u{background:var(--lead);color:#fff;text-decoration:none;padding:2px 12px;border-radius:99px}
+.pane{margin-top:14px;border-top:5px solid var(--c);padding-top:20px;display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:20px 44px;scroll-margin-top:70px}
+.pane h3{font-size:30px}.pane .lvl{font-weight:800;margin:4px 0 10px}
+.cov{display:grid;grid-template-columns:repeat(5,1fr);gap:26px 20px}
+.cov a{text-decoration:none;line-height:1.25}.cov img{width:100%;border-radius:4px;box-shadow:0 4px 14px #1c16133d;transition:transform .2s}.cov a:hover img{transform:translateY(-5px)}.cov b{display:block;margin-top:10px;font-weight:800;font-size:17px}.cov i{font-style:normal;font-weight:700;color:var(--lead);font-size:15px}.cov p{font-size:15.5px;color:var(--soft);margin-top:3px;line-height:1.35}
+html[lang^=zh] .cov :is(b,p){font-size:15px;line-height:1.5}
+@media(max-width:940px){.tiles{grid-template-columns:repeat(3,1fr);gap:16px 14px;margin-top:22px}.tile b{font-size:17px}.tile small{display:none}.tile u{font-size:14px;margin-top:4px}.pane{grid-template-columns:minmax(0,1fr);scroll-margin-top:110px}.pane h3{font-size:26px}.cov{gap:18px 12px}}
+@media(max-width:700px){.cov{grid-template-columns:repeat(3,1fr)}.cov p{display:none}.cov b{font-size:14.5px}html[lang^=zh] .cov b{font-size:14px}.cov i{font-size:13.5px}html[lang^=zh] .tile b{font-size:16px}}
+</style>
+<style>footer{background:var(--ink);color:#ddd3c8;padding:34px 0 44px;font-size:16px}footer .w{display:flex;justify-content:space-between;gap:16px 48px;flex-wrap:wrap}footer b{color:#fff}footer p+p{margin-top:4px}</style>
+<style>
+.bar{position:static}.bar .logo b{display:block}.bar .w{flex-wrap:nowrap;padding-top:0;height:60px}
+.top{background:var(--butter);padding:14px 0 34px}.top h1{font-size:clamp(46px,9vw,104px);line-height:1.02;color:var(--lead)}html[lang^=zh] .top h1{font-size:clamp(40px,7.4vw,84px);line-height:1.2}.top p{max-width:36em;margin-top:12px}
+.cov{padding-top:36px;padding-bottom:56px;gap:34px 24px}.cov p{display:block!important}.cov b{font-size:18px}
+footer a{color:#fff;font-weight:700}
+@media(max-width:940px){.cov{grid-template-columns:repeat(3,1fr);gap:28px 18px}}@media(max-width:700px){.cov{grid-template-columns:1fr 1fr;gap:26px 16px;padding-top:26px}.cov b,html[lang^=zh] .cov b{font-size:16.5px}.cov i{font-size:15px}.cov p,html[lang^=zh] .cov p{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="w"><a class="logo" href="../"><b>InkQuest</b></a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="zh">中文</button></div></div></header>
+<main><div class="top"><div class="w"><h1 id="h"></h1><p id="say"></p></div></div><div class="w cov" id="cov"></div></main>
+<footer><div class="w"><p><a href="../#shelf" id="more"></a></p><p>© 2026 Wen-Hung Fang</p></div></footer>
+<script>
+/* Everything the home page lists. Text is [English, 中文].
+   To add a book, issue or game: add an item, then put its id first in its section's list.
+   The first id in a section is the cover that shows on the closed shelf. */
+const LENS = 'https://lens.inkquestenglish.com/issue-0', STUDIO = 'https://studio.inkquestenglish.com/issue-0';
+const ITEMS = {
+  ws1: {t:['Window Seat: Home','窗邊英文 第一冊'], lv:'A1', href:'window-seat.html', v:'read', d:['Ten short lessons from Mia’s ordinary days in Taipei.','Mia在台北的日常，十篇短課文。']},
+  ws2: {t:['Window Seat: Departures','窗邊英文 第二冊'], lv:'A2', href:'window-seat-departures.html', v:'read', d:['A postcard, a savings plan and a long flight to London.','一張明信片、一份存錢計畫，然後飛往倫敦。']},
+  ws3: {t:['Window Seat: Arrivals','窗邊英文 第三冊'], lv:'B1', href:'window-seat-arrivals.html', v:'read', d:['A top bunk, forty CVs and a first job in London.','睡上鋪、投四十份履歷，在倫敦找到第一份工作。']},
+  ws4: {t:['Window Seat: Homeward','窗邊英文 第四冊'], lv:'B2', href:'window-seat-homeward.html', v:'read', d:['Her last six months abroad, and the way home.','在國外的最後半年，還有回家的路。']},
+  holiday: {t:['My Working Holiday','窗框裡的英倫夢'], lv:'A1–A2', href:'window-seat-game.html', v:'play', d:['Plan Mia’s days, work her shifts and save up for London.','幫Mia排行程、打工、存錢去倫敦。']},
+  ll1: {t:['Lamplight Readers, Level 1','燈下小書 第一級'], lv:'A1', href:'lamplight-1.html', v:'read', d:['Ten very short stories, one with a haunted night market.','十篇很短的故事，其中一篇是鬧鬼的夜市。']},
+  ll2: {t:['Lamplight Readers, Level 2','燈下小書 第二級'], lv:'A2', href:'lamplight-2.html', v:'read', d:['A tea-shop detective, and O. Henry retold.','飲料店裡的偵探，還有改寫的歐亨利。']},
+  ll3: {t:['Lamplight Readers, Level 3','燈下小書 第三級'], lv:'B1', href:'lamplight-3.html', v:'read', d:['An old radio starts to speak as a bridge turns.','大港橋轉動的時候，老收音機說話了。']},
+  ll4: {t:['Lamplight Readers, Level 4','燈下小書 第四級'], lv:'B2', href:'lamplight-4.html', v:'read', d:['A voice from 1986, a retired teacher and a dungeon.','來自1986年的聲音，和一位帶團打地城的退休老師。']},
+  radio: {t:['Lamplight Radio','燈下收音機'], lv:['Music','音樂'], href:'lamplight-radio.html', v:'listen', d:['Original music to read by.','陪妳看書的原創音樂。']},
+  reader: {t:['Lamplight Reader','燈下書房'], lv:'EPUB, PDF', href:'reader/', v:'open', d:['Open your own ebooks here, vertical Chinese included.','打開自己的電子書，中文直排也可以。']},
+  lens8: {t:['A Little Something','犒賞自己一下'], lv:'B1–B2', href:LENS+'8/', v:'read', d:['LENS 08. Why small treats feel so good.','LENS第八期，聊小確幸。']},
+  lens7: {t:['In a Word','一葉知秋'], lv:'B1–B2', href:LENS+'7/', v:'read', d:['LENS 07. Six years of words of the year.','LENS第七期，聊六年來的年度代表字。']},
+  lens6: {t:['Phone Down','放下手機'], lv:'B1–B2', href:LENS+'6/', v:'read', d:['LENS 06. What Taiwan does on its day off.','LENS第六期，聊台灣人放假都在做什麼。']},
+  lens5: {t:['What’s on Grandpa’s Plate?','爺爺的盤子裡有什麼？'], lv:'B1–B2', href:LENS+'5/', v:'read', d:['LENS 05. Teeth, soft food and getting older.','LENS第五期，聊牙齒和長輩的飲食。']},
+  lens4: {t:['Love, with Dragons','有龍的愛情'], lv:'B1–B2', href:LENS+'4/', v:'read', d:['LENS 04. Why romantasy sells.','LENS第四期，聊浪漫奇幻為什麼這麼紅。']},
+  lens3: {t:['Reading the Stars','看星星的人'], lv:'B1–B2', href:LENS+'3/', v:'read', d:['LENS 03. Fortune sticks, star signs and tarot.','LENS第三期，聊求籤、星座和塔羅。']},
+  lens2: {t:['The House That Shrank','縮水的房子'], lv:'B1–B2', href:LENS+'2/', v:'read', d:['LENS 02. When home prices fall.','LENS第二期，聊房價下跌。']},
+  lens1: {t:['How Young Is Too Young?','幾歲才算太小？'], lv:'B1–B2', href:LENS+'1/', v:'read', d:['LENS 01. K-pop and its teenage idols.','LENS第一期，聊K-pop的未成年偶像。']},
+  studio5: {t:['Your Move. Their Phone.','妳出招，對方的手機跟著動'], lv:'EN + 中文', href:STUDIO+'5/', v:'read', d:['STUDIO 05. Making games to play with a friend.','STUDIO第五期，做可以跟朋友對戰的遊戲。']},
+  studio4: {t:['Three Buttons. One Platypus.','三顆按鈕，一隻鴨嘴獸'], lv:'EN + 中文', href:STUDIO+'4/', v:'read', d:['STUDIO 04. A pet app built for one student.','STUDIO第四期，為一位學生做的寵物app。']},
+  studio3: {t:['A Cat Has Nine Styles','一隻貓有九種造型'], lv:'EN + 中文', href:STUDIO+'3/', v:'read', d:['STUDIO 03. One cat fight, nine art styles.','STUDIO第三期，同一場貓咪打架，九種畫風。']},
+  studio2: {t:['Play First. English Rides Along.','先玩，英文只是搭便車'], lv:'EN + 中文', href:STUDIO+'2/', v:'read', d:['STUDIO 02. Making web games for learners.','STUDIO第二期，做給學生玩的網頁遊戲。']},
+  studio1: {t:['Your Site, but Make It You','妳的網站，就該有妳的樣子'], lv:'EN + 中文', href:STUDIO+'1/', v:'read', d:['STUDIO 01. A first website, with a starter kit.','STUDIO第一期，第一個網站，附入門工具包。']},
+  platypus: {t:['My Platypus','我的鴨嘴獸'], lv:'A1–A2', href:'platypus/', v:'play', d:['Hatch a small pet and find out what it grows into.','孵一隻小寵物，看看他會長成什麼樣子。']},
+  hero: {t:['Hero Workshop','英雄工坊'], lv:'EN + 中文', href:'hero-workshop.html', v:'play', d:['Build a hero for your first D&D game.','為第一場龍與地下城創造角色。']},
+  oracle: {t:['The Kettlebrook Oracle','凱托溪神諭卡'], lv:'EN + 中文', href:'oracle/', v:'play', d:['Ask a question, then draw from 36 cards.','問一個問題，從36張牌裡抽牌。']},
+  villainess: {t:['The Villainess Has Read the Book','反派千金讀過原著'], lv:'B1+', href:'villainess.html', v:'play', d:['Wake up as the villain of a romance novel. Survive it.','醒來變成言情小說裡的反派，想辦法活下去。']},
+  keep: {t:['Keep Out','結界'], lv:'A2–B1', href:'keep-out.html', v:'play', d:['An immortal master rents a cheap rooftop room in Taipei.','修仙高手在台北租了一間便宜的頂樓加蓋。']},
+  clock: {t:['Clock Out','躺平冒險團'], lv:'EN + 中文', href:'clock-out.html', v:'play', d:['Draw cards, let the team fight, leave work on time.','抽卡就好，打怪交給夥伴，準時下班。']},
+  villain: {t:['Villain Supplies','反派補給站'], lv:'EN + 中文', href:'villain-supplies/', v:'play', d:['Run a shop for supervillains. Solo or online.','開店賣裝備給大反派，單人或連線都能玩。']},
+  tussle: {t:['Tin Toy Tussle','鐵皮大亂鬥'], lv:'EN + 中文', href:'tin-toy-tussle/', v:'play', d:['Program a toy robot, then watch it go wrong.','幫玩具機器人排好動作，再看它出包。']},
+  aces: {t:['Steel Aces','鋼鐵王牌'], lv:'EN + 中文', href:'steel-aces/', v:'play', d:['A quick card battle of tanks, jets and sports cars.','戰車、戰機、跑車，快節奏的比大小卡牌。']},
+  journal: {t:['Journal Reader','期刊論文導讀'], lv:'C1–C2', href:'pro/journal-reader.html', v:'try', d:['One research paper with notes, translation and whiteboard lessons.','一篇研究論文，附註解、中譯和白板講解。']},
+  presentation: {t:['Presentation Prep','英文簡報準備'], lv:'B2–C1', href:'pro/presentation-prep.html', v:'try', d:['A six-slide talk with notes, a timer and likely questions.','六張投影片的簡報，附講稿、計時器和可能的提問。']},
+  interview: {t:['Interview Prep','英文面試準備'], lv:'A2–B2', href:'pro/interview-prep.html', v:'try', d:['Likely questions, sample answers and a timed drill.','常見問題、範例回答和計時練習。']},
+  interpreting: {t:['Interpreting Prep','口譯練習'], lv:'C1–C2', href:'pro/interpreting-prep.html', v:'try', d:['A technical course to interpret, one line at a time.','一門技術課程，一句一句練逐步口譯。']},
+};
+const SECTIONS = [
+  {id:'window-seat', ink:'#a9d6d2', name:['Window Seat','窗邊英文'], kind:['Textbooks','課本'], n:['4 books, 1 game','四冊＋遊戲'], lv:'A1–B2',
+   say:['Four textbooks about Mia, who works in a Taipei department store and wants a year in London. The books follow her there and home again.','四本課本，主角是在台北百貨公司上班的Mia。她想去倫敦待一年，課本就跟著她出發，再跟著她回家。'], items:['ws1','ws2','ws3','ws4','holiday']},
+  {id:'lamplight', ink:'#f7b56e', name:['Lamplight','燈下小書'], kind:['Graded readers','分級讀本'], n:['4 books, 2 apps','四本＋兩個app'], lv:'A1–B2',
+   say:['Ten stories at each level, short enough to finish before bed. Put the radio on while you read, or open an ebook of your own.','每一級十篇故事，睡前就能看完一篇。看書時可以開收音機當背景音樂，也可以打開自己的電子書。'], items:['ll1','ll2','ll3','ll4','radio','reader']},
+  {id:'lens', ink:'#bcd9a2', name:['LENS','LENS'], kind:['Topics magazine','時事雜誌'], n:['8 issues','八期'], lv:'B1–B2',
+   say:['One topic per issue, told in short pages and big pictures. Every issue ends with questions to argue about.','一期一個主題，文字短、圖很大。最後一頁都有幾個可以好好聊的問題。'], items:['lens8','lens7','lens6','lens5','lens4','lens3','lens2','lens1']},
+  {id:'studio', ink:'#f9bfa4', name:['STUDIO','STUDIO'], kind:['Web-craft magazine','網頁創作雜誌'], n:['5 issues','五期'], lv:'EN + 中文',
+   say:['How I build these books and games with AI, written for teachers who want to make their own.','我怎麼用AI做出這些書和遊戲，寫給也想自己動手做的老師。'], items:['studio5','studio4','studio3','studio2','studio1']},
+  {id:'games', ink:'#e3d3b4', name:['Games','遊戲'], kind:['Play in the browser','打開就能玩'], n:['10 games','十款'], lv:['All levels','各種程度'],
+   say:['Free, nothing to install. The first five have a story to read in English. The rest are bilingual, and good for a break.','免費，不用安裝。前五款有英文故事可以讀，其他的有中英文介面，休息時玩剛好。'], items:['platypus','holiday','villainess','keep','hero','oracle','clock','villain','tussle','aces']},
+  {id:'pro', ink:'#ffe07a', name:['Work & research','專業英文'], kind:['Sample tools','範例工具'], n:['4 samples','四個範例'], lv:'A2–C2',
+   say:['I make tools like these for one student with one deadline. These copies have the personal details taken out.','這些工具都是為一位學生的一件大事做的，這裡放的是拿掉個人資料的版本。'], items:['journal','presentation','interview','interpreting']},
+];
+const LEVELS = [
+  {id:'a', cefr:'A1–A2', name:['Starting out','剛開始'], who:[
+    {pg:2, q:['My working holiday starts soon, and I still order by pointing.','快去打工度假了，點餐還是只會用手指。'], h:['Pack with Mia','跟Mia一起收行李'], b:['Mia is getting ready for London too. Read how she does it, then plan her days yourself in the game. In class we rehearse the calls and first conversations you’ll have.','Mia也正在準備去倫敦。先看她怎麼準備，再到遊戲裡幫她排行程。上課時，我們就先演練妳出國後會遇到的電話和對話。'], items:['ws2','holiday','ll1'], goal:'Working holiday'},
+    {pg:3, q:['I learned it at school. It’s all gone now.','以前在學校學過，現在全還給老師了。'], h:['Start with one small story','從一篇小故事開始'], b:['Ten short lessons about alarm clocks, cats and umbrellas bring back more than you’d expect. The platypus is for the five minutes before the bus comes.','鬧鐘、貓、雨傘，十篇短課文會幫妳想起不少東西。等公車的那五分鐘，可以陪陪鴨嘴獸。'], items:['ws1','ll1','platypus'], goal:'Starting again'},
+    {pg:4, q:['I want to travel without a translation app in my hand.','想出國玩，不想再全程靠翻譯app。'], h:['Act it out first','先在課堂上演一遍'], b:['The front desk, the wrong train, the menu with no pictures: we play each scene in class before you meet it on the road. Building a hero is good practice for speaking as someone braver.','飯店櫃檯、坐錯車、沒有圖片的菜單，我們先在課堂上演過一遍。創造一個英雄角色，練習用更大膽的自己說話。'], items:['ws2','ll2','hero'], goal:'Travel'},
+  ]},
+  {id:'b', cefr:'B1–B2', name:['Getting by','可以溝通'], who:[
+    {pg:5, q:['I can write the email. In the meeting I go quiet.','email我會寫，一開會就安靜了。'], h:['Practice having an opinion','練習說出自己的看法'], b:['LENS asks questions with no correct answer. We talk them through until giving your view feels normal, then work on the sentences you need on Monday.','LENS的問題都沒有標準答案。我們一題一題聊，聊到妳習慣說出自己的看法，再來準備星期一開會要用的句子。'], items:['lens8','villainess','lens7'], goal:'Meetings at work'},
+    {pg:6, q:['I understand most of it. I just have nobody to talk to.','大部分都聽得懂，只是沒有人可以講。'], h:['Bring me something to talk about','帶個話題來聊'], b:['Read an issue, play an episode or draw a card, then come and tell me about it. Most of the hour is you talking.','看一期雜誌、玩一集遊戲，或抽一張牌，再來跟我說。一個小時裡，大部分時間都是妳在講。'], items:['lens4','villainess','oracle'], goal:'Conversation'},
+    {pg:7, q:['I have a job interview in English.','快要用英文面試了。'], h:['Rehearse before the day','面試前先彩排'], b:['We list what they’re likely to ask, build answers from things that really happened to you, and run mock interviews until your voice settles.','先列出面試官可能會問什麼，用妳真實的經歷準備回答，再反覆模擬面試，練到聲音不抖為止。'], items:['interview','ws3','lens6'], goal:'Job interview'},
+  ]},
+  {id:'c', cefr:'C1–C2', name:['Going deep','進階專業'], who:[
+    {pg:8, q:['I have a thesis to write, and every paper is in English.','要寫論文，文獻全是英文。'], h:['Read one paper properly','先好好讀懂一篇'], b:['We take a paper apart: the method, the tables, the sentence the authors hoped you’d skip. Then you present it and I ask the awkward questions.','我們把一篇論文拆開來看：研究方法、表格，還有作者希望妳跳過的那一句。接著換妳報告，我來問刁鑽的問題。'], items:['journal','presentation','lens5'], goal:'Thesis and papers'},
+    {pg:9, q:['My boss asked me to interpret, and I’ve never done it before.','老闆要我幫忙口譯，可是我從來沒做過。'], h:['Walk in prepared','有準備再上場'], b:['Tell me who’s coming and what they’ll talk about. We build a word list together, then I play the visitor and stop every sentence or two for you to interpret. We also practice asking people to slow down or say it again.','先告訴我誰要來、會談些什麼。我們一起整理詞彙表，再由我扮演訪客，每講一兩句就停下來讓妳翻。怎麼請對方講慢一點、再說一次，也會一起練。'], items:['interpreting','presentation','lens8'], goal:'Interpreting at work'},
+    {pg:10, q:['I teach English, and I want to build my own materials.','我也教英文，想自己做教材。'], h:['See how these were made','看看這些東西怎麼做出來的'], b:['STUDIO takes the games and sites apart, including the versions that failed. Start with the issue closest to what you want to make.','STUDIO把這些遊戲和網站拆開來講，做失敗的版本也在裡面。挑一期最接近妳想做的東西開始看。'], items:['studio1','studio2','studio4'], goal:'Making materials'},
+  ]},
+];
+const GROUPS = [
+  {id:'tea', art:'tea', ink:'#bcd9a2', t:['Tea in English','茶の英語課'], d:['Taiwan tea with real leaves and a tea teacher beside me. Online, one-on-one.','有真的茶葉，還有一位茶老師跟我一起上課。線上，一對一。']},
+  {id:'lens-group', art:'lens', ink:'#a9d6d2', t:['LENS reading group','LENS讀書會'], d:['One issue a month and one live conversation about it, for up to six people.','每個月讀一期、線上聊一次，最多六個人。']},
+  {id:'dnd', art:'die', ink:'#f7b56e', t:['Cozy D&D table','Cozy龍與地下城'], d:['A river town, stolen bells and very little fighting. Four players.','河邊小鎮、被偷走的鐘，幾乎不用打鬥。四位玩家。']},
+  {id:'romantasy', art:'rose', ink:'#f9bfa4', t:['Romantasy book club','浪漫奇幻讀書會'], d:['Dragons, slow burns and strong opinions about both.','聊龍、聊日久生情，歡迎偏心。']},
+  {id:'litrpg', art:'sword', ink:'#e3d3b4', t:['LitRPG book club','LitRPG讀書會'], d:['Novels where the hero can see her own stats.','主角看得到自己能力值的那種小說。']},
+  {id:'board', art:'meeple', ink:'#ffe07a', t:['Board games in English','英文桌遊聚會'], d:['One table in Kaohsiung. I bring the games and explain the rules.','高雄實體聚會，遊戲我帶，規則我教。']},
+];
+const VIDEOS = [
+  {id:'oCPI1zTAZP8', len:'18:19', t:['A Night Under the Trees','樹下的一夜'], d:['Camping at Jiangjunshan, Kaohsiung','高雄將軍山露營']},
+  {id:'cux6Ikqao6Y', len:'9:02', t:['A Quiet Day by Myself','一個人的安靜午後'], d:['A picnic in a Kaohsiung park','高雄公園野餐']},
+  {id:'vbAoONFgR68', len:'13:38', t:['A Walk in the Park with Moni','和Moni逛公園'], d:['Aozidi Park, Kaohsiung','高雄凹子底公園']},
+];
+const VERB = {read:['Read','閱讀'], play:['Play','玩玩看'], listen:['Listen','聽聽看'], open:['Open','打開'], try:['Try','試用']};
+
+let LANG = 'en'; const L = v => Array.isArray(v) ? v[LANG === 'zh' ? 1 : 0] : v, $ = s => document.querySelector(s), G = SECTIONS.find(s => s.id === 'games');
+function draw() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hant-TW' : 'en';
+  $('#h').textContent = L(['Pick a game','挑一款來玩']); $('#say').textContent = L(G.say); $('#more').textContent = L(['See the books and magazines too','書和雜誌也在這裡']);
+  $('#cov').innerHTML = G.items.map((id, i) => { const x = ITEMS[id]; return `<a href="../${x.href}"><img src="../home/covers/${id}.webp" width="408" height="588" alt=""${i > 5 ? ' loading="lazy"' : ''}><b>${L(x.t)}</b><i>${L(x.lv)}</i><p>${L(x.d)}</p></a>`; }).join('');
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { LANG = b.dataset.l; try { localStorage.setItem('inkquest-lang', LANG); } catch (_) {} draw(); } });
+try { LANG = localStorage.getItem('inkquest-lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'en'); } catch (_) {}
+draw();
+</script>
+</body></html>

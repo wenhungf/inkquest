@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="/move.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Lamplight Reader</title>
@@ -1050,7 +1050,7 @@ async function boot(){
 
 /* ---------- install as an app ---------- */
 const IS_PWA = 'yes' === 'yes';
-const SITE = 'https://wenhungf.github.io/inkquest/reader/';
+const SITE = 'https://inkquestenglish.com/reader/';
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installEvt = null;
