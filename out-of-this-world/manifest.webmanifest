@@ -1,0 +1,39 @@
+{
+ "name": "Out of This World 浪跡異世界",
+ "short_name": "浪跡異世界",
+ "description": "An illustrated novel in English and Chinese, with music.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#1a1f4d",
+ "theme_color": "#1a1f4d",
+ "lang": "zh-Hant-TW",
+ "icons": [
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Out of This World</title>
+<meta name="description" content="An illustrated novel in English and Chinese, with music. Three college friends go camping for a weekend and annoy a god.">
+<meta name="claude:search" content="Out of This World, an illustrated novel with music for iPhone, iPad and laptop. Three Taiwanese college friends go camping and a small, cheerful god sends them to another world. Read it in English, in Chinese, or with both together, tap a paragraph to see the other language, and tap a dotted word for its meaning. Flat, glowing night-forest pictures.">
+<meta name="theme-color" content="#1a1f4d">
+<meta name="robots" content="noindex"><!-- take this line out when the book opens to everyone -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" type="image/png" href="icons/192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="浪跡異世界">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-light="cover">
+<header id="bar" hidden>
+  <button id="toList" class="ic" aria-label="Contents"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <p id="where"></p>
+  <button id="lang" class="ic txt"></button>
+  <button id="tune" class="ic" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+  <button id="look" class="ic txt" aria-expanded="false">Aa</button>
+  <i id="line"></i>
+</header>
+<main id="main"></main>
+<aside id="word" role="status" aria-live="polite" hidden></aside>
+<div id="shade" hidden></div>
+<section id="panel" role="dialog" aria-modal="true" tabindex="-1" hidden></section>
+<noscript>This book needs JavaScript.</noscript>
+<script src="book.js"></script>
+<script src="reader.js"></script>
+</body>
+</html>
