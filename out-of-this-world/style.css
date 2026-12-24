@@ -56,7 +56,7 @@ img{display:block;max-width:100%}
 .p p{margin:0}.p[lang=zh] p:first-child,.p .zh{line-height:1.92;font-size:.98em;font-family:var(--ui)}
 .p .other{margin:.35em 0 .3em;padding:.55em .85em;background:var(--tint);border-radius:12px;font-size:.93em;animation:in .25s}.p em{font-style:italic}.zh em{font-style:normal}
 .first::first-letter{font:400 3.35em/.78 var(--title);float:left;padding:.09em .1em 0 0;color:var(--mark)}
-.w{display:inline;padding:0;font:inherit;text-align:inherit;text-decoration:underline dotted var(--mark) 1.5px;text-underline-offset:.24em}
+.w{cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:underline dotted var(--mark) 1.5px;text-underline-offset:.24em}
 .brk{display:block;margin:38px auto;width:74px;height:22px;color:var(--mark)}
 figure{margin:28px auto;max-width:60rem}figure img{width:100%;height:auto;background:var(--tint)}
 @media(min-width:1010px){figure img{border-radius:20px}figure{margin:40px auto}}
