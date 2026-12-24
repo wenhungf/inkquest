@@ -56,7 +56,7 @@ function cover(keep = 0) {
   Music.play(BOOK.coverMusic); document.title = T(BOOK.title); scrollTo(0, keep);
 }
 const other = () => S.lang === 'en' ? 'zh' : 'en', code = l => l === 'zh' ? 'zh' : 'en';
-function paraHTML(p, i) { const c = open, l = S.lang, o = other(), first = i === c.first ? ' class="first"' : '';
+function paraHTML(p, i) { const c = open, l = S.lang, o = other(), first = i === c.first && p.en.length > 130 ? ' class="first"' : '';
   return `<div class="p" id="p${i}" data-i="${i}" lang="${l}"><p${l === 'en' ? first : ''}>${rich(p[l], l === 'en')}</p>${S.both || c.shown.has(i) ? `<p class="other ${o}" lang="${code(o)}">${rich(p[o], o === 'en')}</p>` : ''}</div>`; }
 function story(c, at) {
   open = c; c.shown ??= new Set(); document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant-TW' : 'en'; c.paras = c.items.filter(x => x.en && !x.pic); c.first = 0; let i = 0; $('#bar').hidden = false; $('#bar').classList.remove('up');
