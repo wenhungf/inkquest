@@ -219,14 +219,16 @@ function cue(i, at, play){
   loops();
   if(play){ playing = true;
     try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
-    const p = A.play(); if(p && p.catch) p.catch(e => { if(e.name === "AbortError") return; playing = false; ui(); media();
-      if(e.name === "NotAllowedError") toast("Tap ▶ again. 再按一次播放。"); }); }
+    const p = A.play(); if(p && p.catch) p.catch(e => { if(e.name === "AbortError") return; if(e.name !== "NotAllowedError") return lost();
+      playing = false; ui(); media(); toast("Tap ▶ again. 再按一次播放。"); }); }
   ui(); media();
 }
 A.addEventListener("loadedmetadata", () => { if(pend !== null && loaded === band()){ A.currentTime = pend; pend = null; } media(); });
 A.addEventListener("play", () => { if(!playing){ playing = true; ui(); media(); } });
 A.addEventListener("pause", () => { if(A.ended || !playing) return; playing = false; if(document.hidden) stale = true; ui(); media(); });   /* a call, headphones out, the lock screen */
-A.addEventListener("error", () => { if(!playing) return; pend = T(); playing = false; ui(); media(); toast("Can’t reach the station. Check your connection. 收不到這個電台，請檢查網路。"); });
+/* no signal and the band isn't saved. iPhones refuse play() before the error event arrives, Chrome sends the event first: whichever comes first shows the message */
+A.addEventListener("error", lost);
+function lost(){ if(!playing) return; pend = T(); playing = false; ui(); media(); toast("Can’t reach the station. Check your connection. 收不到這個電台，請檢查網路。"); }
 A.addEventListener("ended", () => { playing = false; cue(LIST[band()][0], 0, false); });   /* only in SEQ: the band has played through */
 ["timeupdate", "seeked"].forEach(t => A.addEventListener(t, tick));
 /* Runs in the background too, since the sound never stops. In SEQ and ALL the tape simply runs on; SHUF and ONE jump in the gap between songs. */

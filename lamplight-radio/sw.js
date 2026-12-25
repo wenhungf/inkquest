@@ -1,5 +1,5 @@
 /* Lamplight Radio service worker: the app opens with no signal, and saved bands play from the device. build.py fills in the version. */
-const V = 'lr-shell-436ff0f8', FONT = 'lr-font', VAULT = 'lr-audio';   // VAULT is filled by the page's Save buttons
+const V = 'lr-shell-e9127ac4', FONT = 'lr-font', VAULT = 'lr-audio';   // VAULT is filled by the page's Save buttons
 const SHELL = ["./", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 // other apps on this site keep their own caches: only touch ours
