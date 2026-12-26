@@ -1,0 +1,14 @@
+/* The Leisure Project's colors, laid over Out of This World's style.css: warm soy-milk cream, sea teal, the red of the stools */
+:root{--gold:#ffd592;--coral:#e2604a}
+body,body[data-light=dawn]{--bg:#fdeedb;--ink:#33272c;--soft:#7a6058;--tint:#f8dcbb;--mark:#b8442e}
+body[data-light=day]{--bg:#f7f7ee;--ink:#23323a;--soft:#5a6c70;--tint:#dfece6;--mark:#a83f2a}
+body[data-light=dusk]{--bg:#fdebe2;--ink:#37283a;--soft:#7c6070;--tint:#f6d5ca;--mark:#a93e3a}
+body[data-light=night]{--bg:#12303f;--ink:#e9f1ee;--soft:#a3bfc4;--tint:#1f4455;--mark:#ffc08f}
+body[data-light=cover]{--bg:#17566b;--ink:#fdf6ea;--soft:#c3dcdc;--tint:#22687c;--mark:#ffc08f}
+body[data-page=dark]:not([data-light=cover]){--bg:#10252f;--ink:#e6eeeb;--soft:#9db7bc;--tint:#1c3a47;--mark:#ffc08f}
+.cover picture::after{background:linear-gradient(#17566b 6%,#17566bcc 23%,#17566b00 34%)}
+.cover h1{color:#fff8ea;text-shadow:0 4px 0 #0f3f50}
+.cover .by{color:#f4ebdf}
+.cover .go{background:linear-gradient(#0c2c3a00,#0c2c3acc 55%,#0c2c3af2)}
+.cta{color:#33272c}.seg [aria-pressed=true]{color:#17404f}
+@media(min-width:560px) and (min-aspect-ratio:1/1){.cover .go{background:none}}
