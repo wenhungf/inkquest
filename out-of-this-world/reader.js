@@ -1,16 +1,16 @@
-/* Out of This World: the reader. BOOK comes from book.js; each chapter file calls BOOK.add(chapter) when it loads. */
+/* The novel reader, shared by Out of This World and The Leisure Project (leisure-project/build.py copies it). BOOK comes from book.js; each chapter file calls BOOK.add(chapter) when it loads. */
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const UI = {
   en: { listen: 'Read with music', quiet: 'Read quietly', on: 'Keep reading', list: 'Contents', chapter: n => `Chapter ${n}`, settings: 'Settings', lang: 'Language', both: 'Both', size: 'Text size', sizes: ['Small', 'Medium', 'Large'], page: 'Page color', pages: ['Follow the story', 'Light', 'Dark'], done: 'Done', next: 'Next chapter', cover: 'Back to the cover', tbc: 'To be continued', music: 'Music', swap: 'Read in Chinese', fail: "This chapter didn't load. Check your connection and try again.", again: 'Try again',
     whole: 'Show the paragraph in Chinese', help: 'Word help', helps: ['More', 'Less', 'None'], app: 'Read it full screen', get: 'Install the app', ios: 'Open this page in Safari, tap Share, then Add to Home Screen. The book gets its own icon, opens without the browser, and works offline.', pc: 'Open the browser menu and choose Install app (or Add to Home screen). The book gets its own icon, opens without the browser, and works offline.',
     map: 'The map', new: 'new places', found: (n, m) => `${n} of ${m} places found`, none: 'Nothing here yet. Places light up as you read.', notes: 'Notes by Trevor. Tap a place to read one.', here: 'They are here', near: 'Zoom in', far: 'Zoom out', close: 'Close', goto: n => `Go to Chapter ${n}`,
-    hint: 'Tap a dotted word to see what it means. Tap a paragraph or the title to see it in Chinese.', credit: 'Story, pictures and music by <a href="https://inkquestenglish.com">Wen-Hung Fang / InkQuest</a>, made with Claude.' },
+    hint: 'Tap a dotted word to see what it means. Tap a paragraph or the title to see it in Chinese.', credit: 'Story, pictures and music by <a href="https://inkquestenglish.com">Wen-Hung Fang</a>' },
   zh: { listen: '開音樂，開始看', quiet: '不開音樂', on: '接著看', list: '目錄', chapter: n => `第${['', '十', '二十'][n / 10 | 0].replace(/^$/, '')}${n % 10 ? '一二三四五六七八九'[n % 10 - 1] : ''}章`, settings: '設定', lang: '語言', both: '中英對照', size: '字的大小', sizes: ['小', '中', '大'], page: '頁面顏色', pages: ['跟著故事變', '淺色', '深色'], done: '好了', next: '下一章', cover: '回封面', tbc: '待續', music: '音樂', swap: '換成英文', fail: '這一章沒有載入成功，請檢查網路，再試一次。', again: '再試一次',
     whole: '整段中文', help: '英文單字說明', helps: ['多一點', '少一點', '不用'], app: '全螢幕看書', get: '安裝到裝置上', ios: '用Safari打開這一頁，點「分享」，再點「加入主畫面」。以後點圖示就能看，沒有瀏覽器的工具列，沒有網路也能看。', pc: '打開瀏覽器選單，選「安裝應用程式」或「加到主畫面」。以後點圖示就能看，沒有瀏覽器的工具列，沒有網路也能看。',
     map: '地圖', new: '有新地點', found: (n, m) => `找到${n}個地點，一共${m}個`, none: '這裡還沒有東西。故事走到哪裡，地圖就亮到哪裡。', notes: '崔佛的筆記。點一個地點看看。', here: '他們在這裡', near: '放大', far: '縮小', close: '關閉', goto: n => `到${UI.zh.chapter(n)}`,
-    hint: '點一下段落或標題，就會出現英文。', credit: '故事、插畫、音樂：<a href="https://inkquestenglish.com">方文鴻／InkQuest</a>，與Claude一起製作。' } };
-const KEY = 'inkquest_ootw_v1';
+    hint: '點一下段落或標題，就會出現英文。', credit: '故事、插畫、音樂：<a href="https://inkquestenglish.com">方文鴻</a>' } };
+const KEY = BOOK.key || 'inkquest_ootw_v1'; // each book remembers its own place
 const S = Object.assign({ lang: /^zh/i.test(navigator.language) ? 'zh' : 'en', both: false, size: 1, page: 0, help: 0, music: false, at: null, far: null, seen: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private window: the place is forgotten */ } };
 const t = k => UI[S.lang][k], T = o => o[S.lang], ready = BOOK.chapters, main = $('#main');
@@ -37,10 +37,10 @@ const Music = (() => {
 
 /* ---- text ---- */
 const esc = s => s.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
-const rich = (s, words) => esc(s).replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, (_, a, k) => words && S.help < 2 && !(S.help === 1 && open.words[k || a][2]) ? `<span class="w" role="button" tabindex="0" data-w="${k || a}">${a}</span>` : a).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const rich = (s, words) => esc(s).replace(/(?<![[|\w])[A-Z][a-z]*-[a-z]+/g, '<span class="nb">$&</span>').replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, (_, a, k) => words && S.help < 2 && !(S.help === 1 && open.words[k || a][2]) ? `<span class="w" role="button" tabindex="0" data-w="${k || a}">${a}</span>` : a).replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const BRK = '<svg class="brk" viewBox="0 0 74 22" aria-hidden="true"><circle cx="37" cy="11" r="9" fill="currentColor"/><circle cx="61" cy="6" r="3" fill="currentColor"/><circle cx="13" cy="14" r="2" fill="currentColor"/></svg>';
 const pic = (p, cls = '', eager) => `<img ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} class="${cls}" src="art/${p.id}.webp" width="${p.w}" height="${p.h}" alt="${T(p).replace(/"/g, '&quot;')}">`;
-const listHTML = app => `<div class="list"><h2>${t('list')}</h2>${Atlas.card()}${BOOK.parts.map((p, i) => { const c = ready.filter(c => c.part === i + 1); return c.length ? `<h3>${T(p)}</h3>` + c.map(c => `<a href="#${c.id}"${c.id === (open?.id ?? S.at?.ch) ? ' aria-current="true"' : ''}><img src="art/${c.thumb}.webp" alt="" width="112" height="84"><span><b>${T(c.title)}</b>${t('chapter')(c.n)}</span></a>`).join('') : ''; }).join('')}${app ? App.html() : ''}</div>`;
+const listHTML = app => `<div class="list"><h2>${t('list')}</h2>${Atlas.card()}${BOOK.parts.map((p, i) => { const c = ready.filter(c => c.part === i + 1); return c.length ? `<h3>${T(p)}</h3>`.repeat(T(p) ? 1 : 0) + c.map(c => `<a href="#${c.id}"${c.id === (open?.id ?? S.at?.ch) ? ' aria-current="true"' : ''}><img src="art/${c.thumb}.webp" alt="" width="112" height="84"><span><b>${T(c.title)}</b>${t('chapter')(c.n)}</span></a>`).join('') : ''; }).join('')}${app ? App.html() : ''}</div>`;
 
 /* ---- the installed app: only on our own site, never inside a preview ---- */
 const App = (() => {
@@ -52,7 +52,7 @@ const App = (() => {
 })();
 
 /* ---- the map: the land in the dark, and every place the story has reached drawn over it in full color. Data: BOOK.map ---- */
-const Atlas = (() => {
+const Atlas = !BOOK.map ? { show() {}, shut() {}, dot() {}, card: () => '', found: () => [], reach() {} } : (() => { // a book without a map leaves this out
   const M = BOOK.map, el = $('#map'), W = M.w, H = M.h, after = (a, b) => a[0] > b[0] || a[0] === b[0] && a[1] >= b[1], num = id => ready.findIndex(c => c.id === id);
   const now = () => S.at ? [num(S.at.ch), S.at.m ?? S.at.i] : [0, -1], far = () => { const n = now(), f = S.far; return f && after(f, n) ? f : n; };
   const found = () => { const f = far(); return M.places.filter(p => after(f, p.open)); };
@@ -109,7 +109,7 @@ function story(c, at) {
   open = c; c.shown ??= new Set(); document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant-TW' : 'en'; c.paras = c.items.filter(x => x.en && !x.pic); c.first = 0; let i = 0; $('#bar').hidden = false; $('#bar').classList.remove('up');
   const k = ready.findIndex(r => r.id === c.id), next = ready[k + 1];
   main.innerHTML = `<article class="ch"><header><p>${t('chapter')(c.n)}</p><h1>${T(c.title)}</h1>${altTitle(c)}${S.both ? '' : `<p class="hint">${t('hint')}</p>`}</header>${c.items.map(x => x.pic ? `<figure>${pic(x)}</figure>` : x.brk ? BRK : paraHTML(x, i++)).join('')}
-    <footer class="end"><h2>${next ? '' : t('tbc')}</h2>${next ? `<button class="cta" data-ch="${next.id}">${t('next')}</button>` : ''}<button class="cta two" data-cover>${t('cover')}</button><small>${t('credit')}</small></footer></article>`;
+    <footer class="end"><h2>${next ? '' : BOOK.end ? T(BOOK.end) : t('tbc')}</h2>${next ? `<button class="cta" data-ch="${next.id}">${t('next')}</button>` : ''}<button class="cta two" data-cover>${t('cover')}</button><small>${BOOK.credit ? T(BOOK.credit) : t('credit')}</small></footer></article>`;
   document.title = `${T(c.title)} | ${T(BOOK.title)}`; bar(); at ? jump(at) : scrollTo(0, 0); follow();
 }
 function jump({ i, y = 90 }) { const e = $('#p' + i); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - y); }
