@@ -109,7 +109,7 @@ function story(c, at) {
   open = c; c.shown ??= new Set(); document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant-TW' : 'en'; c.paras = c.items.filter(x => x.en && !x.pic); c.first = 0; let i = 0; $('#bar').hidden = false; $('#bar').classList.remove('up');
   const k = ready.findIndex(r => r.id === c.id), next = ready[k + 1];
   main.innerHTML = `<article class="ch"><header><p>${t('chapter')(c.n)}</p><h1>${T(c.title)}</h1>${altTitle(c)}${S.both ? '' : `<p class="hint">${t('hint')}</p>`}</header>${c.items.map(x => x.pic ? `<figure>${pic(x)}</figure>` : x.brk ? BRK : paraHTML(x, i++)).join('')}
-    <footer class="end"><h2>${next ? '' : BOOK.end ? T(BOOK.end) : t('tbc')}</h2>${next ? `<button class="cta" data-ch="${next.id}">${t('next')}</button>` : ''}<button class="cta two" data-cover>${t('cover')}</button><small>${t('credit')}</small></footer></article>`;
+    <footer class="end"><h2>${next ? '' : BOOK.end ? T(BOOK.end) : t('tbc')}</h2>${next ? `<button class="cta" data-ch="${next.id}">${t('next')}</button>` : ''}<button class="cta two" data-cover>${t('cover')}</button><small>${BOOK.credit ? T(BOOK.credit) : t('credit')}</small></footer></article>`;
   document.title = `${T(c.title)} | ${T(BOOK.title)}`; bar(); at ? jump(at) : scrollTo(0, 0); follow();
 }
 function jump({ i, y = 90 }) { const e = $('#p' + i); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - y); }

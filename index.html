@@ -228,6 +228,7 @@ const ITEMS = {
   ll2: {t:['Lamplight Readers, Level 2','燈下小書 第二級'], lv:'A2', href:'lamplight-2.html', v:'read', d:['A tea-shop detective, and O. Henry retold.','飲料店裡的偵探，還有改寫的歐亨利。']},
   ll3: {t:['Lamplight Readers, Level 3','燈下小書 第三級'], lv:'B1', href:'lamplight-3.html', v:'read', d:['An old radio starts to speak as a bridge turns.','大港橋轉動的時候，老收音機說話了。']},
   ll4: {t:['Lamplight Readers, Level 4','燈下小書 第四級'], lv:'B2', href:'lamplight-4.html', v:'read', d:['A voice from 1986, a retired teacher and a dungeon.','來自1986年的聲音，和一位帶團打地城的退休老師。']},
+  leisure: {t:['The Leisure Project','躺平專案'], lv:'B1–B2', href:'leisure-project/', v:'read', d:['A novel in 16 short chapters. She came to Taitung to do nothing, and gets up at four to make soy milk.','十六章的小說。她來台東躺平，結果每天凌晨四點起床煮豆漿。']},
   radio: {t:['Lamplight Radio','燈下收音機'], lv:['Music','音樂'], href:'lamplight-radio/', v:'listen', d:['Original music to read by.','陪你看書的原創音樂。']},
   reader: {t:['Lamplight Reader','燈下書房'], lv:'EPUB, PDF', href:'reader/', v:'open', d:['Open your own ebooks here, vertical Chinese included.','打開自己的電子書，中文直排也可以。']},
   lens9: {t:['In Plain Sight','就在眼前'], lv:'B1–B2', href:LENS+'9/', v:'read', d:['LENS 09. The glasses that can film you.','LENS第九期，聊會拍照的眼鏡。']},
@@ -261,8 +262,8 @@ const ITEMS = {
 const SECTIONS = [
   {id:'window-seat', ink:'#a9d6d2', name:['Window Seat','窗邊英文'], kind:['Textbooks','課本'], n:['4 books, 1 game','四冊＋遊戲'], lv:'A1–B2',
    say:['Four textbooks about Mia, who works in a Taipei department store and wants a year in London. The books follow her there and home again.','四本課本，主角是在台北百貨公司上班的Mia。她想去倫敦待一年，課本就跟著她出發，再跟著她回家。'], items:['ws1','ws2','ws3','ws4','holiday']},
-  {id:'lamplight', ink:'#f7b56e', name:['Lamplight','燈下小書'], kind:['Graded readers','分級讀本'], n:['4 books, 2 apps','四本＋兩個app'], lv:'A1–B2',
-   say:['Ten stories at each level, short enough to finish before bed. Put the radio on while you read, or open an ebook of your own.','每一級十篇故事，睡前就能看完一篇。看書時可以開收音機當背景音樂，也可以打開自己的電子書。'], items:['ll1','ll2','ll3','ll4','radio','reader']},
+  {id:'lamplight', ink:'#f7b56e', name:['Lamplight','燈下小書'], kind:['Graded readers','分級讀本'], n:['5 books, 2 apps','五本＋兩個app'], lv:'A1–B2',
+   say:['Ten stories at each level, and one novel in short chapters. Each is short enough to finish before bed. Put the radio on while you read, or open an ebook of your own.','每一級十篇故事，另外還有一本小說，每一章都不長，睡前就能看完。看書時可以開收音機當背景音樂，也可以打開自己的電子書。'], items:['ll1','ll2','ll3','ll4','leisure','radio','reader']},
   {id:'lens', ink:'#bcd9a2', name:['LENS','LENS'], kind:['Topics magazine','時事雜誌'], n:['9 issues','九期'], lv:'B1–B2',
    say:['One topic per issue, told in short pages and big pictures. Every issue ends with questions to argue about.','一期一個主題，文字短、圖很大。最後一頁都有幾個可以好好聊的問題。'], items:['lens9','lens8','lens7','lens6','lens5','lens4','lens3','lens2','lens1']},
   {id:'studio', ink:'#f9bfa4', name:['STUDIO','STUDIO'], kind:['Web-craft magazine','網頁創作雜誌'], n:['5 issues','五期'], lv:'EN + 中文',
