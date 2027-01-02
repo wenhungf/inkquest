@@ -1,4 +1,4 @@
-// Every card in Your Turn 換你說. One line per card: [id, English, 中文, depth 1-3, picture].
+// Every card in Your Turn 換你說說看. One line per card: [id, English, 中文, depth 1-3, picture].
 // Ids are saved with people's answers, so never reuse or renumber them. Add new cards with new ids.
 // After changing any Chinese, run: python3 src/pinyin.py
 const DECKS = [

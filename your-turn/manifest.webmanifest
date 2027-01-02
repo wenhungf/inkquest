@@ -1,7 +1,7 @@
 {
-  "name": "Your Turn 換你說",
+  "name": "Your Turn 換你說說看",
   "short_name": "Your Turn",
-  "description": "Conversation cards for two, made for language exchange. 兩個人一起抽卡聊天，適合語言交換。",
+  "description": "兩個人一起抽卡聊天，適合語言交換。Conversation cards for language exchange.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -13,6 +13,6 @@
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

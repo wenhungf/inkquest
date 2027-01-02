@@ -1,4 +1,4 @@
-// Your Turn 換你說. Plain script, no libraries. Cards live in cards.js.
+// Your Turn 換你說說看. Plain script, no libraries. Cards live in cards.js.
 {
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const KEY = 'inkquest-your-turn';

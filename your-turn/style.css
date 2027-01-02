@@ -1,4 +1,4 @@
-/* Your Turn 換你說. White page, one tinted paper per deck, InkQuest type (Fraunces, Figtree, Noto TC). The drawings carry the charm; the interface stays quiet. See DESIGN.md. */
+/* Your Turn 換你說說看. White page, one tinted paper per deck, InkQuest type (Fraunces, Figtree, Noto TC). The drawings carry the charm; the interface stays quiet. See DESIGN.md. */
 :root{--ink:#2a211d;--soft:#6a5f58;--line:#e5dfd8;--lead:#372e29;--butter:#ffcf57;--paper:#f6f2ec;--acc:#372e29;
 --q:"Fraunces","Noto Serif TC",Georgia,serif;--qz:"Noto Serif TC","Songti TC","PMingLiU",serif;--ui:"Figtree","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color-scheme:light}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
