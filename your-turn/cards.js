@@ -303,7 +303,7 @@ const DECKS = [
 ['clo40','What kind of looks are you drawn to?','你會被哪種外表吸引？',2,'w'],
 ['clo41','What kind of personality are you drawn to?','你會被哪種個性吸引？',2,'w'],
 ['clo42','On a date, should you split the bill, or should one person pay?','約會應該各付各的，還是由一個人付？',1,'w'],
-['clo43','Have you ever been on a blind date? Would you go on one?','你相過親嗎？你願意去相親嗎？',1,'w'],
+['clo43','Have you ever been on a blind date? Would you go on one?','你有沒有跟沒見過面的人約會過？你願意試試看嗎？',1,'w'],
 ['clo44','Are arranged marriages a good idea?','由家人安排婚姻是好主意嗎？',2,'w'],
 ['clo45','Is it okay for a couple to live together before they get married?','情侶可以婚前同居嗎？',2,'w'],
 ['clo46','Would you marry someone with a different religion?','你會跟不同宗教的人結婚嗎？',3,'w'],

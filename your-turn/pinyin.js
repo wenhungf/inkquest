@@ -332,7 +332,7 @@ const PINYIN = {
 "你會被哪種外表吸引？":"Nǐ huì bèi nǎzhǒng wàibiǎo xīyǐn?",
 "你會被哪種個性吸引？":"Nǐ huì bèi nǎzhǒng gèxìng xīyǐn?",
 "約會應該各付各的，還是由一個人付？":"Yuēhuì yīnggāi gè fù gè de, háishì yóu yí ge rén fù?",
-"你相過親嗎？你願意去相親嗎？":"Nǐ xiàngguòqīn ma? Nǐ yuànyì qù xiàngqīn ma?",
+"你有沒有跟沒見過面的人約會過？你願意試試看嗎？":"Nǐ yǒuméiyǒu gēn méi jiànguòmiàn de rén yuēhuì guò? Nǐ yuànyì shìshìkàn ma?",
 "由家人安排婚姻是好主意嗎？":"Yóu jiārén ānpái hūnyīn shì hǎo zhǔyì ma?",
 "情侶可以婚前同居嗎？":"Qínglǚ kěyǐ hūnqián tóngjū ma?",
 "你會跟不同宗教的人結婚嗎？":"Nǐ huì gēn bùtóng zōngjiào de rén jiéhūn ma?",
